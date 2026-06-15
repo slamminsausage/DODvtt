@@ -1,0 +1,77 @@
+/* ============================================================
+   DEAD ORBIT DECAY — EFFECTS: shadows, textures, distress
+   The world is grungy, rusty, desolate. Shadows are hard and dark,
+   not soft. Surfaces carry grain. The Engine layer adds scanlines.
+   Procedural textures only (SVG turbulence) — never decorative images.
+   ============================================================ */
+
+:root {
+  /* ---- SHADOWS (hard, directional, ink-black — no blurred glows) ---- */
+  --shadow-stamp:  2px 2px 0 rgba(0,0,0,0.55);                 /* pressed / stamped */
+  --shadow-panel:  0 2px 0 rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.45);
+  --shadow-raised: 0 1px 0 rgba(0,0,0,0.6), 0 4px 14px rgba(0,0,0,0.5);
+  --shadow-inset:  inset 0 1px 0 rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,0,0,0.25);
+
+  /* engine glow — used SPARINGLY on active telemetry only */
+  --glow-engine:   0 0 0 1px rgba(216,162,62,0.4), 0 0 12px rgba(216,162,62,0.15);
+  --glow-heat:     0 0 0 1px rgba(158,42,23,0.5), 0 0 14px rgba(158,42,23,0.2);
+
+  /* ---- GRAIN / DISTRESS OVERLAYS (procedural, tile-able) ---- */
+  /* fine film grain — overlay at low opacity on any surface */
+  --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"); /* @kind other */
+  /* coarse dust / scratch noise */
+  --tex-dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.04' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='0.6'/%3E%3C/svg%3E"); /* @kind other */
+
+  /* ---- TRANSITIONS (mechanical — quick, slightly resistant) ---- */
+  --ease-mech:   cubic-bezier(0.2, 0.0, 0.0, 1.0);  /* @kind other */
+  --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);     /* @kind other */
+  --dur-fast:    110ms; /* @kind other */
+  --dur-base:    180ms; /* @kind other */
+  --dur-slow:    320ms; /* @kind other */
+}
+
+/* ---- REUSABLE TEXTURE UTILITIES ---- */
+/* Apply .dod-grain to add film grain over any element via ::after */
+.dod-grain { position: relative; }
+.dod-grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--tex-grain);
+  background-size: 160px 160px;
+  opacity: 0.06;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Engine scanlines — thin horizontal CRT lines for telemetry surfaces */
+.dod-scanlines { position: relative; }
+.dod-scanlines::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0,0,0,0) 0,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Hairline corner ticks — the "registration mark" framing motif */
+.dod-ticks { position: relative; }
+.dod-ticks::before,
+.dod-ticks::after {
+  content: "";
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-color: var(--accent);
+  border-style: solid;
+  pointer-events: none;
+}
+.dod-ticks::before { top: 4px;  left: 4px;  border-width: 1px 0 0 1px; }
+.dod-ticks::after  { bottom: 4px; right: 4px; border-width: 0 1px 1px 0; }

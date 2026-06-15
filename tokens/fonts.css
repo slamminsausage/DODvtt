@@ -1,0 +1,12 @@
+/* ============================================================
+   DEAD ORBIT DECAY — FONTS
+   No brand font files were provided. The logo wordmark uses a custom
+   angular military-stencil face. These are the closest free substitutes
+   on Google Fonts — flagged for the user to replace with licensed files.
+
+   - Saira Condensed  → harsh angular condensed display (logo-adjacent)
+   - Barlow           → utilitarian field-document body grotesque
+   - IBM Plex Mono    → Consensus Engine readouts, stat blocks, data
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
