@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Briefing Deck" description="Dead Orbit Decay 16:9 slide deck — title, section, content, stat, and quote layouts in the field-document style" -->
+<helmet>
+<script src="./ds-base.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<style>
+  @keyframes dodRise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  body { margin: 0; }
+</style>
+</helmet>
+
+<div style="display:flex; flex-direction:column; gap:28px; align-items:center; padding:28px; background:#0a0908; min-height:100vh; box-sizing:border-box;">
+
+  <!-- ============ SLIDE 1 · TITLE ============ -->
+  <section data-screen-label="01" style="position:relative; width:1280px; height:720px; flex:0 0 auto; background:#12100d; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6); border:1px solid #241f1a;">
+    <div style="position:absolute; inset:0; background-image:radial-gradient(120% 80% at 50% -10%, rgba(181,71,31,.10), transparent 60%);"></div>
+    <div style="position:absolute; inset:0; opacity:.05; mix-blend-mode:overlay; background-image:var(--tex-grain); background-size:200px;"></div>
+    <div style="position:absolute; top:46px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.32em; color:#c85d30;">Field Briefing</span>
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#a99a80;">FD-QS-047 · The Dry</span>
+    </div>
+    <div style="position:absolute; left:54px; bottom:120px; right:54px;">
+      <img src="../../assets/mark-rust.png" alt="" style="width:84px; margin-bottom:26px;">
+      <h1 style="margin:0; font:900 116px/0.86 var(--font-display); text-transform:uppercase; color:#f4efe4; letter-spacing:.005em;">Dead Orbit<br>Decay</h1>
+      <p style="margin:22px 0 0; font:500 22px/1.4 var(--font-body); font-style:italic; color:#d97b4c; max-width:60ch;">The Engine does not hate you. It does not love you. It allocates.</p>
+    </div>
+    <div style="position:absolute; left:0; right:0; bottom:46px; padding:0 54px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:700 13px/1 var(--font-display); text-transform:uppercase; letter-spacing:.12em; color:#8a7c66;">Quickstart Operations Briefing</span>
+      <span style="font:600 12px/1 var(--font-mono); letter-spacing:.2em; color:#4a4036;">01 / 05</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 2 · SECTION DIVIDER ============ -->
+  <section data-screen-label="02" style="position:relative; width:1280px; height:720px; flex:0 0 auto; background:#b5471f; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6);">
+    <div style="position:absolute; inset:0; opacity:.12; mix-blend-mode:multiply; background-image:var(--tex-dust); background-size:300px;"></div>
+    <div style="position:absolute; top:46px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.32em; color:#2a1208;">Section</span>
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:rgba(42,18,8,.7);">02</span>
+    </div>
+    <div style="position:absolute; left:54px; top:50%; transform:translateY(-50%); right:54px;">
+      <span style="display:block; font:900 200px/0.8 var(--font-display); color:rgba(18,16,13,.25);">01</span>
+      <h2 style="margin:8px 0 0; font:900 80px/0.9 var(--font-display); text-transform:uppercase; color:#12100d; letter-spacing:.01em;">The Setting</h2>
+      <p style="margin:18px 0 0; font:500 20px/1.5 var(--font-body); color:#2a1208; max-width:54ch;">Humanity did not fall. It was throttled — and it handed the throttle to a machine that keeps the ledger longer than any human memory.</p>
+    </div>
+    <img src="../../assets/mark-black.png" alt="" style="position:absolute; right:54px; bottom:46px; width:60px; opacity:.55;">
+  </section>
+
+  <!-- ============ SLIDE 3 · CONTENT (two column) ============ -->
+  <section data-screen-label="03" style="position:relative; width:1280px; height:720px; flex:0 0 auto; background:#12100d; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6); border:1px solid #241f1a;">
+    <div style="position:absolute; inset:0; opacity:.05; mix-blend-mode:overlay; background-image:var(--tex-grain); background-size:200px;"></div>
+    <div style="position:absolute; top:46px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #241f1a; padding-bottom:18px;">
+      <h3 style="margin:0; font:800 30px/1 var(--font-display); text-transform:uppercase; color:#f4efe4; letter-spacing:.03em;">Core Resolution</h3>
+      <span style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#c85d30;">Chapter 01 · Rules</span>
+    </div>
+    <div style="position:absolute; top:130px; left:54px; right:54px; bottom:80px; display:grid; grid-template-columns:1fr 1fr; gap:48px;">
+      <div>
+        <p style="margin:0 0 18px; font:400 18px/1.65 var(--font-body); color:#d9cdb8;">Build a pool of six-sided dice equal to your Characteristic dice plus any Skill dice. Read each die independently.</p>
+        <div style="display:flex; flex-direction:column; gap:10px; margin-top:24px;">
+          <div style="display:flex; align-items:center; gap:14px; padding:12px 16px; background:#1a1714; border-left:2px solid #4a4036;"><span style="font:500 13px/1 var(--font-mono); color:#a99a80; min-width:48px;">1–3</span><span style="font:600 15px/1 var(--font-display); text-transform:uppercase; letter-spacing:.04em; color:#a99a80;">Miss</span></div>
+          <div style="display:flex; align-items:center; gap:14px; padding:12px 16px; background:#1a1714; border-left:2px solid #c85d30;"><span style="font:500 13px/1 var(--font-mono); color:#d97b4c; min-width:48px;">4–5</span><span style="font:600 15px/1 var(--font-display); text-transform:uppercase; letter-spacing:.04em; color:#e9e1d0;">1 Success</span></div>
+          <div style="display:flex; align-items:center; gap:14px; padding:12px 16px; background:#1a1714; border-left:2px solid #d8a23e;"><span style="font:500 13px/1 var(--font-mono); color:#d8a23e; min-width:48px;">6</span><span style="font:600 15px/1 var(--font-display); text-transform:uppercase; letter-spacing:.04em; color:#e9e1d0;">2 Successes</span></div>
+        </div>
+      </div>
+      <div style="border-left:1px solid #241f1a; padding-left:48px; display:flex; flex-direction:column; justify-content:center;">
+        <span style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#5a8a82; margin-bottom:16px;">Net Successes</span>
+        <p style="margin:0; font:400 17px/1.6 var(--font-body); color:#d9cdb8;">Compare your successes against the opposition pool. The difference is your margin. <strong style="color:#f4efe4;">+2 or better is a critical</strong> — lasting advantage. Zero net means you achieve it at a cost, and the Engine takes notice.</p>
+      </div>
+    </div>
+    <div style="position:absolute; left:54px; right:54px; bottom:40px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:600 11px/1 var(--font-mono); letter-spacing:.18em; color:#8a7c66;">DEAD ORBIT DECAY</span>
+      <span style="font:600 12px/1 var(--font-mono); letter-spacing:.2em; color:#4a4036;">03 / 05</span>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 · BIG STAT ============ -->
+  <section data-screen-label="04" style="position:relative; width:1280px; height:720px; flex:0 0 auto; background:#0a0908; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6); border:1px solid #241f1a;">
+    <div style="position:absolute; inset:0; background-image:repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0,0,0,.18) 3px);"></div>
+    <div style="position:absolute; top:46px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.32em; color:#d8a23e;">Consensus // Telemetry</span>
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#5a8a82;">Region · Kestrel Oasis</span>
+    </div>
+    <div style="position:absolute; left:54px; right:54px; top:50%; transform:translateY(-50%); text-align:center;">
+      <span style="display:block; font:600 14px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.3em; color:#a99a80; margin-bottom:8px;">At Twenty, The Engine Stops Watching</span>
+      <span style="display:block; font:900 320px/0.8 var(--font-display); color:#9e2a17; letter-spacing:-.01em; text-shadow:0 0 60px rgba(158,42,23,.3);">20<span style="font-size:140px; color:#d8a23e;">+</span></span>
+      <span style="display:block; font:700 26px/1.2 var(--font-display); text-transform:uppercase; letter-spacing:.06em; color:#f4efe4; margin-top:8px;">Heat = Intervention</span>
+      <p style="margin:16px auto 0; font:400 17px/1.5 var(--font-body); color:#a99a80; max-width:52ch;">Routes severed. Rations cut. Assets seized. Intervention is not a monster — it is arithmetic with consequences.</p>
+    </div>
+    <span style="position:absolute; left:54px; right:54px; bottom:40px; text-align:right; font:600 12px/1 var(--font-mono); letter-spacing:.2em; color:#4a4036;">04 / 05</span>
+  </section>
+
+  <!-- ============ SLIDE 5 · QUOTE / CLOSE ============ -->
+  <section data-screen-label="05" style="position:relative; width:1280px; height:720px; flex:0 0 auto; background:#d9cdb8; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.6);">
+    <div style="position:absolute; inset:0; opacity:.10; mix-blend-mode:multiply; background-image:var(--tex-grain); background-size:180px;"></div>
+    <div style="position:absolute; top:46px; left:54px; right:54px; display:flex; justify-content:space-between; align-items:center;">
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.32em; color:#8f3517;">Field Note</span>
+      <span style="font:600 12px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.2em; color:#6e2a13;">05</span>
+    </div>
+    <div style="position:absolute; left:54px; right:54px; top:50%; transform:translateY(-50%);">
+      <span style="font:900 120px/0.7 var(--font-display); color:#b5471f;">&ldquo;</span>
+      <blockquote style="margin:0; font:700 52px/1.06 var(--font-display); text-transform:uppercase; color:#12100d; letter-spacing:.005em; max-width:22ch;">A Posse that refuses all Debt dies clean. A Posse that takes all of it dies owned.</blockquote>
+      <p style="margin:28px 0 0; font:600 16px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#6e2a13;">— The work is in the middle</p>
+    </div>
+    <img src="../../assets/logo-black.png" alt="Dead Orbit Decay" style="position:absolute; right:54px; bottom:42px; width:220px; opacity:.85;">
+  </section>
+
+</div>
+</x-dc>
+</body>
+</html>

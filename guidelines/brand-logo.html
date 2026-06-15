@@ -1,0 +1,16 @@
+<!-- @dsCard group="Brand" viewport="700x240" name="Primary Logo" subtitle="Knockout wordmark on void — the default lockup" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 0; background: var(--ink-void); height: 240px; display:grid; place-items:center; position:relative; overflow:hidden; }
+  body::after { content:""; position:absolute; inset:0; background-image: var(--tex-grain); background-size:160px; opacity:.05; mix-blend-mode:overlay; pointer-events:none; }
+  img { width: 460px; max-width: 80%; filter: drop-shadow(0 2px 8px rgba(0,0,0,.6)); }
+</style>
+</head>
+<body>
+  <img src="../assets/logo-bone.png" alt="Dead Orbit Decay">
+</body>
+</html>

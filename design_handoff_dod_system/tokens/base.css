@@ -1,0 +1,76 @@
+/* ============================================================
+   DEAD ORBIT DECAY — BASE RESET & DEFAULTS
+   Minimal, opinionated reset. Sets the default dark "Dry at night"
+   ground, body type, selection, focus, and scrollbar to brand.
+   ============================================================ */
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-body);
+  font: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-strong);
+  text-transform: uppercase;
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  font-weight: var(--fw-black);
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: var(--accent-hover); text-decoration: none; }
+a:hover { color: var(--rust-300); }
+
+/* The Engine's voice — any monospace label/code */
+code, kbd, samp { font-family: var(--font-mono); }
+
+::selection { background: var(--rust-600); color: var(--bone-50); }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Brand scrollbar — narrow, rusted */
+* { scrollbar-width: thin; scrollbar-color: var(--ink-600) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--ink-600);
+  border: 2px solid var(--bg-base);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--rust-700); }
+
+/* Utility: ALL-CAPS tracked system label */
+.dod-label {
+  font: var(--type-label);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  color: var(--text-muted);
+}
+
+/* Utility: widely-tracked stamp text */
+.dod-stamp {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-stamp);
+  font-size: var(--fs-micro);
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

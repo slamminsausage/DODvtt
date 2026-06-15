@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<!-- @template name="Gunslinger Sheet" description="Printable Dead Orbit Decay character sheet — field-document layout with characteristics, skills, gear, and tracks ready to fill in" -->
+<helmet>
+<script src="./ds-base.js"></script>
+<style>body { margin: 0; }</style>
+</helmet>
+
+<div style="background:#0a0908; min-height:100vh; padding:32px; box-sizing:border-box; display:flex; justify-content:center;">
+  <div style="position:relative; width:920px; background:#12100d; border:1px solid #241f1a; border-top:3px solid #b5471f; box-shadow:0 8px 40px rgba(0,0,0,.6); overflow:hidden;">
+    <div style="position:absolute; inset:0; opacity:.05; mix-blend-mode:overlay; background-image:var(--tex-grain); background-size:200px; pointer-events:none;"></div>
+
+    <!-- Header -->
+    <header style="position:relative; padding:26px 32px 20px; border-bottom:1px solid #241f1a; display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <span style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.28em; color:#c85d30;">Field Document · Operative Record</span>
+        <h1 style="margin:10px 0 0; font:900 52px/0.86 var(--font-display); text-transform:uppercase; color:#f4efe4;">Gunslinger</h1>
+        <div style="display:flex; gap:10px; margin-top:14px;">
+          <span style="display:inline-flex; align-items:center; padding:5px 12px; font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#d97b4c; background:rgba(181,71,31,.16); border:1px solid #8f3517; clip-path:var(--clip-notch-tr);">Role</span>
+          <span style="display:inline-flex; align-items:center; padding:5px 12px; font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#c4b59c; background:rgba(169,154,128,.12); border:1px solid #4a4036; clip-path:var(--clip-notch-tr);">Lineage</span>
+        </div>
+      </div>
+      <img src="../../assets/mark-rust.png" alt="" style="width:64px; opacity:.9;">
+    </header>
+
+    <div style="position:relative; padding:24px 32px 32px; display:grid; grid-template-columns:1.5fr 1fr; gap:28px;">
+      <!-- LEFT -->
+      <div style="display:flex; flex-direction:column; gap:24px;">
+        <section>
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:12px;">Characteristics</div>
+          <div style="display:grid; grid-template-columns:repeat(6,1fr); gap:8px;">
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">STR</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">AGI</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">INT</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">WIL</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">CHA</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+            <div style="text-align:center; padding:10px 0; background:#1a1714; border:1px solid #241f1a; border-top:2px solid #322b23;"><div style="font:600 9px/1 var(--font-mono); letter-spacing:.16em; color:#a99a80;">TEC</div><div style="font:900 30px/1.1 var(--font-display); color:#e9e1d0;">—</div></div>
+          </div>
+        </section>
+
+        <section>
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:12px;">Proficient Skills</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px 18px;">
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+            <div style="display:flex; justify-content:space-between; border-bottom:1px solid #241f1a; padding:7px 2px;"><span style="font:500 13px/1 var(--font-body); color:#d9cdb8;">&nbsp;</span><span style="font:500 11px/1 var(--font-mono); color:#5a8a82;">__d6</span></div>
+          </div>
+        </section>
+
+        <section>
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:12px;">Gear Manifest</div>
+          <div style="display:flex; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #241f1a; padding:9px 2px;"><span style="font:400 13px/1 var(--font-body); color:#c4b59c;">&nbsp;</span><span style="font:600 9px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#6f8a4e; border:1px solid #4a4036; padding:3px 8px;">Functional</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #241f1a; padding:9px 2px;"><span style="font:400 13px/1 var(--font-body); color:#c4b59c;">&nbsp;</span><span style="font:600 9px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#6f8a4e; border:1px solid #4a4036; padding:3px 8px;">Functional</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #241f1a; padding:9px 2px;"><span style="font:400 13px/1 var(--font-body); color:#c4b59c;">&nbsp;</span><span style="font:600 9px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#6f8a4e; border:1px solid #4a4036; padding:3px 8px;">Functional</span></div>
+            <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #241f1a; padding:9px 2px;"><span style="font:400 13px/1 var(--font-body); color:#c4b59c;">&nbsp;</span><span style="font:600 9px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.14em; color:#6f8a4e; border:1px solid #4a4036; padding:3px 8px;">Functional</span></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- RIGHT RAIL -->
+      <div style="display:flex; flex-direction:column; gap:20px; background:#0e0c0a; border:1px solid #241f1a; padding:18px; align-self:start;">
+        <div>
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:10px;">Grit</div>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span><span style="width:18px; height:18px; border:1.5px solid #322b23;"></span>
+          </div>
+        </div>
+        <div>
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:10px;">Wounds</div>
+          <div style="display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; align-items:center; gap:10px;"><span style="width:14px; height:14px; border-radius:999px; border:1.5px solid #c08a2e;"></span><span style="font:500 12px/1 var(--font-body); color:#c4b59c;">Light</span></div>
+            <div style="display:flex; align-items:center; gap:10px;"><span style="width:14px; height:14px; border-radius:999px; border:1.5px solid #c85d30;"></span><span style="font:500 12px/1 var(--font-body); color:#c4b59c;">Serious</span></div>
+            <div style="display:flex; align-items:center; gap:10px;"><span style="width:14px; height:14px; border-radius:999px; border:1.5px solid #9e2a17;"></span><span style="font:500 12px/1 var(--font-body); color:#c4b59c;">Critical</span></div>
+          </div>
+        </div>
+        <div style="border-top:1px solid #241f1a; padding-top:16px;">
+          <div style="font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.18em; color:#a99a80; margin-bottom:10px;">Primary Perk</div>
+          <div style="min-height:54px; border-left:2px solid #b5471f; padding:2px 0 2px 12px; font:400 12px/1.5 var(--font-body); color:#8a7c66; font-style:italic;">Name &amp; effect…</div>
+        </div>
+        <div style="display:flex; justify-content:center; padding-top:6px;">
+          <span style="display:inline-block; font:600 11px/1 var(--font-mono); text-transform:uppercase; letter-spacing:.26em; color:#b5471f; border:2px solid #8f3517; padding:6px 12px; transform:rotate(-3deg);">The Dry · Active</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

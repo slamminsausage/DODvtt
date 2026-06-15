@@ -1,0 +1,87 @@
+<!-- @dsCard group="Components" viewport="700x560" name="Core — Buttons, Tags, Panels, Stamps" subtitle="The interactive primitives" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../../styles.css">
+<script crossorigin src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L"></script>
+<script crossorigin src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="../../_ds_bundle.js"></script>
+<style>
+  body { margin: 0; padding: 22px; background: var(--bg-base); }
+  .grp { margin-bottom: 22px; }
+  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+  const { Button, Tag, Panel, Stamp, Divider } = window.DeadOrbitDecayDesignSystem_56f3ff;
+  function Demo() {
+    return (
+      <div>
+        <div className="grp">
+          <Divider label="Buttons" />
+          <div className="row">
+            <Button variant="primary">Confirm Intent</Button>
+            <Button variant="secondary">Stand Down</Button>
+            <Button variant="ghost">Cancel</Button>
+            <Button variant="danger" chamfer>Generate Heat</Button>
+            <Button variant="engine">Query Engine</Button>
+          </div>
+          <div className="row" style={{marginTop: '10px'}}>
+            <Button size="sm">Small</Button>
+            <Button size="md">Medium</Button>
+            <Button size="lg">Large</Button>
+            <Button disabled>Disabled</Button>
+          </div>
+        </div>
+
+        <div className="grp">
+          <Divider label="Tags & Conditions" />
+          <div className="row">
+            <Tag variant="ok" dot>Functional</Tag>
+            <Tag variant="warn" dot>Worn</Tag>
+            <Tag variant="danger" dot>Damaged</Tag>
+            <Tag variant="dead" dot>Broken</Tag>
+            <Tag variant="engine">Monitored</Tag>
+            <Tag variant="rust">Falsified</Tag>
+          </div>
+          <div className="row" style={{marginTop: '10px'}}>
+            <Tag role="Gunman">Gunman</Tag>
+            <Tag role="Mechanic">Mechanic</Tag>
+            <Tag role="Wanderer">Wanderer</Tag>
+            <Tag role="Speaker">Speaker</Tag>
+            <Tag role="Outlaw">Outlaw</Tag>
+            <Tag role="Pugilist">Pugilist</Tag>
+          </div>
+        </div>
+
+        <div className="grp">
+          <Divider label="Panels & Stamps" />
+          <div style={{display:'grid', gridTemplateColumns:'1.3fr 1fr', gap:'14px', alignItems:'start'}}>
+            <Panel title="Gear Manifest" label="DOC-7K" ticks accent>
+              <p style={{margin:0, fontSize:'13px', lineHeight:1.5}}>
+                Service Pistol, Bolt-Action Carbine, Reinforced Duster, Field Toolkit, Caravan Papers (Falsified), 3 Days Rations.
+              </p>
+            </Panel>
+            <Panel tone="paper" title="Field Notice">
+              <p style={{margin:0, fontSize:'13px', lineHeight:1.5}}>
+                The Dry does not repeat itself. Read it once.
+              </p>
+            </Panel>
+          </div>
+          <div className="row" style={{marginTop:'18px', gap:'28px', paddingLeft:'10px'}}>
+            <Stamp color="rust">Field Document</Stamp>
+            <Stamp color="heat" angle={3}>Rejected</Stamp>
+            <Stamp color="engine" size="sm">Consensus Verified</Stamp>
+          </div>
+        </div>
+      </div>
+    );
+  }
+  ReactDOM.createRoot(document.getElementById('root')).render(<Demo />);
+</script>
+</body>
+</html>
