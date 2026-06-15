@@ -85,4 +85,10 @@ Two load-bearing decisions:
   (from a saved Gunslinger's Characteristic + trained skill + modifiers) → Roll
   & Count → Resolve Outcome (bands via `outcomeBand`) → Move Systems (push Heat
   onto the selected map location) → World Responds, with a persisted roll log.
-- **Phase 5 — Live multiplayer VTT** (Realtime + Presence + movable tokens).
+- **Phase 5 — Live multiplayer VTT** ✅ campaigns (create / join by code, member
+  roster), realtime sync of map Heat / Pressure / tokens via Supabase
+  postgres_changes, Presence ("N online"), and movable tokens you can drag on
+  the shared disc. Cloud-only: activates with a configured Supabase project +
+  the `0002_multiplayer.sql` migration; Local Mode shows a notice and stays
+  solo. Migration `0002` adds the join code, broadens RLS from owner to
+  campaign member, and enables Realtime on the shared tables.

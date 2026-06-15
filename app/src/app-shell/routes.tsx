@@ -13,6 +13,7 @@ const BuilderPage = lazy(() => import("@/features/characters/BuilderPage").then(
 const SheetPage = lazy(() => import("@/features/characters/SheetPage").then((m) => ({ default: m.SheetPage })));
 const GmMapPage = lazy(() => import("@/features/gm-map/GmMapPage").then((m) => ({ default: m.GmMapPage })));
 const ResolutionPage = lazy(() => import("@/features/resolution/ResolutionPage").then((m) => ({ default: m.ResolutionPage })));
+const CampaignsPage = lazy(() => import("@/features/campaigns/CampaignsPage").then((m) => ({ default: m.CampaignsPage })));
 
 export const router = createBrowserRouter([
   {
@@ -32,6 +33,7 @@ export const router = createBrowserRouter([
       { path: "characters/:id/edit", element: <BuilderPage /> },
       { path: "map", element: <GmMapPage /> },
       { path: "resolution", element: <ResolutionPage /> },
+      { path: "campaigns", element: <CampaignsPage /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
