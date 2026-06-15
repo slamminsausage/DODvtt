@@ -1,0 +1,157 @@
+import { Button, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
+import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES } from "@/content/data/regions";
+import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
+import { isTrackFull } from "@/game/pressure";
+import { useRegionStore, regionHeatFor, locationHeat } from "@/lib/stores/regionStore";
+
+const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
+const code = (id: string) => "FD-DRY-" + id.toUpperCase().replace(/-/g, "");
+const connectedRoutes = (id: string) => ROUTES.filter((r) => r.via.includes(id));
+
+function MiniHeatBar({ value, height = 6 }: { value: number; height?: number }) {
+  const v = clampHeat(value);
+  return (
+    <div style={{ display: "flex", gap: "2px", height }}>
+      {HEAT_ZONES.map((z, i) => {
+        const lo = i === 0 ? 0 : HEAT_ZONES[i - 1].max + 1;
+        const span = z.max - lo + 1;
+        const lit = v >= lo;
+        return <span key={z.name} style={{ flex: span, background: lit ? z.colorVar : "var(--ink-800)", opacity: lit ? (v <= z.max ? 1 : 0.5) : 1, border: `1px solid ${lit ? z.colorVar : "var(--ink-700)"}` }} />;
+      })}
+    </div>
+  );
+}
+
+/** Heat adjust + Pressure controls + dossier for the selected location. */
+export function DetailPanel() {
+  const { selected, heat, pressure, bumpHeat, bumpPressure } = useRegionStore();
+
+  if (!selected) {
+    return (
+      <div style={{ padding: "28px 18px", textAlign: "center" }}>
+        <p style={mono({ fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-muted)" })}>No node selected</p>
+        <p style={{ fontFamily: "var(--font-body)", fontSize: "12px", color: "var(--text-faint)", marginTop: "8px" }}>
+          Select a location on the disc to read its file, track Heat, and advance Pressure.
+        </p>
+      </div>
+    );
+  }
+
+  const loc = LOCATIONS_BY_ID[selected];
+  const type = LOCATION_TYPES[loc.type];
+  const region = REGIONS_BY_ID[loc.region];
+  const routes = connectedRoutes(selected);
+  const v = locationHeat(heat, selected);
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "10px" }}>
+          <span style={mono({ fontSize: "10px", letterSpacing: "0.2em", color: "var(--rust-400)" })}>{code(loc.id)}</span>
+          <Tag variant="neutral" size="sm">
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+              <span style={{ width: 7, height: 7, borderRadius: loc.type === "disputed" ? 0 : 999, transform: loc.type === "disputed" ? "rotate(45deg)" : "none", background: type.color, display: "inline-block" }} />
+              {type.label}
+            </span>
+          </Tag>
+        </div>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.01em", lineHeight: 0.95, fontSize: "30px", color: "var(--bone-50)" }}>{loc.name}</h2>
+        <span style={mono({ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" })}>{region.name}</span>
+      </div>
+
+      <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "13.5px", lineHeight: 1.6, color: "var(--text-body)" }}>{loc.blurb}</p>
+
+      <Divider />
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        <HeatGauge value={v} region={loc.name} />
+        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+          <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", marginRight: "2px" })}>Adjust</span>
+          <Button size="sm" variant="secondary" onClick={() => bumpHeat(selected, -5)}>−5</Button>
+          <Button size="sm" variant="secondary" onClick={() => bumpHeat(selected, -1)}>−1</Button>
+          <Button size="sm" variant="danger" onClick={() => bumpHeat(selected, +1)}>+1</Button>
+          <Button size="sm" variant="danger" onClick={() => bumpHeat(selected, +5)}>+5</Button>
+        </div>
+      </div>
+
+      <Divider label="Pressure" />
+      {loc.tracks.length ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          {loc.tracks.map((t) => {
+            const f = pressure[t.id] ?? t.filled;
+            const full = isTrackFull(f, t.total);
+            return (
+              <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
+                <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+                  <Button size="sm" variant="secondary" onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
+                  <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
+                  {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
+                </div>
+                <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <p style={mono({ fontSize: "11px", color: "var(--text-faint)", margin: 0 })}>No active Pressure Tracks at this location.</p>
+      )}
+
+      {routes.length > 0 && (
+        <>
+          <Divider label="Routes" />
+          <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+            {routes.map((r) => <Tag key={r.id} variant={r.id === "spine" ? "rust" : "engine"} size="sm">{r.label}</Tag>)}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Region ledger with derived regional Heat; click a region to jump to its hottest node. */
+export function RegionLedger() {
+  const { heat, select } = useRegionStore();
+  const hottest = (regionId: string) => {
+    const locs = LOCATIONS.filter((l) => l.region === regionId);
+    return locs.reduce((a, b) => (locationHeat(heat, b.id) > locationHeat(heat, a.id) ? b : a), locs[0]);
+  };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+      {REGION_BANDS.map((r) => {
+        const rh = regionHeatFor(r.id, heat);
+        const st = heatState(rh);
+        const count = LOCATIONS.filter((l) => l.region === r.id).length;
+        return (
+          <button key={r.id} onClick={() => select(hottest(r.id).id)} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 10px", alignItems: "center", padding: "9px 8px", borderBottom: "1px solid var(--ink-700)" }}>
+            <span style={{ fontFamily: "var(--font-display)", fontSize: "14px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-100)", lineHeight: 1 }}>{r.name}</span>
+            <span style={mono({ fontSize: "11px", letterSpacing: "0.1em", color: st.colorVar, textAlign: "right" })}>{rh} · {st.name.toUpperCase()}</span>
+            <div style={{ gridColumn: "1 / -1", display: "flex", gap: "8px", alignItems: "center" }}>
+              <div style={{ flex: 1 }}><MiniHeatBar value={rh} /></div>
+              <span style={mono({ fontSize: "9px", letterSpacing: "0.12em", color: "var(--text-faint)" })}>{count} NODES</span>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Consensus telemetry readout for the selected region. */
+export function Telemetry() {
+  const { selected, heat } = useRegionStore();
+  const sel = selected ? LOCATIONS_BY_ID[selected] : null;
+  const region = sel ? REGIONS_BY_ID[sel.region] : null;
+  const rh = sel ? regionHeatFor(sel.region, heat) : 0;
+  const rst = heatState(rh);
+  const hotspots = LOCATIONS.filter((l) => locationHeat(heat, l.id) >= 10).length;
+  const peak = LOCATIONS.reduce((a, b) => (locationHeat(heat, b.id) > locationHeat(heat, a.id) ? b : a));
+  const peakV = locationHeat(heat, peak.id);
+  const row = (txt: string, color?: string) => <div style={mono({ fontSize: "11px", letterSpacing: "0.08em", color: color || "var(--signal-amber)", lineHeight: 1.7 })}>{txt}</div>;
+  return (
+    <div>
+      {row(`CONSENSUS// THE DRY — ${REGION_BANDS.length} REGIONS MONITORED · CAP ${HEAT_CAP}`)}
+      {sel && region && row(`REGION: ${region.name.toUpperCase()} — HEAT ${rh} [${rst.name.toUpperCase()}]`, rst.colorVar)}
+      {row(`HOTSPOTS: ${hotspots} ≥ HOT · PEAK: ${peak.name.toUpperCase()} ${peakV}`, "var(--text-muted)")}
+    </div>
+  );
+}

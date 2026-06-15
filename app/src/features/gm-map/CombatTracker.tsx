@@ -1,0 +1,142 @@
+import React from "react";
+import { Panel, Button, Tag, Divider } from "@/ui";
+import { rollDie } from "@/game/dice";
+import { hitsCapacity } from "@/game/pointbuy";
+import { useCharacters } from "@/lib/characters/hooks";
+
+/**
+ * Encounter tracker — initiative order plus Hits/Wounds per the combat rules:
+ * damage ≥ current Hits inflicts a Wound; each Wound drops the Hits ceiling
+ * 25%; out at 3 Wounds. Pull in saved Gunslingers or add quick NPCs.
+ */
+interface Combatant {
+  id: string;
+  name: string;
+  baseMax: number;
+  hits: number;
+  wounds: number;
+  initiative: number;
+  isPC: boolean;
+}
+
+function ceiling(baseMax: number, wounds: number): number {
+  return Math.max(1, Math.floor(baseMax * (1 - 0.25 * wounds)));
+}
+
+function makeCombatant(name: string, baseMax: number, isPC: boolean): Combatant {
+  return { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, baseMax, hits: baseMax, wounds: 0, initiative: 0, isPC };
+}
+
+export function CombatTracker() {
+  const { data: characters = [] } = useCharacters();
+  const [list, setList] = React.useState<Combatant[]>([]);
+  const [npcName, setNpcName] = React.useState("");
+  const [npcHits, setNpcHits] = React.useState(8);
+  const [round, setRound] = React.useState(1);
+
+  const update = (id: string, fn: (c: Combatant) => Combatant) =>
+    setList((l) => l.map((c) => (c.id === id ? fn(c) : c)));
+
+  const applyDamage = (id: string, amount: number) =>
+    update(id, (c) => {
+      if (c.wounds >= 3 || amount <= 0) return c;
+      if (amount >= c.hits) {
+        const wounds = c.wounds + 1;
+        return { ...c, wounds, hits: ceiling(c.baseMax, wounds) };
+      }
+      return { ...c, hits: c.hits - amount };
+    });
+
+  const heal = (id: string, amount: number) =>
+    update(id, (c) => ({ ...c, hits: Math.min(ceiling(c.baseMax, c.wounds), c.hits + amount) }));
+
+  const rollInitiative = () =>
+    setList((l) => [...l].map((c) => ({ ...c, initiative: rollDie() + rollDie() })).sort((a, b) => b.initiative - a.initiative));
+
+  const ordered = [...list].sort((a, b) => b.initiative - a.initiative);
+
+  return (
+    <div style={{ maxWidth: "var(--w-content)", display: "grid", gridTemplateColumns: "1fr 320px", gap: "var(--space-6)", alignItems: "start" }}>
+      <Panel tone="dark" title="Initiative Order" label={`Round ${round}`}>
+        {ordered.length === 0 ? (
+          <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>
+            No combatants yet. Add Gunslingers or NPCs from the panel on the right.
+          </p>
+        ) : (
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+            {ordered.map((c) => {
+              const out = c.wounds >= 3;
+              const cap = ceiling(c.baseMax, c.wounds);
+              return (
+                <div key={c.id} style={{ border: "1px solid var(--ink-700)", borderLeft: `3px solid ${out ? "var(--status-dead)" : c.isPC ? "var(--rust-500)" : "var(--ink-500)"}`, padding: "var(--space-4)", opacity: out ? 0.55 : 1 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color: "var(--signal-amber)", minWidth: 28 }}>{c.initiative || "—"}</span>
+                      <div>
+                        <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-50)" }}>{c.name}</div>
+                        <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 4 }}>
+                          {c.isPC && <Tag variant="rust" size="sm">PC</Tag>}
+                          {out ? <Tag variant="dead" size="sm" dot>Out</Tag> : <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{c.wounds} Wounds</Tag>}
+                          <Tag variant="neutral" size="sm">Hits {c.hits}/{cap}</Tag>
+                        </div>
+                      </div>
+                    </div>
+                    <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
+                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, 1)}>−1 Hit</Button>
+                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, c.hits)}>Wound</Button>
+                      <Button size="sm" variant="secondary" onClick={() => heal(c.id, 1)}>+1 Hit</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setList((l) => l.filter((x) => x.id !== c.id))}>✕</Button>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {ordered.length > 0 && (
+          <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-5)" }}>
+            <Button onClick={rollInitiative}>Roll Initiative</Button>
+            <Button variant="secondary" onClick={() => setRound((r) => r + 1)}>Next Round</Button>
+            <Button variant="ghost" onClick={() => { setList([]); setRound(1); }}>Clear</Button>
+          </div>
+        )}
+      </Panel>
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", position: "sticky", top: "var(--space-5)" }}>
+        <Panel tone="sunken" title="Add Combatant" label="Roster">
+          {characters.length === 0 ? (
+            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No saved Gunslingers to add.</p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+              {characters.map((pc) => (
+                <Button key={pc.id} size="sm" variant="secondary" onClick={() => setList((l) => [...l, makeCombatant(pc.name, hitsCapacity(pc.characteristics), true)])}>
+                  + {pc.name}
+                </Button>
+              ))}
+            </div>
+          )}
+          <Divider label="Quick NPC" />
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+            <input value={npcName} onChange={(e) => setNpcName(e.target.value)} placeholder="NPC name" style={inputStyle} />
+            <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "var(--ls-label)", textTransform: "uppercase" }}>
+              Hits
+              <input type="number" min={1} value={npcHits} onChange={(e) => setNpcHits(Math.max(1, Number(e.target.value)))} style={{ ...inputStyle, width: 70 }} />
+            </label>
+            <Button size="sm" disabled={!npcName.trim()} onClick={() => { setList((l) => [...l, makeCombatant(npcName.trim(), npcHits, false)]); setNpcName(""); }}>
+              Add NPC
+            </Button>
+          </div>
+        </Panel>
+      </div>
+    </div>
+  );
+}
+
+const inputStyle: React.CSSProperties = {
+  background: "var(--ink-void)",
+  border: "1px solid var(--ink-600)",
+  color: "var(--bone-50)",
+  padding: "var(--space-2) var(--space-3)",
+  fontFamily: "var(--font-mono)",
+  fontSize: "var(--fs-body-s)",
+};

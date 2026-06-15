@@ -1,0 +1,88 @@
+/* ============================================================
+   DEAD ORBIT DECAY — BASE RESET & DEFAULTS  (ported from /tokens/base.css)
+   ============================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&family=Barlow:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--bg-base);
+  color: var(--text-body);
+  font: var(--type-body);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-family: var(--font-display);
+  color: var(--text-strong);
+  text-transform: uppercase;
+  line-height: var(--lh-display);
+  letter-spacing: var(--ls-display);
+  font-weight: var(--fw-black);
+}
+
+p { margin: 0; text-wrap: pretty; }
+
+a { color: var(--accent-hover); text-decoration: none; }
+a:hover { color: var(--rust-300); }
+
+code, kbd, samp { font-family: var(--font-mono); }
+
+::selection { background: var(--rust-600); color: var(--bone-50); }
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+* { scrollbar-width: thin; scrollbar-color: var(--ink-600) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: var(--ink-600);
+  border: 2px solid var(--bg-base);
+}
+*::-webkit-scrollbar-thumb:hover { background: var(--rust-700); }
+
+/* Utility: ALL-CAPS tracked system label */
+.dod-label {
+  font: var(--type-label);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-label);
+  color: var(--text-muted);
+}
+
+/* Utility: widely-tracked stamp text */
+.dod-stamp {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-stamp);
+  font-size: var(--fs-micro);
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* App-wide film grain overlay — the world is never clean. */
+#root { min-height: 100vh; }
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-toast);
+  background-image: var(--tex-grain);
+  background-size: 200px;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+}
