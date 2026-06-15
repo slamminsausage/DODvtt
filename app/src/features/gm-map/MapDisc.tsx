@@ -1,9 +1,9 @@
 import React from "react";
 import {
-  LOCATIONS, LOCATION_TYPES, REGION_BANDS, TERRAIN, ROUTES, toXY, LOCATIONS_BY_ID,
+  LOCATIONS, LOCATION_TYPES, REGION_SHAPES, REGION_LABELS, TERRAIN, ROUTES,
+  LOCATIONS_BY_ID, SVG_TO_VB,
 } from "@/content/data/regions";
 import { HEAT_ZONES, clampHeat } from "@/game/heat";
-import { regionHeatFor } from "@/lib/stores/regionStore";
 import type { Location } from "@/content/schema/world";
 
 /** Heat zone index (0–4) for halo sizing/opacity. */
@@ -67,42 +67,21 @@ function Node({ loc, heat, selected, hovered, showLabel, onSelect, onHover }: {
   );
 }
 
-function Terrain({ t }: { t: (typeof TERRAIN)[number] }) {
-  const c = toXY(t.px, t.py);
-  const w = t.w * 1000, h = t.h * 1000;
-  const fill = "#caa258";
-  const common = { fill, opacity: 0.4 };
+/** Terrain feature (native SVG coords; rendered inside the SVG_TO_VB group). */
+function TerrainFeature({ t }: { t: (typeof TERRAIN)[number] }) {
+  const fill = t.name === "The Breather" ? "#c8843a" : "#bf9a55";
   let shape: React.ReactNode;
-  if (t.kind === "ellipse") shape = <ellipse cx={c.x} cy={c.y} rx={w} ry={h} {...common} />;
-  else if (t.kind === "circle") shape = <circle cx={c.x} cy={c.y} r={w} {...common} />;
-  else if (t.kind === "blob") shape = <ellipse cx={c.x} cy={c.y} rx={w} ry={h} transform={`rotate(-18 ${c.x} ${c.y})`} {...common} />;
-  else shape = <rect x={c.x - w} y={c.y - h} width={w * 2} height={h * 2} transform={`rotate(${t.rot || 0} ${c.x} ${c.y})`} fill={t.name === "The Breather" ? "#c8702e" : fill} opacity={0.42} />;
+  if (t.shape.kind === "path") shape = <path d={t.shape.d} fill={fill} opacity={0.34} />;
+  else if (t.shape.kind === "ellipse") shape = <ellipse cx={t.shape.cx} cy={t.shape.cy} rx={t.shape.rx} ry={t.shape.ry} fill={fill} opacity={0.34} />;
+  else if (t.shape.kind === "circle") shape = <circle cx={t.shape.cx} cy={t.shape.cy} r={t.shape.r} fill={fill} opacity={0.34} />;
+  else shape = <rect x={t.shape.x} y={t.shape.y} width={t.shape.w} height={t.shape.h} transform={t.shape.transform} fill={fill} opacity={0.34} />;
   return (
     <g>
       {shape}
-      <text x={c.x} y={c.y + 4} textAnchor="middle" style={{ fontFamily: "var(--font-mono)", fontStyle: "italic", fontSize: 12, letterSpacing: "0.04em", fill: "#3a2c1c", opacity: 0.85 }}>{t.name}</text>
-    </g>
-  );
-}
-
-function RegionBand({ region, heat }: { region: (typeof REGION_BANDS)[number]; heat: Record<string, number> }) {
-  const rh = regionHeatFor(region.id, heat);
-  const idx = zoneIdx(rh);
-  const heatWash = 0.04 + idx * 0.05;
-  if (region.wedge) {
-    const d = "M 40 360 Q 250 330 345 420 L 345 690 Q 230 720 70 660 Q 30 520 40 360 Z";
-    return (
-      <g>
-        <path d={d} fill={region.tint} opacity={0.42} />
-        {idx > 0 && <path d={d} fill={zoneColor(rh)} opacity={heatWash} />}
-      </g>
-    );
-  }
-  const y1 = region.band![0] * 1000, y2 = region.band![1] * 1000;
-  return (
-    <g>
-      <rect x="0" y={y1} width="1000" height={y2 - y1} fill={region.tint} opacity={0.4} />
-      {idx > 0 && <rect x="0" y={y1} width="1000" height={y2 - y1} fill={zoneColor(rh)} opacity={heatWash} />}
+      <text x={t.label.x} y={t.label.y} transform={t.label.rot ? `rotate(${t.label.rot} ${t.label.x} ${t.label.y})` : undefined}
+        style={{ fontFamily: "var(--font-mono)", fontStyle: "italic", fontSize: 8, letterSpacing: "0.04em", fill: "#3a2c1c", opacity: 0.85 }}>
+        {t.name}
+      </text>
     </g>
   );
 }
@@ -116,7 +95,8 @@ export interface MapDiscProps {
   children?: React.ReactNode;
 }
 
-/** The surveyed disc of The Dry. Ported from ui_kits/region-map/MapDisc.jsx. */
+/** The surveyed disc of The Dry — geometry from uploads/the-dry-world-map.svg,
+ * recolored to the desert palette. */
 export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, children }: MapDiscProps) {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const routePts = (via: string[]) => via.map((id) => `${LOCATIONS_BY_ID[id].x},${LOCATIONS_BY_ID[id].y}`).join(" ");
@@ -139,9 +119,22 @@ export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, child
       <circle cx="500" cy="500" r="472" fill="none" stroke="#241f1a" strokeWidth="1" opacity="0.7" />
       <g clipPath="url(#rmd-clip)">
         <circle cx="500" cy="500" r="460" fill="url(#rmd-desert)" />
-        {REGION_BANDS.filter((r) => !r.wedge).map((r) => <RegionBand key={r.id} region={r} heat={heat} />)}
-        {REGION_BANDS.filter((r) => r.wedge).map((r) => <RegionBand key={r.id} region={r} heat={heat} />)}
-        {TERRAIN.map((t) => <Terrain key={t.name} t={t} />)}
+
+        {/* Region separations + terrain, in native SVG coords. */}
+        <g transform={SVG_TO_VB}>
+          {REGION_SHAPES.map((r) => (
+            <path key={r.id} d={r.d} fill={r.tint} opacity={0.5} stroke="#5a4326" strokeWidth={1} strokeOpacity={0.32} strokeLinejoin="round" />
+          ))}
+          {TERRAIN.map((t) => <TerrainFeature key={t.name} t={t} />)}
+          {REGION_LABELS.map((r) => (
+            <text key={r.text} x={r.x} y={r.y}
+              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", fill: "#4a3622", opacity: 0.5 }}>
+              <tspan x={r.x} y={r.y}>{r.text}</tspan>
+              {r.line2 && <tspan x={r.x} y={r.y + 15}>{r.line2}</tspan>}
+            </text>
+          ))}
+        </g>
+
         <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-dust)" opacity={0.06} style={{ mixBlendMode: "overlay" }} />
         <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-grain)" opacity={0.05} style={{ mixBlendMode: "overlay" }} />
         <circle cx="500" cy="500" r="460" fill="url(#rmd-vignette)" />

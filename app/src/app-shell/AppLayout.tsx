@@ -32,10 +32,8 @@ export function AppLayout() {
           borderBottom: "1px solid var(--ink-700)",
         }}
       >
-        <NavLink to="/" style={{ textDecoration: "none", display: "flex", alignItems: "baseline", gap: "var(--space-3)" }}>
-          <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.04em", fontSize: "var(--fs-title)", color: "var(--bone-50)" }}>
-            Dead Orbit Decay
-          </span>
+        <NavLink to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+          <img src="/dod-logo.svg" alt="Dead Orbit Decay" style={{ height: 44, width: "auto", display: "block" }} />
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", letterSpacing: "var(--ls-label)", color: "var(--rust-400)" }}>V2</span>
         </NavLink>
 
