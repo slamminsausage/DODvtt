@@ -11,7 +11,7 @@ export interface StampProps extends React.HTMLAttributes<HTMLSpanElement> {
   distress?: boolean;
 }
 
-/** Stamp — a rotated, bordered ink stamp. Ported from components/core/Stamp.jsx. */
+/** Stamp, a rotated, bordered ink stamp. Ported from components/core/Stamp.jsx. */
 export function Stamp({
   children,
   color = "rust",

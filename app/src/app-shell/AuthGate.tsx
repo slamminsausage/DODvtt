@@ -3,7 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { Panel, Button, Stamp } from "@/ui";
 
 /**
- * AuthGate — requires a signed-in user before rendering children. In local-only
+ * AuthGate, requires a signed-in user before rendering children. In local-only
  * mode (no Supabase env) a synthetic operator is always present, so the gate is
  * transparent.
  */

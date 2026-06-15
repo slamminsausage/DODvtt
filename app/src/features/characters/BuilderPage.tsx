@@ -11,7 +11,7 @@ import { blankCharacter, withDerivedStats, characterSchema, type Character } fro
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
 /**
- * Gunslinger Builder — point-buy creation driven by the game/pointbuy rules.
+ * Gunslinger Builder, point-buy creation driven by the game/pointbuy rules.
  * Used for both new characters (with optional pregen template) and editing.
  */
 export function BuilderPage() {
@@ -89,7 +89,7 @@ export function BuilderPage() {
                 <Select value={draft.role ?? ""} options={ROLES as unknown as string[]} onChange={(v) => setDraft((d) => d && { ...d, role: v })} />
               </Field>
               <Field label="Lineage">
-                <Select value={draft.lineageId ?? ""} options={LINEAGES.map((l) => l.id)} labels={Object.fromEntries(LINEAGES.map((l) => [l.id, l.nickname ? `${l.name} — ${l.nickname}` : l.name]))} onChange={(v) => setDraft((d) => d && { ...d, lineageId: v })} />
+                <Select value={draft.lineageId ?? ""} options={LINEAGES.map((l) => l.id)} labels={Object.fromEntries(LINEAGES.map((l) => [l.id, l.nickname ? `${l.name}, ${l.nickname}` : l.name]))} onChange={(v) => setDraft((d) => d && { ...d, lineageId: v })} />
               </Field>
               {(() => {
                 const lin = LINEAGES.find((l) => l.id === draft.lineageId);

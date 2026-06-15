@@ -1,4 +1,4 @@
-/** Dead Orbit Decay — seeded content. Swap these imports for Supabase queries
+/** Dead Orbit Decay, seeded content. Swap these imports for Supabase queries
  *  later; the Zod-validated shapes stay identical, so features don't change. */
 export { CODEX } from "./codex";
 export { LINEAGES } from "./lineages";

@@ -14,7 +14,7 @@ export interface PanelProps extends Omit<React.HTMLAttributes<HTMLElement>, "tit
 }
 
 /**
- * Panel — the core surface container. A field-document plate.
+ * Panel, the core surface container. A field-document plate.
  * Ported from components/core/Panel.jsx.
  */
 export function Panel({

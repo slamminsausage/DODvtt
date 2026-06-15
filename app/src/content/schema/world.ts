@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * World/character content schemas — lineages, skills, gear, lore entries, and
+ * World/character content schemas, lineages, skills, gear, lore entries, and
  * locations. Seeded as typed TS now; the same shapes back the Supabase tables
  * later so content can migrate code → DB without drift.
  */
@@ -76,6 +76,10 @@ export const locationSchema = z.object({
   y: z.number(),
   heat: z.number(),
   blurb: z.string(),
+  /** Optional dossier detail surfaced on the world map. */
+  generates: z.string().optional(),
+  faction: z.string().optional(),
+  gm: z.string().optional(),
   tracks: z.array(pressureTrackSchema).default([]),
 });
 export type Location = z.infer<typeof locationSchema>;

@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import type { OutcomeBand } from "@/game/dice";
 
 /**
- * Roll log — the Golden Loop history / shared dice feed. Persisted locally now;
+ * Roll log, the Golden Loop history / shared dice feed. Persisted locally now;
  * maps onto the campaign-scoped roll_log table for the multiplayer phase.
  */
 export interface RollEntry {

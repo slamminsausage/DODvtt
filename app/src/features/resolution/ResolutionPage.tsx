@@ -8,7 +8,7 @@ import { LOCATIONS_BY_ID } from "@/content/data/regions";
 import { useRollLog } from "@/lib/stores/rollLog";
 
 /**
- * The Golden Loop — the shared resolution engine.
+ * The Golden Loop, the shared resolution engine.
  * Declare Intent → Build Pools → Roll & Count → Resolve Outcome → Move Systems
  * → World Responds. Rolls write the log and can push Heat onto the GM map.
  */
@@ -48,23 +48,23 @@ export function ResolutionPage() {
 
       <div style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: "var(--space-6)", alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
-          {/* 1 — Declare Intent */}
+          {/* 1, Declare Intent */}
           <Panel tone="dark" title="Declare Intent" label="Step 1">
             <textarea
               value={intent}
               onChange={(e) => setIntent(e.target.value)}
-              placeholder="State what you want true when the dust settles — concrete, testable, outcome-framed."
+              placeholder="State what you want true when the dust settles, concrete, testable, outcome-framed."
               rows={2}
               style={{ width: "100%", background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-3) var(--space-4)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body)", resize: "vertical" }}
             />
           </Panel>
 
-          {/* 2 — Build Pools */}
+          {/* 2, Build Pools */}
           <Panel tone="dark" title="Build Pools" label="Step 2">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Row label="Gunslinger">
                 <select value={charId} onChange={(e) => setCharId(e.target.value)} style={selectStyle}>
-                  <option value="">— none (baseline 12) —</option>
+                  <option value="">, none (baseline 12),</option>
                   {characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </Row>
@@ -92,7 +92,7 @@ export function ResolutionPage() {
             </div>
           </Panel>
 
-          {/* 3/4 — Roll, Resolve */}
+          {/* 3/4, Roll, Resolve */}
           {result && (
             <Panel tone="sunken" title="Roll & Resolve" label="Steps 3–4" ticks>
               <DicePool values={result.values} size={34} />
@@ -110,7 +110,7 @@ export function ResolutionPage() {
                 </p>
               </div>
 
-              <Divider label="Move Systems — Step 5" tone="accent" />
+              <Divider label="Move Systems, Step 5" tone="accent" />
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                 {result.outcome.raisesHeat && <Tag variant="danger" dot size="sm">This result draws the Engine's attention</Tag>}
                 {selectedLoc ? (
@@ -161,10 +161,10 @@ export function ResolutionPage() {
 
 function worldResponse(o: Outcome): string {
   switch (o.band) {
-    case "critical": return "Intent exceeded — and logged. Loud success is still success the Engine remembers.";
+    case "critical": return "Intent exceeded, and logged. Loud success is still success the Engine remembers.";
     case "success": return "Intent achieved cleanly. Quiet enough to pass.";
     case "cost": return "Achieved, but the system took notice. Something was spent or owed.";
-    case "failure": return "The situation worsens — escalation, loss, or both.";
+    case "failure": return "The situation worsens, escalation, loss, or both.";
     case "catastrophic": return "Failure compounds. The problem is now larger than when you started.";
   }
 }

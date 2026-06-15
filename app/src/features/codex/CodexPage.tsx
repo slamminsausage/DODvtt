@@ -3,7 +3,7 @@ import { CODEX } from "@/content/data";
 import { renderBlock } from "@/content/blocks/registry";
 
 /**
- * The Field Codex — the in-app rulebook. Sidebar chapter nav + a prose reading
+ * The Field Codex, the in-app rulebook. Sidebar chapter nav + a prose reading
  * column rendered entirely from typed Codex data via the block registry.
  */
 export function CodexPage() {

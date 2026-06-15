@@ -12,7 +12,7 @@ export interface StatBlockProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * StatBlock — a single Characteristic plate: abbreviation, value, and the
+ * StatBlock, a single Characteristic plate: abbreviation, value, and the
  * derived dice pool. Dice math delegated to game/characteristics.
  * Ported from components/data/StatBlock.jsx.
  */

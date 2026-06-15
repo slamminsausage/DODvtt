@@ -1,4 +1,4 @@
-/** Dead Orbit Decay — typed component library (the ported design system). */
+/** Dead Orbit Decay, typed component library (the ported design system). */
 export * from "./core/Button";
 export * from "./core/Panel";
 export * from "./core/Tag";

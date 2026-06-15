@@ -17,10 +17,10 @@ const COND_VARIANT: Record<GearCondition, "ok" | "warn" | "danger" | "dead" | "r
 interface Roll { label: string; dice: number; values: number[]; sux: number }
 
 function outcomeText(sux: number): string {
-  if (sux >= 6) return "▲ CRITICAL — intent exceeded. Lasting advantage.";
-  if (sux >= 3) return "▲ STRONG SUCCESS — intent achieved cleanly.";
-  if (sux >= 1) return "△ SUCCESS — intent achieved. Weigh against opposition.";
-  return "◇ NO SUCCESSES — achieved only at a cost, if at all. Heat advances.";
+  if (sux >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
+  if (sux >= 3) return "▲ STRONG SUCCESS, intent achieved cleanly.";
+  if (sux >= 1) return "△ SUCCESS, intent achieved. Weigh against opposition.";
+  return "◇ NO SUCCESSES, achieved only at a cost, if at all. Heat advances.";
 }
 
 /** The interactive Gunslinger sheet. Edits to Grit and gear persist to the store. */

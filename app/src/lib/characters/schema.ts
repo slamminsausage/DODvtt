@@ -4,7 +4,7 @@ import { baselineCharacteristics, type Characteristics } from "@/game/characteri
 import { hitsCapacity, movementSquares } from "@/game/pointbuy";
 
 /**
- * Character — the persisted shape. Mirrors the `characters` Supabase table
+ * Character, the persisted shape. Mirrors the `characters` Supabase table
  * (characteristics/skills/gear/perks as jsonb), so the local repository and the
  * cloud repository round-trip the same object.
  */

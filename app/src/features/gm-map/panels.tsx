@@ -22,6 +22,16 @@ function MiniHeatBar({ value, height = 6 }: { value: number; height?: number }) 
   );
 }
 
+/** A labeled dossier note (Generates / Faction / GM Use) in the Location File. */
+function DossierNote({ label, body, accent }: { label: string; body: string; accent?: boolean }) {
+  return (
+    <div style={{ borderLeft: `2px solid ${accent ? "var(--signal-amber-dim, var(--rust-500))" : "var(--ink-600)"}`, paddingLeft: "10px" }}>
+      <span style={mono({ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase", color: accent ? "var(--rust-400)" : "var(--text-muted)" })}>{label}</span>
+      <p style={{ margin: "3px 0 0", fontFamily: "var(--font-body)", fontSize: "12px", lineHeight: 1.55, color: "var(--text-faint)" }}>{body}</p>
+    </div>
+  );
+}
+
 /** Heat adjust + Pressure controls + dossier for the selected location. */
 export function DetailPanel() {
   const { selected, heat, pressure, bumpHeat, bumpPressure } = useRegionStore();
@@ -60,6 +70,14 @@ export function DetailPanel() {
       </div>
 
       <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "13.5px", lineHeight: 1.6, color: "var(--text-body)" }}>{loc.blurb}</p>
+
+      {(loc.generates || loc.faction || loc.gm) && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {loc.generates && <DossierNote label="Generates" body={loc.generates} />}
+          {loc.faction && <DossierNote label="Faction" body={loc.faction} />}
+          {loc.gm && <DossierNote label="GM Use" body={loc.gm} accent />}
+        </div>
+      )}
 
       <Divider />
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -149,8 +167,8 @@ export function Telemetry() {
   const row = (txt: string, color?: string) => <div style={mono({ fontSize: "11px", letterSpacing: "0.08em", color: color || "var(--signal-amber)", lineHeight: 1.7 })}>{txt}</div>;
   return (
     <div>
-      {row(`CONSENSUS// THE DRY — ${REGION_BANDS.length} REGIONS MONITORED · CAP ${HEAT_CAP}`)}
-      {sel && region && row(`REGION: ${region.name.toUpperCase()} — HEAT ${rh} [${rst.name.toUpperCase()}]`, rst.colorVar)}
+      {row(`CONSENSUS// THE DRY, ${REGION_BANDS.length} REGIONS MONITORED · CAP ${HEAT_CAP}`)}
+      {sel && region && row(`REGION: ${region.name.toUpperCase()}, HEAT ${rh} [${rst.name.toUpperCase()}]`, rst.colorVar)}
       {row(`HOTSPOTS: ${hotspots} ≥ HOT · PEAK: ${peak.name.toUpperCase()} ${peakV}`, "var(--text-muted)")}
     </div>
   );

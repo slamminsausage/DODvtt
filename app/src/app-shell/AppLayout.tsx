@@ -13,7 +13,7 @@ const NAV = [
   { to: "/styleguide", label: "Styleguide" },
 ];
 
-/** AppLayout — the persistent shell: brand bar, primary nav, content outlet. */
+/** AppLayout, the persistent shell: brand bar, primary nav, content outlet. */
 export function AppLayout() {
   const { user, localOnly, signOut } = useAuth();
 

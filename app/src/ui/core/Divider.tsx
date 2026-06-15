@@ -10,7 +10,7 @@ export interface DividerProps {
   style?: React.CSSProperties;
 }
 
-/** Divider — a labeled or plain hairline rule. Ported from components/core/Divider.jsx. */
+/** Divider, a labeled or plain hairline rule. Ported from components/core/Divider.jsx. */
 export function Divider({
   label = null,
   align = "left",

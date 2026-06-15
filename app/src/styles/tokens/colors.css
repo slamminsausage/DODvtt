@@ -1,8 +1,8 @@
 /* ============================================================
-   DEAD ORBIT DECAY — COLOR TOKENS  (ported verbatim from /tokens/colors.css)
+   DEAD ORBIT DECAY, COLOR TOKENS  (ported verbatim from /tokens/colors.css)
    Two tonal poles held in one palette:
-   1. THE DRY  — oxidized iron, rust, sand, bone. Warm, decayed, human.
-   2. THE ENGINE — cold signal amber/teal on void black. Clinical, watching.
+   1. THE DRY , oxidized iron, rust, sand, bone. Warm, decayed, human.
+   2. THE ENGINE, cold signal amber/teal on void black. Clinical, watching.
    ============================================================ */
 
 :root {
@@ -22,7 +22,7 @@
   --bone-400:    #a99a80;
   --bone-500:    #8a7c66;
 
-  /* ---- OXIDE / RUST (the primary brand accent — corroded iron) ---- */
+  /* ---- OXIDE / RUST (the primary brand accent, corroded iron) ---- */
   --rust-700:    #6e2a13;
   --rust-600:    #8f3517;
   --rust-500:    #b5471f;
@@ -35,7 +35,7 @@
   --signal-teal:     #5a8a82;
   --signal-teal-dim: #3a5b56;
 
-  /* ---- HEAT / ALARM (oxidized blood — danger, Heat states) ---- */
+  /* ---- HEAT / ALARM (oxidized blood, danger, Heat states) ---- */
   --heat-700:    #5e1810;
   --heat-600:    #7d1f14;
   --heat-500:    #9e2a17;
@@ -47,7 +47,7 @@
   --status-danger:  #9e2a17;
   --status-dead:    #5a504a;
 
-  /* ---- SEMANTIC ALIASES — author UI against these ---- */
+  /* ---- SEMANTIC ALIASES, author UI against these ---- */
   --bg-base:        var(--ink-void);
   --surface-1:      var(--ink-900);
   --surface-2:      var(--ink-800);
@@ -86,7 +86,7 @@
   --role-outlaw:    #7d4a8a;
   --role-pugilist:  #9e2a17;
 
-  /* ---- THE THREE FORCES (the Consensus stack — lore layer) ---- */
+  /* ---- THE THREE FORCES (the Consensus stack, lore layer) ---- */
   --force-engine:   #d8a23e;
   --force-cia:      #c4b59c;
   --force-iem:      #5a504a;

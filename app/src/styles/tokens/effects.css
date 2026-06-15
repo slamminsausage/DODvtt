@@ -1,16 +1,16 @@
 /* ============================================================
-   DEAD ORBIT DECAY — EFFECTS: shadows, textures, distress
+   DEAD ORBIT DECAY, EFFECTS: shadows, textures, distress
    (ported from /tokens/effects.css)
    ============================================================ */
 
 :root {
-  /* ---- SHADOWS (hard, directional, ink-black — no blurred glows) ---- */
+  /* ---- SHADOWS (hard, directional, ink-black, no blurred glows) ---- */
   --shadow-stamp:  2px 2px 0 rgba(0,0,0,0.55);
   --shadow-panel:  0 2px 0 rgba(0,0,0,0.5), 0 8px 24px rgba(0,0,0,0.45);
   --shadow-raised: 0 1px 0 rgba(0,0,0,0.6), 0 4px 14px rgba(0,0,0,0.5);
   --shadow-inset:  inset 0 1px 0 rgba(0,0,0,0.5), inset 0 0 0 1px rgba(0,0,0,0.25);
 
-  /* engine glow — used SPARINGLY on active telemetry only */
+  /* engine glow, used SPARINGLY on active telemetry only */
   --glow-engine:   0 0 0 1px rgba(216,162,62,0.4), 0 0 12px rgba(216,162,62,0.15);
   --glow-heat:     0 0 0 1px rgba(158,42,23,0.5), 0 0 14px rgba(158,42,23,0.2);
 
@@ -18,7 +18,7 @@
   --tex-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
   --tex-dust: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012 0.04' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23d)' opacity='0.6'/%3E%3C/svg%3E");
 
-  /* ---- TRANSITIONS (mechanical — quick, slightly resistant) ---- */
+  /* ---- TRANSITIONS (mechanical, quick, slightly resistant) ---- */
   --ease-mech:   cubic-bezier(0.2, 0.0, 0.0, 1.0);
   --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
   --dur-fast:    110ms;

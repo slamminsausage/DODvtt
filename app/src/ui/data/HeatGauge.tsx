@@ -7,7 +7,7 @@ export interface HeatGaugeProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * HeatGauge — a region's Heat reading across the five Consensus states.
+ * HeatGauge, a region's Heat reading across the five Consensus states.
  * Zones/state resolution delegated to game/heat. Ported from
  * components/data/HeatGauge.jsx.
  */
