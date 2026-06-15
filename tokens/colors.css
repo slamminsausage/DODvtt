@@ -1,0 +1,118 @@
+/* ============================================================
+   DEAD ORBIT DECAY — COLOR TOKENS
+   Two tonal poles held in one palette:
+   1. THE DRY  — oxidized iron, rust, sand, bone. Warm, decayed, human.
+   2. THE ENGINE — cold signal amber/teal on void black. Clinical, watching.
+   Everything desaturated and dusty. Nothing is bright. Nothing is clean.
+   ============================================================ */
+
+:root {
+  /* ---- CORE INK / VOID (warm blacks, never pure #000) ---- */
+  --ink-void:    #0a0908;  /* deepest background — the dark between systems */
+  --ink-900:     #12100d;  /* primary dark surface */
+  --ink-800:     #1a1714;  /* raised dark surface / panel */
+  --ink-700:     #241f1a;  /* panel border / hairline on dark */
+  --ink-600:     #322b23;  /* muted strokes, dividers on dark */
+  --ink-500:     #4a4036;  /* disabled text on dark, faint rule */
+
+  /* ---- BONE / SAND (the paper of a field document) ---- */
+  --bone-50:     #f4efe4;  /* brightest paper */
+  --bone-100:    #e9e1d0;  /* primary light surface / body text on dark */
+  --bone-200:    #d9cdb8;  /* aged paper */
+  --bone-300:    #c4b59c;  /* sun-faded */
+  --bone-400:    #a99a80;  /* muted ink on paper / secondary text */
+  --bone-500:    #8a7c66;  /* faint stamp ink */
+
+  /* ---- OXIDE / RUST (the primary brand accent — corroded iron) ---- */
+  --rust-700:    #6e2a13;  /* dried, shadowed rust */
+  --rust-600:    #8f3517;  /* deep oxide */
+  --rust-500:    #b5471f;  /* PRIMARY — the brand rust */
+  --rust-400:    #c85d30;  /* lit rust / hover */
+  --rust-300:    #d97b4c;  /* highlight edge (rare) */
+
+  /* ---- ENGINE SIGNAL (cold computational caution) ---- */
+  --signal-amber:   #d8a23e;  /* Consensus Engine readout / caution */
+  --signal-amber-dim:#9c7530;
+  --signal-teal:    #5a8a82;  /* monitored / system-active cold cyan-green */
+  --signal-teal-dim:#3a5b56;
+
+  /* ---- HEAT / ALARM (oxidized blood — danger, Heat states) ---- */
+  --heat-700:    #5e1810;
+  --heat-600:    #7d1f14;
+  --heat-500:    #9e2a17;  /* HEAT primary */
+  --heat-400:    #c0432a;
+
+  /* ---- STATUS (faded, never saturated) ---- */
+  --status-ok:      #6f8a4e;  /* functional / stable — lichen green */
+  --status-warn:    #c08a2e;  /* worn / warm */
+  --status-danger:  #9e2a17;  /* damaged / hot */
+  --status-dead:    #5a504a;  /* broken / out — ash grey */
+
+  /* ============================================================
+     SEMANTIC ALIASES — author UI against these, not the raw scale
+     ============================================================ */
+
+  /* Surfaces (default theme = dark / "The Dry at night") */
+  --bg-base:        var(--ink-void);
+  --surface-1:      var(--ink-900);
+  --surface-2:      var(--ink-800);
+  --surface-raised: var(--ink-800);
+  --surface-sunken: var(--ink-void);
+  --surface-paper:  var(--bone-200);   /* field-document panels */
+
+  /* Text */
+  --text-strong:    var(--bone-50);
+  --text-body:      var(--bone-100);
+  --text-muted:     var(--bone-400);
+  --text-faint:     var(--ink-500);
+  --text-on-rust:   var(--bone-50);
+  --text-on-paper:  var(--ink-900);
+  --text-inverse:   var(--ink-900);
+
+  /* Brand / interactive */
+  --accent:         var(--rust-500);
+  --accent-hover:   var(--rust-400);
+  --accent-press:   var(--rust-600);
+  --accent-quiet:   var(--rust-700);
+
+  /* Engine layer */
+  --engine:         var(--signal-amber);
+  --engine-cool:    var(--signal-teal);
+
+  /* Lines & borders */
+  --border-hairline: var(--ink-700);
+  --border-strong:   var(--ink-600);
+  --border-accent:   var(--rust-600);
+  --border-paper:    var(--bone-400);
+
+  /* Focus */
+  --focus-ring:     var(--signal-amber);
+
+  /* ---- ROLE COLORS (the six Gunslinger roles) ---- */
+  --role-gunman:    #b5471f;  /* rust */
+  --role-mechanic:  #5a8a82;  /* teal — infrastructure */
+  --role-wanderer:  #8a7c66;  /* dust */
+  --role-speaker:   #c08a2e;  /* amber — propagation */
+  --role-outlaw:    #7d4a8a;  /* faded violet — anomaly */
+  --role-pugilist:  #9e2a17;  /* blood */
+
+  /* ---- THE THREE FORCES (the Consensus stack — lore layer) ---- */
+  --force-engine:   #d8a23e;  /* Consensus Engine — amber telemetry, the math */
+  --force-cia:      #c4b59c;  /* CIA — advisory bone, the human buffer */
+  --force-iem:      #5a504a;  /* IEM — ash, the color of absence */
+
+  /* ---- CHARACTERISTIC COLORS (the six Characteristics) ---- */
+  --char-int:       #5a8a82;  /* Intellect — teal, systems awareness */
+  --char-wil:       #7d4a8a;  /* Willpower — faded violet, refusal */
+  --char-str:       #9e2a17;  /* Strength — blood, physical enforcement */
+  --char-agi:       #c85d30;  /* Agility — lit rust, motion */
+  --char-cha:       #c08a2e;  /* Charisma — amber, propagation */
+  --char-tec:       #6f8a4e;  /* Technical — lichen, infrastructure leverage */
+
+  /* ---- HEAT STATE COLORS (0→Intervention) ---- */
+  --heat-dormant:   #5a504a;  /* ash */
+  --heat-warm:      #c08a2e;  /* amber */
+  --heat-hot:       #c85d30;  /* lit rust */
+  --heat-critical:  #9e2a17;  /* blood */
+  --heat-intervention:#d8a23e;/* engine override gold */
+}
