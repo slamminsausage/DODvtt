@@ -1,0 +1,57 @@
+/* ============================================================
+   DEAD ORBIT DECAY — SPACING, SIZING, RADII  (ported from /tokens/spacing.css)
+   ============================================================ */
+
+:root {
+  /* ---- SPACE SCALE (4px base) ---- */
+  --space-0:   0;
+  --space-1:   2px;
+  --space-2:   4px;
+  --space-3:   8px;
+  --space-4:   12px;
+  --space-5:   16px;
+  --space-6:   20px;
+  --space-7:   24px;
+  --space-8:   32px;
+  --space-9:   40px;
+  --space-10:  48px;
+  --space-12:  64px;
+  --space-14:  80px;
+  --space-16:  96px;
+  --space-20:  128px;
+
+  /* ---- RADII (hard world — minimal rounding; chamfer is preferred) ---- */
+  --radius-0:    0;
+  --radius-xs:   1px;
+  --radius-sm:   2px;
+  --radius-md:   3px;
+  --radius-pill: 999px;
+  --chamfer:     10px;
+
+  /* ---- BORDER WIDTHS ---- */
+  --bw-hair:   1px;
+  --bw-rule:   2px;
+  --bw-heavy:  3px;
+
+  /* ---- CONTAINER WIDTHS ---- */
+  --w-prose:   68ch;
+  --w-content: 1100px;
+  --w-wide:    1400px;
+
+  /* ---- Z-INDEX ---- */
+  --z-base:    0;
+  --z-raised:  10;
+  --z-sticky:  100;
+  --z-overlay: 1000;
+  --z-modal:   1100;
+  --z-toast:   1200;
+
+  /* ---- THE SIGNATURE CHAMFER (cut top-right + bottom-left corner) ---- */
+  --clip-chamfer: polygon(
+    var(--chamfer) 0, 100% 0, 100% calc(100% - var(--chamfer)),
+    calc(100% - var(--chamfer)) 100%, 0 100%, 0 var(--chamfer)
+  );
+  --clip-notch-tr: polygon(
+    0 0, calc(100% - var(--chamfer)) 0, 100% var(--chamfer), 100% 100%, 0 100%
+  );
+}

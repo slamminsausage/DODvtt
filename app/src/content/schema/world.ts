@@ -1,0 +1,87 @@
+import { z } from "zod";
+
+/**
+ * World/character content schemas — lineages, skills, gear, lore entries, and
+ * locations. Seeded as typed TS now; the same shapes back the Supabase tables
+ * later so content can migrate code → DB without drift.
+ */
+
+export const lineageSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  nickname: z.string().optional(),
+  trait: z.string(),
+  flaw: z.string(),
+});
+export type Lineage = z.infer<typeof lineageSchema>;
+
+export const skillSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  characteristic: z.enum(["INT", "WIL", "STR", "AGI", "CHA", "TEC"]),
+  description: z.string().optional(),
+});
+export type Skill = z.infer<typeof skillSchema>;
+
+export const gearConditionSchema = z.enum(["Functional", "Worn", "Damaged", "Broken"]);
+export type GearCondition = z.infer<typeof gearConditionSchema>;
+
+export const gearSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  slot: z.string().optional(),
+  condition: gearConditionSchema.default("Functional"),
+  description: z.string().optional(),
+});
+export type Gear = z.infer<typeof gearSchema>;
+
+/** Institutional voice for in-world copy. */
+export const voiceSchema = z.enum(["engine", "cia", "iem", "field"]);
+export type Voice = z.infer<typeof voiceSchema>;
+
+export const loreEntrySchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  title: z.string(),
+  body: z.string(),
+  voice: voiceSchema.default("field"),
+});
+export type LoreEntry = z.infer<typeof loreEntrySchema>;
+
+export const locationTypeSchema = z.enum([
+  "oasis",
+  "settlement",
+  "dead",
+  "technological",
+  "anomalous",
+  "disputed",
+]);
+export type LocationType = z.infer<typeof locationTypeSchema>;
+
+export const pressureTrackSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  total: z.number(),
+  filled: z.number(),
+  caption: z.string().optional(),
+});
+export type PressureTrackDef = z.infer<typeof pressureTrackSchema>;
+
+export const locationSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  type: locationTypeSchema,
+  region: z.string(),
+  x: z.number(),
+  y: z.number(),
+  heat: z.number(),
+  blurb: z.string(),
+  tracks: z.array(pressureTrackSchema).default([]),
+});
+export type Location = z.infer<typeof locationSchema>;
+
+export const regionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+export type Region = z.infer<typeof regionSchema>;
