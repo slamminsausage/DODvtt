@@ -1,0 +1,137 @@
+import React from "react";
+import { Panel, Button, Tag, Stamp, Divider } from "@/ui";
+import { isCloudEnabled } from "@/lib/supabase";
+import { useCampaigns, useCreateCampaign, useJoinCampaign, useCampaignMembers, useActiveCampaign } from "@/lib/campaigns/hooks";
+
+/**
+ * Campaigns — create or join a shared table, then set the active campaign that
+ * drives realtime sync on the GM map. Cloud-only (multiplayer needs a backend).
+ */
+export function CampaignsPage() {
+  const { campaignId, setCampaign } = useActiveCampaign();
+  const { data: campaigns = [], isLoading } = useCampaigns();
+  const create = useCreateCampaign();
+  const join = useJoinCampaign();
+  const members = useCampaignMembers(campaignId);
+
+  const [name, setName] = React.useState("");
+  const [code, setCode] = React.useState("");
+  const [error, setError] = React.useState<string | null>(null);
+
+  if (!isCloudEnabled) {
+    return (
+      <div style={{ maxWidth: "var(--w-prose)" }}>
+        <Stamp color="engine" size="sm">Multiplayer</Stamp>
+        <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-5)" }}>Campaigns</h1>
+        <Panel tone="dark" label="Local Mode">
+          <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body)", lineHeight: "var(--lh-body)", color: "var(--text-body)" }}>
+            Shared campaigns require a configured Supabase backend. Set
+            <code> VITE_SUPABASE_URL </code> and <code> VITE_SUPABASE_ANON_KEY </code>
+            (and apply the migrations in <code>supabase/migrations</code>) to enable
+            accounts, cloud sync, and live multiplayer. Everything else works
+            offline in Local Mode.
+          </p>
+        </Panel>
+      </div>
+    );
+  }
+
+  async function onCreate(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const c = await create.mutateAsync(name.trim());
+      setName("");
+      setCampaign(c.id);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  async function onJoin(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    try {
+      const id = await join.mutateAsync(code);
+      setCode("");
+      setCampaign(id);
+    } catch (err) {
+      setError((err as Error).message);
+    }
+  }
+
+  const active = campaigns.find((c) => c.id === campaignId);
+
+  return (
+    <div style={{ maxWidth: "var(--w-content)" }}>
+      <Stamp color="engine" size="sm">Multiplayer</Stamp>
+      <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-6)" }}>Campaigns</h1>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-5)", marginBottom: "var(--space-7)" }}>
+        <Panel tone="dark" title="New Campaign" label="GM">
+          <form onSubmit={onCreate} style={{ display: "flex", gap: "var(--space-3)" }}>
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Campaign name" style={inputStyle} />
+            <Button type="submit" disabled={!name.trim() || create.isPending}>Create</Button>
+          </form>
+        </Panel>
+        <Panel tone="dark" title="Join Campaign" label="Player">
+          <form onSubmit={onJoin} style={{ display: "flex", gap: "var(--space-3)" }}>
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Share code" style={inputStyle} />
+            <Button type="submit" variant="secondary" disabled={!code.trim() || join.isPending}>Join</Button>
+          </form>
+        </Panel>
+      </div>
+      {error && <p style={{ color: "var(--heat-400)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", marginBottom: "var(--space-5)" }}>{error}</p>}
+
+      <Divider label="Your Campaigns" tone="accent" />
+
+      {isLoading ? (
+        <span className="dod-label">Loading…</span>
+      ) : campaigns.length === 0 ? (
+        <p style={{ fontFamily: "var(--font-body)", color: "var(--text-faint)" }}>No campaigns yet. Create one or join with a code.</p>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "var(--space-5)" }}>
+          {campaigns.map((c) => {
+            const on = c.id === campaignId;
+            return (
+              <Panel key={c.id} tone={on ? "dark" : "sunken"} accent={on} title={c.name} label={on ? "Active" : ""}>
+                {c.joinCode && (
+                  <div style={{ marginBottom: "var(--space-4)" }}>
+                    <span className="dod-label">Share code</span>
+                    <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-title)", color: "var(--signal-amber)", letterSpacing: "0.1em" }}>{c.joinCode}</div>
+                  </div>
+                )}
+                <Button size="sm" variant={on ? "secondary" : "primary"} onClick={() => setCampaign(on ? null : c.id)}>
+                  {on ? "Deactivate" : "Set Active"}
+                </Button>
+              </Panel>
+            );
+          })}
+        </div>
+      )}
+
+      {active && (
+        <>
+          <Divider label={`Roster — ${active.name}`} tone="accent" />
+          <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+            {(members.data ?? []).map((m) => (
+              <Tag key={m.userId} variant={m.role === "gm" ? "rust" : "neutral"} size="md">
+                {m.role.toUpperCase()} · {m.userId.slice(0, 8)}
+              </Tag>
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}
+
+const inputStyle: React.CSSProperties = {
+  flex: 1,
+  background: "var(--ink-void)",
+  border: "1px solid var(--ink-600)",
+  color: "var(--bone-50)",
+  padding: "var(--space-3) var(--space-4)",
+  fontFamily: "var(--font-body)",
+  fontSize: "var(--fs-body)",
+};

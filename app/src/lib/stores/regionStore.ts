@@ -11,16 +11,28 @@ import { regionHeat as deriveRegionHeat } from "@/game/region";
  * Supabase map_state/pressure_state later keeps this same interface — the GM
  * map components don't change.
  */
+/** Write-through target for campaign-synced map state (set by useCampaignSync). */
+export interface RegionRemote {
+  heat: (id: string, v: number) => void;
+  pressure: (trackId: string, v: number) => void;
+}
+
 interface RegionState {
   heat: Record<string, number>;
   pressure: Record<string, number>;
   selected: string | null;
+  remote: RegionRemote | null;
   select: (id: string | null) => void;
   setHeat: (id: string, v: number) => void;
   bumpHeat: (id: string, d: number) => void;
   setPressure: (trackId: string, v: number, total: number) => void;
   bumpPressure: (trackId: string, d: number, total: number) => void;
   reset: () => void;
+  // ---- campaign sync plumbing ----
+  setRemote: (remote: RegionRemote | null) => void;
+  hydrate: (heat: Record<string, number>, pressure: Record<string, number>) => void;
+  applyRemoteHeat: (id: string, v: number) => void;
+  applyRemotePressure: (trackId: string, v: number) => void;
 }
 
 function defaults() {
@@ -37,12 +49,25 @@ export const useRegionStore = create<RegionState>()(
   persist(
     (set, get) => ({
       ...defaults(),
+      remote: null,
       select: (id) => set({ selected: id }),
-      setHeat: (id, v) => set((s) => ({ heat: { ...s.heat, [id]: clampHeat(v) } })),
+      setHeat: (id, v) => {
+        const nv = clampHeat(v);
+        set((s) => ({ heat: { ...s.heat, [id]: nv } }));
+        get().remote?.heat(id, nv);
+      },
       bumpHeat: (id, d) => get().setHeat(id, (get().heat[id] ?? 0) + d),
-      setPressure: (trackId, v, total) => set((s) => ({ pressure: { ...s.pressure, [trackId]: clampFill(v, total) } })),
+      setPressure: (trackId, v, total) => {
+        const nv = clampFill(v, total);
+        set((s) => ({ pressure: { ...s.pressure, [trackId]: nv } }));
+        get().remote?.pressure(trackId, nv);
+      },
       bumpPressure: (trackId, d, total) => get().setPressure(trackId, (get().pressure[trackId] ?? 0) + d, total),
       reset: () => set(defaults()),
+      setRemote: (remote) => set({ remote }),
+      hydrate: (heat, pressure) => set((s) => ({ heat: { ...s.heat, ...heat }, pressure: { ...s.pressure, ...pressure } })),
+      applyRemoteHeat: (id, v) => set((s) => ({ heat: { ...s.heat, [id]: v } })),
+      applyRemotePressure: (trackId, v) => set((s) => ({ pressure: { ...s.pressure, [trackId]: v } })),
     }),
     {
       name: "dod-region-map-v1",

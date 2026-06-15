@@ -112,10 +112,12 @@ export interface MapDiscProps {
   selected: string | null;
   onSelect?: (id: string | null) => void;
   size?: number;
+  /** Overlay rendered inside the SVG above the nodes (e.g. movable tokens). */
+  children?: React.ReactNode;
 }
 
 /** The surveyed disc of The Dry. Ported from ui_kits/region-map/MapDisc.jsx. */
-export function MapDisc({ heat, selected, onSelect = () => {}, size = 560 }: MapDiscProps) {
+export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, children }: MapDiscProps) {
   const [hovered, setHovered] = React.useState<string | null>(null);
   const routePts = (via: string[]) => via.map((id) => `${LOCATIONS_BY_ID[id].x},${LOCATIONS_BY_ID[id].y}`).join(" ");
 
@@ -155,6 +157,8 @@ export function MapDisc({ heat, selected, onSelect = () => {}, size = 560 }: Map
       {LOCATIONS.map((loc) => (
         <Node key={loc.id} loc={loc} heat={heat[loc.id] ?? loc.heat} selected={selected} hovered={hovered} showLabel onSelect={onSelect} onHover={setHovered} />
       ))}
+
+      {children}
     </svg>
   );
 }
