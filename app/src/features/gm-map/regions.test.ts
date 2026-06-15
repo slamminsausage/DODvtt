@@ -15,8 +15,8 @@ describe("region map data", () => {
     }
   });
 
-  it("toXY centers the source disc on the viewBox center", () => {
-    const c = toXY(565, 600);
+  it("toXY centers the source SVG disc on the viewBox center", () => {
+    const c = toXY(385.78, 396);
     expect(c.x).toBeCloseTo(500, 5);
     expect(c.y).toBeCloseTo(500, 5);
   });

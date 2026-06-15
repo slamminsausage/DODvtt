@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_1" xmlns="http://www.w3.org/2000/svg" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1008 792">
+  <!-- Generator: Adobe Illustrator 30.0.0, SVG Export Plug-In . SVG Version: 2.1.1 Build 123)  -->
+  <defs>
+    <style>
+      .st0 {
+        stroke: #fcee21;
+      }
+
+      .st0, .st1, .st2, .st3, .st4 {
+        stroke-miterlimit: 10;
+      }
+
+      .st0, .st1, .st3, .st5 {
+        fill: none;
+      }
+
+      .st6 {
+        fill: url(#linear-gradient2);
+      }
+
+      .st1, .st2 {
+        stroke: #000;
+      }
+
+      .st7 {
+        font-size: 8px;
+      }
+
+      .st7, .st8, .st9, .st10, .st11 {
+        font-family: Orbitron-Black, Orbitron;
+        font-weight: 800;
+      }
+
+      .st8 {
+        font-size: 16px;
+      }
+
+      .st9 {
+        font-size: 52.85px;
+      }
+
+      .st2 {
+        stroke-width: 3px;
+      }
+
+      .st12 {
+        fill: url(#linear-gradient1);
+      }
+
+      .st3 {
+        stroke: red;
+      }
+
+      .st13 {
+        fill: #0071bc;
+      }
+
+      .st13, .st14, .st15, .st4, .st16, .st17, .st18 {
+        opacity: .15;
+      }
+
+      .st19 {
+        fill: #009245;
+      }
+
+      .st20 {
+        clip-path: url(#clippath-1);
+      }
+
+      .st14 {
+        fill: #2e3192;
+      }
+
+      .st15 {
+        fill: #006837;
+      }
+
+      .st10 {
+        font-size: 12px;
+      }
+
+      .st4 {
+        fill: #ed1e79;
+        stroke: #2e3192;
+      }
+
+      .st21 {
+        fill: #9e005d;
+      }
+
+      .st22 {
+        fill: url(#linear-gradient4);
+      }
+
+      .st23 {
+        fill: #999;
+      }
+
+      .st24 {
+        fill: url(#linear-gradient3);
+      }
+
+      .st25 {
+        fill: #f15a24;
+      }
+
+      .st17 {
+        fill: red;
+      }
+
+      .st26 {
+        clip-path: url(#clippath-2);
+      }
+
+      .st27 {
+        fill: #ed1c24;
+      }
+
+      .st28 {
+        fill: lime;
+      }
+
+      .st11 {
+        font-size: 13px;
+      }
+
+      .st29 {
+        fill: url(#linear-gradient);
+      }
+
+      .st30 {
+        fill: #ff0;
+      }
+
+      .st18 {
+        fill: #00a99d;
+      }
+    </style>
+    <clipPath id="clippath-1">
+      <circle class="st5" cx="385.78" cy="396" r="360"/>
+    </clipPath>
+    <clipPath id="clippath-2">
+      <circle class="st5" cx="385.78" cy="396" r="360"/>
+    </clipPath>
+    <linearGradient id="linear-gradient" x1="202.63" y1="316.17" x2="325.36" y2="316.17" gradientTransform="translate(121.42 -127.49) rotate(28.27) scale(1.02 1.13) skewX(8.01)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ff7300" stop-opacity=".5"/>
+      <stop offset=".3" stop-color="#f38501" stop-opacity=".5"/>
+      <stop offset=".55" stop-color="#e59e03" stop-opacity=".5"/>
+      <stop offset=".87" stop-color="#e5c500" stop-opacity=".5"/>
+      <stop offset=".99" stop-color="#bf6f00" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="linear-gradient1" x1="578.65" y1="119.26" x2="655.94" y2="119.26" gradientTransform="translate(168.18 -162.98) rotate(30.73) scale(.81 .94) skewX(13.42)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient2" x1="306.18" y1="513.92" x2="571.29" y2="513.92" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient3" x1="331.81" y1="623.14" x2="387.6" y2="623.14" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#linear-gradient"/>
+    <linearGradient id="linear-gradient4" x1="427.43" y1="340.92" x2="574.71" y2="340.92" gradientTransform="matrix(1,0,0,1,0,0)" xlink:href="#linear-gradient"/>
+  </defs>
+  <path class="st13" d="M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z"/>
+  <path class="st15" d="M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z"/>
+  <path class="st4" d="M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z"/>
+  <path class="st14" d="M142.89,429.4s-.55,6.7.33,8.5c17.5-2.85,30.73-2.23,294.2-10.06,128.84.74,204.3-4.32,304.51,1.15,7.96,1.25,3.85-45.02.62-45.02-210.82,7.77-287.66-21.87-319.37-24.49-27.36-2.26-58.56-1.91-91.37,3.88-95.93,16.91-188.92,66.05-188.92,66.05Z"/>
+  <g class="st16">
+    <g class="st20">
+      <ellipse class="st30" cx="400.53" cy="64.51" rx="295.17" ry="83.42"/>
+    </g>
+  </g>
+  <path class="st18" d="M52.79,258.95c33.95-81.15,99.03-139.99,109.12-146.21,131.2,49.38,352.88,43.11,455.95,8.05,72.54,60.93,100.11,135.45,103.78,145.37s-579.43-43.98-668.86-7.2Z"/>
+  <g class="st16">
+    <g class="st26">
+      <path class="st28" d="M143.23,437.43c0,102.79-29.52,186.11-65.93,186.11S11.37,540.22,11.37,437.43c0-78.57,17.02-151.19,41.42-178.48,8.18-2.97,12.86-5.21,24.51-7.63,36.41,0,65.93,83.32,65.93,186.11Z"/>
+    </g>
+  </g>
+  <path class="st17" d="M84.53,249.04s60.52,39.02,60.52,178.79c120.78-57.5,169.82-61.82,169.82-61.82,0,0,136.42-15.61,181.89,4.32s249.02,13.63,249.02,13.63c0,0-6.16-92.62-24.14-117.81-468.75-25.19-639.45-21.46-639.45-21.46"/>
+  <rect class="st29" x="173.45" y="308.76" width="112.04" height="54.74" transform="translate(-138.69 162.64) rotate(-30.45)"/>
+  <polyline class="st0" points="176.42 396 301.91 291.61 374.67 290.27 572.58 316.14"/>
+  <rect class="st12" x="532.8" y="186.31" width="54.66" height="29.53" transform="translate(18.75 -46.09) rotate(4.79)"/>
+  <polyline class="st3" points="200.96 186.34 200.96 186.34 270.1 177.8 329.98 172.07 390.98 179.07 451.98 182.07 526.98 195.07 593.98 202.07"/>
+  <circle class="st23" cx="572.58" cy="316.14" r="4.27"/>
+  <circle class="st23" cx="301.91" cy="291.61" r="4.27"/>
+  <circle class="st27" cx="387.72" cy="379.69" r="4.27"/>
+  <circle class="st27" cx="328.82" cy="481.4" r="4.27"/>
+  <circle class="st27" cx="282.28" cy="425.27" r="4.27"/>
+  <circle class="st23" cx="396.26" cy="293.48" r="4.27"/>
+  <circle class="st21" cx="469.82" cy="259.55" r="4.27"/>
+  <circle class="st21" cx="473.09" cy="463.42" r="4.27"/>
+  <circle class="st21" cx="176.42" cy="282.83" r="4.27"/>
+  <circle cx="154.28" cy="433.32" r="4.27"/>
+  <circle cx="463.55" cy="438.3" r="4.27"/>
+  <circle class="st23" cx="176.42" cy="396" r="4.27"/>
+  <circle class="st19" cx="200.96" cy="186.34" r="4.27"/>
+  <circle class="st19" cx="270.1" cy="177.8" r="4.27"/>
+  <circle class="st19" cx="329.98" cy="172.07" r="4.27"/>
+  <circle class="st19" cx="390.98" cy="179.07" r="4.27"/>
+  <circle class="st27" cx="392.02" cy="143.59" r="4.27"/>
+  <circle class="st19" cx="451.98" cy="182.07" r="4.27"/>
+  <circle class="st19" cx="526.98" cy="195.07" r="4.27"/>
+  <ellipse class="st6" cx="438.74" cy="513.92" rx="132.55" ry="46.23"/>
+  <circle class="st19" cx="593.98" cy="202.07" r="4.27"/>
+  <text class="st10" transform="translate(374.5 199.34)"><tspan x="0" y="0">Tithe</tspan></text>
+  <text class="st10" transform="translate(291.64 161.55)"><tspan x="0" y="0">Stone Cross</tspan></text>
+  <text class="st10" transform="translate(344.81 258.28)"><tspan x="0" y="0">Dusthook</tspan></text>
+  <circle class="st24" cx="359.7" cy="623.14" r="27.89"/>
+  <text class="st10" transform="translate(363.34 311.43)"><tspan x="0" y="0">Old Kestrel</tspan></text>
+  <text class="st10" transform="translate(355.13 369.88)"><tspan x="0" y="0">Iron Mesa</tspan></text>
+  <text class="st10" transform="translate(267.79 502.12)"><tspan x="0" y="0">The Salt Yards</tspan></text>
+  <text class="st10" transform="translate(253.35 442.57)"><tspan x="0" y="0">Black Tin</tspan></text>
+  <text class="st10" transform="translate(439.36 482.17)"><tspan x="0" y="0">Relay 7-K</tspan></text>
+  <text class="st10" transform="translate(387.75 453.38)"><tspan x="0" y="0">The Deep Choir</tspan></text>
+  <circle class="st21" cx="548.3" cy="436.37" r="4.27"/>
+  <text class="st10" transform="translate(531.74 457.65)"><tspan x="0" y="0">Spinefall</tspan></text>
+  <text class="st7" transform="translate(202.11 359.56) rotate(-38.7)"><tspan x="0" y="0">The Breather</tspan></text>
+  <text class="st10" transform="translate(408.83 276.06)"><tspan x="0" y="0">The Sunken Array</tspan></text>
+  <text class="st10" transform="translate(270.1 280.07)"><tspan x="0" y="0">Amberline</tspan></text>
+  <text class="st10" transform="translate(145.05 414.28)"><tspan x="0" y="0">Glasswake</tspan></text>
+  <text class="st10" transform="translate(123.43 449.7)"><tspan x="0" y="0">The Pale Loom</tspan></text>
+  <circle cx="66.78" cy="427.83" r="4.27"/>
+  <g>
+    <path d="M41.42,437.28v1.87h-3.38v6.77h-1.87v-6.77h-3.38v-1.87h8.64Z"/>
+    <path d="M47.61,438.96c.24,0,.46.05.67.14.21.09.39.22.55.38s.29.34.38.55.14.43.14.67v5.22h-1.84v-5.12h-3.38v5.12h-1.84v-9.24h1.84v2.28h3.48Z"/>
+    <path d="M55.58,438.96c.24,0,.47.05.68.14s.4.22.55.38c.16.16.28.34.37.55.09.21.14.43.14.67v2.66h-5.22v.72h5.22v1.84h-5.32c-.24,0-.46-.05-.67-.14-.21-.09-.39-.22-.55-.38-.16-.16-.29-.34-.38-.55-.09-.21-.14-.43-.14-.67v-3.48c0-.24.05-.46.14-.67.09-.21.22-.39.38-.55s.34-.29.55-.38c.21-.09.43-.14.67-.14h3.58ZM55.48,441.76v-.96h-3.38v.96h3.38Z"/>
+    <path d="M62.5,437.27h1.86v6.78h6.78v1.87h-8.64v-8.65Z"/>
+    <path d="M77.1,438.96c.24,0,.47.05.68.14s.4.22.55.38c.16.16.28.34.37.55.09.21.14.43.14.67v3.48c0,.24-.05.46-.14.67-.09.21-.22.39-.37.55-.16.16-.34.29-.55.38s-.44.14-.68.14h-3.58c-.24,0-.46-.05-.67-.14-.21-.09-.39-.22-.55-.38-.16-.16-.29-.34-.38-.55-.09-.21-.14-.43-.14-.67v-3.48c0-.24.05-.46.14-.67.09-.21.22-.39.38-.55s.34-.29.55-.38c.21-.09.43-.14.67-.14h3.58ZM73.62,444.08h3.38v-3.29h-3.38v3.29Z"/>
+    <path d="M85.09,438.96c.24,0,.47.05.68.14s.4.22.55.38c.16.16.28.34.37.55s.14.43.14.67v5.22h-1.84v-5.12h-3.38v5.12h-1.84v-6.96h5.32Z"/>
+    <path d="M94.92,446.93c0,.24-.05.47-.14.68s-.22.4-.37.55c-.16.16-.34.28-.55.37s-.44.14-.68.14h-4.22v-1.85h4.13v-.9h-3.48c-.24,0-.47-.05-.68-.14s-.4-.22-.56-.38c-.16-.16-.29-.34-.38-.55s-.14-.43-.14-.67v-3.48c0-.24.05-.46.14-.67s.22-.39.38-.55.35-.29.56-.38.44-.14.68-.14h3.58c.24,0,.47.05.68.14s.4.22.55.38c.16.16.28.34.37.55s.14.43.14.67v6.23ZM89.68,444.08h3.4v-3.29h-3.4v3.29Z"/>
+    <path d="M52.18,454.26h-1.88v-.71h-4.9v1.51h5c.24,0,.47.05.68.14.22.09.41.22.57.38.16.16.29.35.38.56.09.22.14.45.14.7v1.7c0,.25-.05.48-.14.7-.09.22-.22.4-.38.56-.16.16-.35.29-.57.38-.22.09-.44.14-.68.14h-5.09c-.25,0-.48-.05-.7-.14-.22-.09-.4-.22-.56-.38-.16-.16-.29-.35-.38-.56-.09-.22-.14-.45-.14-.7v-.8h1.86v.71h4.9v-1.51h-4.98c-.25,0-.48-.05-.7-.14-.22-.09-.4-.22-.56-.38s-.29-.35-.38-.56c-.09-.22-.14-.45-.14-.7v-1.7c0-.25.05-.48.14-.7.09-.22.22-.4.38-.56s.35-.29.56-.38c.22-.09.45-.14.7-.14h5.09c.24,0,.47.05.68.14.22.09.41.22.57.38s.29.35.38.56c.09.21.14.45.14.7v.8Z"/>
+    <path d="M58.75,453.36c.24,0,.46.05.67.14.21.09.39.22.55.38s.29.34.38.55c.09.21.14.43.14.67v5.22h-1.84v-5.12h-3.38v5.12h-1.84v-9.24h1.84v2.28h3.48Z"/>
+    <path d="M66.75,453.36c.24,0,.47.05.68.14.21.09.4.22.55.38.16.16.28.34.37.55.09.21.14.43.14.67v5.22h-5.32c-.24,0-.47-.05-.68-.14s-.4-.22-.55-.38c-.16-.16-.28-.34-.37-.55-.09-.21-.14-.43-.14-.67v-2.66h5.22v-.72h-5.22v-1.84h5.32ZM66.65,457.52h-3.38v.96h3.38v-.96Z"/>
+    <path d="M76.48,451.08v9.24h-5.33c-.24,0-.47-.05-.68-.14s-.4-.22-.55-.38c-.16-.16-.28-.34-.37-.55-.09-.21-.14-.43-.14-.67v-3.48c0-.24.05-.46.14-.67.09-.21.22-.39.37-.55.16-.16.34-.29.55-.38.21-.09.44-.14.68-.14h3.49v-2.28h1.84ZM71.26,458.48h3.38v-3.29h-3.38v3.29Z"/>
+    <path d="M82.79,453.36c.24,0,.47.05.68.14.21.09.4.22.55.38.16.16.28.34.37.55.09.21.14.43.14.67v2.66h-5.22v.72h5.22v1.84h-5.32c-.24,0-.46-.05-.67-.14-.21-.09-.39-.22-.55-.38-.16-.16-.29-.34-.38-.55-.09-.21-.14-.43-.14-.67v-3.48c0-.24.05-.46.14-.67.09-.21.22-.39.38-.55s.34-.29.55-.38c.21-.09.43-.14.67-.14h3.58ZM82.69,456.16v-.96h-3.38v.96h3.38Z"/>
+  </g>
+  <circle cx="385.92" cy="690.39" r="4.27"/>
+  <text class="st10" transform="translate(315.1 713.53)"><tspan x="0" y="0">The Silent Geometry</tspan></text>
+  <text class="st7" transform="translate(336.57 625.66)"><tspan x="0" y="0">Ash Spiral</tspan></text>
+  <text class="st10" transform="translate(423.28 171.37)"><tspan x="0" y="0">Kestrel</tspan></text>
+  <text class="st10" transform="translate(568.31 184.08)"><tspan x="0" y="0">Low Sun</tspan></text>
+  <text class="st10" transform="translate(229.47 199.34)"><tspan x="0" y="0">Harrow’s Well</tspan></text>
+  <text class="st10" transform="translate(353.98 130.02)"><tspan x="0" y="0">Spinewatch</tspan></text>
+  <circle class="st27" cx="310.6" cy="110.83" r="4.27"/>
+  <circle cx="385.92" cy="74.56" r="4.27"/>
+  <text class="st10" transform="translate(275.71 100.57)"><tspan x="0" y="0">White Echo</tspan></text>
+  <text class="st10" transform="translate(469.82 226.68)"><tspan x="0" y="0">Redwater Reach</tspan></text>
+  <text class="st10" transform="translate(161.24 170.8)"><tspan x="0" y="0">Nine Palms</tspan></text>
+  <text class="st10" transform="translate(341.61 64.51)"><tspan x="0" y="0">The Black Step</tspan></text>
+  <text class="st10" transform="translate(540.72 306.49)"><tspan x="0" y="0">Last Mile</tspan></text>
+  <text class="st7" transform="translate(552.58 191.76) rotate(4.83)"><tspan x="0" y="0">The </tspan><tspan x="-11.42" y="9.6">Watching</tspan><tspan x="-1.22" y="19.2">Plain</tspan></text>
+  <text class="st10" transform="translate(131.36 273.11)"><tspan x="0" y="0">Horizon Lock</tspan></text>
+  <path class="st22" d="M436.66,330.22c-2.57-1.17-5.21-2.4-7.1-4.5s-2.84-5.31-1.5-7.8c8.44.29,16.96-1.81,24.3-6,1.64-.94,3.25-1.99,5.07-2.51,1.98-.57,4.09-.48,6.13-.22,9.41,1.19,18.32,5.99,24.49,13.2,1.66,1.94,3.19,4.21,3.27,6.77s-1.83,5.31-4.38,5.26c7.35.22,14.71.43,22.06.65,3.08.09,6.2.19,9.14,1.09,3.42,1.05,6.45,3.13,9.88,4.18,5.29,1.62,11,.61,16.5,1.2,6.41.68,12.37,3.5,18.18,6.28,5.13,2.45,10.89,5.69,11.88,11.29.86,4.89-2.61,9.76-7.08,11.91s-9.68,2.1-14.6,1.48c-16.79-2.11-33.14-10.24-49.88-7.75-4.08.61-8.08,1.84-12.2,2.08s-8.59-.69-11.39-3.72c-2.65-2.86-3.78-7.46-7.47-8.73-5.52-1.91-10.37,5.5-16.2,5.24-.85-5.73-.31-16.63-3.61-21.43-2.84-4.14-11.14-5.78-15.48-7.95Z"/>
+  <text class="st7" transform="translate(459.27 345.71) rotate(-.06)"><tspan x="0" y="0">The Whisper Dunes</tspan></text>
+  <text class="st7" transform="translate(402.41 519.58)"><tspan x="0" y="0">The Mirror Flats</tspan></text>
+  <rect class="st25" x="370.8" y="232.98" width="9.7" height="9.7" transform="translate(-58.15 335.28) rotate(-45)"/>
+  <text class="st10" transform="translate(287.64 346.71)"><tspan x="0" y="0">The Ledger</tspan></text>
+  <rect class="st25" x="323.63" y="322.42" width="9.7" height="9.7" transform="translate(-135.2 328.12) rotate(-45)"/>
+  <text class="st10" transform="translate(431.71 117.1)"><tspan x="0" y="0">Gunmetal Row</tspan></text>
+  <rect class="st25" x="477.69" y="90.8" width="9.7" height="9.7" transform="translate(73.7 369.22) rotate(-45)"/>
+  <text class="st10" transform="translate(183.11 560.16)"><tspan x="0" y="0">Null Point</tspan></text>
+  <rect class="st25" x="209.09" y="533.86" width="9.7" height="9.7" transform="translate(-318.26 309.06) rotate(-45)"/>
+  <g>
+    <path d="M163.12,55.15h2.04v9.36h-2.08l-5.26-6.27v6.27h-2.02v-9.36h2.08l5.24,6.24v-6.24Z"/>
+    <path d="M174.03,55.15c.26,0,.51.05.74.15.23.1.44.24.62.41.18.17.32.38.42.61s.15.49.15.75v5.51c0,.27-.05.52-.15.75s-.24.44-.42.61c-.18.17-.38.31-.62.41-.23.1-.48.15-.74.15h-5.51c-.27,0-.52-.05-.75-.15-.23-.1-.44-.24-.61-.41-.17-.17-.31-.38-.41-.61s-.15-.49-.15-.75v-5.51c0-.27.05-.52.15-.75s.24-.44.41-.61c.17-.17.38-.31.61-.41.23-.1.49-.15.75-.15h5.51ZM168.61,62.48h5.3v-5.3h-5.3v5.3Z"/>
+    <path d="M186.73,59.5c0,.26-.05.51-.16.74-.1.23-.24.44-.42.62-.17.18-.38.32-.61.42-.23.1-.49.15-.75.15h-.09c.33.39.67.79,1.01,1.2.35.41.68.81,1.01,1.2v.69h-2.08l-2.59-3.08h-2.68s.04.04.04.09h-.01s-.03,0-.03-.01v3h-2.02v-9.35h7.42c.27,0,.52.05.75.15.23.1.44.24.61.42.17.18.31.38.42.62.1.23.16.48.16.74v2.42ZM179.38,59.4h5.3v-2.22h-5.3v2.22Z"/>
+    <path d="M197,55.15v2.03h-3.67v7.33h-2.03v-7.33h-3.67v-2.03h9.36Z"/>
+    <path d="M207.54,55.15v9.36h-2.01v-3.67h-5.53v3.67h-2.01v-9.36h2.01v3.67h5.53v-3.67h2.01Z"/>
+    <path d="M217.71,57.17h-6.6v1.64h5.32v2.03h-5.32v1.64h6.6v2.03h-8.64v-9.36h8.64v2.03Z"/>
+    <path d="M228.34,59.5c0,.26-.05.51-.16.74-.1.23-.24.44-.42.62-.17.18-.38.32-.61.42-.23.1-.49.15-.75.15h-.09c.33.39.67.79,1.01,1.2.35.41.68.81,1.01,1.2v.69h-2.08l-2.59-3.08h-2.68s.04.04.04.09h-.01s-.03,0-.03-.01v3h-2.01v-9.35h7.42c.27,0,.52.05.75.15.23.1.44.24.61.42.17.18.31.38.42.62.1.23.16.48.16.74v2.42ZM221,59.4h5.3v-2.22h-5.3v2.22Z"/>
+    <path d="M237.04,55.15h2.04v9.36h-2.08l-5.26-6.27v6.27h-2.01v-9.36h2.08l5.24,6.24v-6.24Z"/>
+    <path d="M254.29,55.15v9.36h-2.02v-3.67h-5.52v3.67h-2.01v-9.36h2.01v3.67h5.52v-3.67h2.02Z"/>
+    <path d="M255.8,55.15h2.03v9.36h-2.03v-9.36Z"/>
+    <path d="M268,57.95h-2.04v-.78h-5.3v5.3h5.3v-1.4h-2.03v-2.03h4.07v3.54c0,.27-.05.52-.16.75-.1.23-.24.44-.42.61-.17.17-.38.31-.61.41-.23.1-.49.15-.75.15h-5.5c-.27,0-.52-.05-.75-.15-.23-.1-.44-.24-.61-.41-.17-.17-.31-.38-.41-.61s-.15-.49-.15-.75v-5.51c0-.27.05-.52.15-.75s.24-.44.41-.61c.17-.17.38-.31.61-.41.23-.1.49-.15.75-.15h5.5c.27,0,.52.05.75.15.23.1.44.24.61.41.17.17.31.38.42.61.1.23.16.49.16.75v.88Z"/>
+    <path d="M279,55.15v9.36h-2.01v-3.67h-5.53v3.67h-2.01v-9.36h2.01v3.67h5.53v-3.67h2.01Z"/>
+    <path d="M194.58,70.75c.27,0,.52.05.75.15.23.1.44.24.61.41.17.17.31.38.42.61.1.23.16.49.16.75v5.51c0,.27-.05.52-.16.75-.1.23-.24.44-.42.61-.17.17-.38.31-.61.41-.23.1-.49.15-.75.15h-7.42v-9.36h7.42ZM189.17,78.08h5.3v-5.3h-5.3v5.3Z"/>
+    <path d="M206.64,72.77h-6.6v1.64h5.32v2.03h-5.32v1.64h6.6v2.03h-8.65v-9.36h8.65v2.03Z"/>
+    <path d="M217.23,73.54h-2.04v-.77h-5.3v1.64h5.42c.26,0,.51.05.74.15.23.1.44.24.62.41s.32.38.42.61.15.49.15.75v1.85c0,.27-.05.52-.15.75s-.24.44-.42.61-.38.31-.62.41c-.23.1-.48.15-.74.15h-5.51c-.27,0-.52-.05-.75-.15-.23-.1-.44-.24-.61-.41-.17-.17-.31-.38-.41-.61s-.15-.49-.15-.75v-.87h2.02v.77h5.3v-1.64h-5.4c-.27,0-.52-.05-.75-.15-.23-.1-.44-.24-.61-.41-.17-.17-.31-.38-.41-.61s-.15-.49-.15-.75v-1.85c0-.27.05-.52.15-.75s.24-.44.41-.61c.17-.17.38-.31.61-.41.23-.1.49-.15.75-.15h5.51c.26,0,.51.05.74.15.23.1.44.24.62.41s.32.38.42.61.15.49.15.75v.87Z"/>
+    <path d="M227.29,72.77h-6.6v1.64h5.32v2.03h-5.32v1.64h6.6v2.03h-8.64v-9.36h8.64v2.03Z"/>
+    <path d="M237.92,75.1c0,.26-.05.51-.16.74-.1.23-.24.44-.42.62-.17.18-.38.32-.61.42-.23.1-.49.15-.75.15h-.09c.33.39.67.79,1.01,1.2.35.41.68.81,1.01,1.2v.69h-2.08l-2.59-3.08h-2.68s.04.04.04.09h-.01s-.03,0-.03-.01v3h-2.01v-9.35h7.42c.27,0,.52.05.75.15.23.1.44.24.61.42.17.18.31.38.42.62.1.23.16.48.16.74v2.42ZM230.58,75h5.3v-2.22h-5.3v2.22Z"/>
+    <path d="M248.19,70.75v2.03h-3.67v7.33h-2.03v-7.33h-3.67v-2.03h9.36Z"/>
+  </g>
+  <text class="st11" transform="translate(86.69 226.68)"><tspan x="0" y="0">CENTRAL INTERIOR FLATS</tspan></text>
+  <text class="st11" transform="translate(31.21 379.69)"><tspan x="0" y="0">THE WESTERN</tspan><tspan x="-2.09" y="15.6">ESCARPMENTS</tspan></text>
+  <text class="st11" transform="translate(591.25 337.26)"><tspan x="0" y="0">CENTRAL AOLIAN</tspan><tspan x="46.38" y="15.6">BELT</tspan></text>
+  <text class="st11" transform="translate(562.97 528.06)"><tspan x="0" y="0">SOUTHERN DESERT</tspan><tspan x="49.96" y="15.6">FLATS</tspan></text>
+  <text class="st11" transform="translate(251.98 405.03)"><tspan x="0" y="0">SOUTHERN AOLIAN</tspan><tspan x="52.18" y="15.6">BELT</tspan></text>
+  <text class="st11" transform="translate(457.44 659.16)"><tspan x="0" y="0">SOUTHERN</tspan><tspan x="-11.31" y="15.6">DEEP DESERT</tspan></text>
+  <text class="st9" transform="translate(697.69 64.51)"><tspan x="0" y="0">THE DRY</tspan></text>
+  <text class="st8" transform="translate(836.26 100.14)"><tspan x="0" y="0">MAP LEGEND:</tspan></text>
+  <circle class="st19" cx="804.59" cy="132.78" r="7.42"/>
+  <circle class="st27" cx="804.59" cy="163.84" r="7.42"/>
+  <circle class="st23" cx="804.59" cy="195.07" r="7.42"/>
+  <circle class="st21" cx="804.59" cy="226.68" r="7.42"/>
+  <circle cx="804.59" cy="255.28" r="7.42"/>
+  <rect class="st25" x="797.54" y="279.37" width="14.09" height="14.09" transform="translate(33.13 652.82) rotate(-45)"/>
+  <text class="st10" transform="translate(825.04 136.56)"><tspan x="0" y="0">OASIS</tspan></text>
+  <text class="st10" transform="translate(832.1 283.42)"><tspan x="0" y="0">HIDDEN, MOVING, OR</tspan><tspan x="-6.85" y="14.4">DISPUTED LOCATIONS</tspan></text>
+  <text class="st10" transform="translate(825.04 199.34)"><tspan x="0" y="0">DEAD OASIS</tspan></text>
+  <text class="st10" transform="translate(825.04 226.68)"><tspan x="0" y="0">TECHNOLOGICAL</tspan><tspan x="30.85" y="14.4">LOCALE</tspan></text>
+  <text class="st10" transform="translate(825.04 259.28)"><tspan x="0" y="0">ALIEN OR ANOMALOUS</tspan></text>
+  <text class="st10" transform="translate(824.92 163.84)"><tspan x="0" y="0">SETTLEMENT OR</tspan><tspan x="10.34" y="14.4">STRONGHOLD</tspan></text>
+  <text class="st10" transform="translate(180.85 650.44)"><tspan x="0" y="0">The Quiet</tspan><tspan x="13.27" y="14.4">Vault</tspan></text>
+  <rect class="st25" x="209.18" y="625.14" width="9.7" height="9.7" transform="translate(-382.78 335.86) rotate(-45)"/>
+  <g>
+    <line class="st2" x1="624.62" y1="728.89" x2="984.62" y2="728.89"/>
+    <g>
+      <line class="st1" x1="624.62" y1="728.89" x2="624.62" y2="690.92"/>
+      <line class="st1" x1="660.62" y1="728.89" x2="660.62" y2="690.92"/>
+    </g>
+    <g>
+      <line class="st1" x1="660.62" y1="728.89" x2="660.62" y2="690.92"/>
+      <line class="st1" x1="696.62" y1="728.89" x2="696.62" y2="690.92"/>
+    </g>
+    <g>
+      <line class="st1" x1="696.62" y1="728.89" x2="696.62" y2="690.92"/>
+      <line class="st1" x1="732.62" y1="728.89" x2="732.62" y2="690.92"/>
+    </g>
+    <g>
+      <line class="st1" x1="732.62" y1="728.89" x2="732.62" y2="690.92"/>
+      <line class="st1" x1="768.62" y1="728.89" x2="768.62" y2="690.92"/>
+    </g>
+    <g>
+      <line class="st1" x1="768.62" y1="728.89" x2="768.62" y2="690.92"/>
+      <line class="st1" x1="804.62" y1="728.89" x2="804.62" y2="674.42"/>
+    </g>
+    <line class="st1" x1="804.62" y1="728.89" x2="804.62" y2="690.92"/>
+    <line class="st1" x1="840.62" y1="728.89" x2="840.62" y2="690.92"/>
+    <line class="st1" x1="840.62" y1="728.89" x2="840.62" y2="690.92"/>
+    <line class="st1" x1="876.62" y1="728.89" x2="876.62" y2="690.92"/>
+    <line class="st1" x1="876.62" y1="728.89" x2="876.62" y2="690.92"/>
+    <line class="st1" x1="912.62" y1="728.89" x2="912.62" y2="690.92"/>
+    <line class="st1" x1="912.62" y1="728.89" x2="912.62" y2="690.92"/>
+    <line class="st1" x1="948.62" y1="728.89" x2="948.62" y2="690.92"/>
+    <line class="st1" x1="948.62" y1="728.89" x2="948.62" y2="690.92"/>
+    <line class="st1" x1="984.62" y1="728.89" x2="984.62" y2="674.42"/>
+  </g>
+  <text class="st8" transform="translate(615.61 756)"><tspan x="0" y="0">10km</tspan></text>
+  <text class="st8" transform="translate(778.32 756)"><tspan x="0" y="0">50km</tspan></text>
+  <text class="st8" transform="translate(938.67 756)"><tspan x="0" y="0">100km</tspan></text>
+</svg>
