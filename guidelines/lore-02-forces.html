@@ -1,0 +1,53 @@
+<!-- @dsCard group="Lore" viewport="760x440" name="02 · The Three Forces" subtitle="Engine · CIA · IEM — constraints, not enemies" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 30px; background: var(--ink-void); display: flex; flex-direction: column; gap: 14px; min-height: 440px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-hairline); padding-bottom: 10px; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; flex: 1; }
+  .force { background: var(--surface-1); border: 1px solid var(--border-hairline); border-top: 2px solid var(--border-accent); padding: 14px; display: flex; flex-direction: column; gap: 9px; }
+  .gov { font: var(--type-label); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--text-faint); }
+  .force h3 { font-size: var(--fs-display-s); line-height: var(--lh-tight); }
+  .epithet { font-family: var(--font-body); font-style: italic; font-size: var(--fs-caption); color: var(--bone-400); }
+  .body { font-size: var(--fs-caption); line-height: var(--lh-body); color: var(--text-body); }
+  .sample { margin-top: auto; padding: 8px 10px; font-family: var(--font-mono); font-size: 10px; letter-spacing: var(--ls-mono); line-height: 1.5; }
+  .sample-engine { background: var(--ink-void); border: 1px solid var(--signal-amber-dim); color: var(--signal-amber); }
+  .sample-cia { background: var(--surface-paper); color: var(--text-on-paper); font-family: var(--font-body); font-style: italic; font-size: var(--fs-caption); }
+  .sample-iem { background: var(--ink-void); border: 1px solid var(--ink-600); color: var(--force-iem); }
+  .foot { font-family: var(--font-body); font-size: var(--fs-caption); color: var(--text-muted); border-top: 1px solid var(--border-hairline); padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dod-label">Lore // 02 — The Consensus Stack</span>
+    <span class="dod-label" style="color:var(--signal-amber)">FD-LR-002</span>
+  </div>
+  <div class="cols">
+    <div class="force" style="border-top-color:var(--force-engine)">
+      <span class="gov" style="color:var(--force-engine)">Governs · Trajectories</span>
+      <h3>Consensus Engine</h3>
+      <span class="epithet">The math. It does not think; it correlates.</span>
+      <p class="body">A civilization-scale regulatory system. It reads telemetry, not events — detecting absence, disruption, and imbalance, then adjusting variables to minimize extinction risk. It cannot be argued with. Only surprised.</p>
+      <div class="sample sample-engine">CONSENSUS// RECOVERY P&lt;0.06 — CONTAINMENT VALUE EXCEEDED</div>
+    </div>
+    <div class="force" style="border-top-color:var(--force-cia)">
+      <span class="gov" style="color:var(--force-cia)">Governs · Interpretation</span>
+      <h3>Consensus Interface Authority</h3>
+      <span class="epithet">The translation. The last illusion of agency.</span>
+      <p class="body">The CIA collapses the Engine's raw probability into survivable policy. It does not lie. It withholds certainty, because raw truth collapses confidence faster than any shortage. It can be pressured. The Engine cannot.</p>
+      <div class="sample sample-cia">"Intervention is deferred pending regional stabilization indicators."</div>
+    </div>
+    <div class="force" style="border-top-color:var(--force-iem)">
+      <span class="gov" style="color:var(--bone-500)">Governs · Termination</span>
+      <h3>Interplanetary Enforcement Mandate</h3>
+      <span class="epithet">The ceiling. A terminal instrument.</span>
+      <p class="body">Not an army, not police, not escalation — the termination of escalation as a concept. It has no face, no insignia, no confirmed operator. Its value is not deployment. Its value is fear. When it acts, telemetry simply ends.</p>
+      <div class="sample sample-iem">TELEMETRY NO LONGER AVAILABLE.</div>
+    </div>
+  </div>
+  <p class="foot">They are not enemies to defeat. They are constraints to operate under — met as delays, warnings, tightened options, and futures that quietly disappear.</p>
+</body>
+</html>

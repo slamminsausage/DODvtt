@@ -1,0 +1,25 @@
+<!-- @dsCard group="Colors" viewport="700x170" name="Role Colors" subtitle="The six Gunslinger roles" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 18px; background: var(--ink-void); }
+  .row { display: flex; gap: 8px; }
+  .sw { flex: 1; height: 110px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; clip-path: var(--clip-notch-tr); }
+  .role { font-family: var(--font-display); font-weight: var(--fw-bold); text-transform: uppercase; font-size: var(--fs-body); letter-spacing: 0.04em; color: var(--bone-50); }
+  .hex { font-family: var(--font-mono); font-size: 9px; color: rgba(244,239,228,0.85); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw" style="background:var(--role-gunman)"><span class="role">Gunman</span><span class="hex">#b5471f</span></div>
+    <div class="sw" style="background:var(--role-mechanic)"><span class="role">Mechanic</span><span class="hex">#5a8a82</span></div>
+    <div class="sw" style="background:var(--role-wanderer)"><span class="role">Wanderer</span><span class="hex">#8a7c66</span></div>
+    <div class="sw" style="background:var(--role-speaker)"><span class="role">Speaker</span><span class="hex">#c08a2e</span></div>
+    <div class="sw" style="background:var(--role-outlaw)"><span class="role">Outlaw</span><span class="hex">#7d4a8a</span></div>
+    <div class="sw" style="background:var(--role-pugilist)"><span class="role">Pugilist</span><span class="hex">#9e2a17</span></div>
+  </div>
+</body>
+</html>

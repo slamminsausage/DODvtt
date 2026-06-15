@@ -1,0 +1,47 @@
+<!-- @dsCard group="Lore" viewport="760x420" name="03 · The Periphery" subtitle="The Dry · The Belt · the worlds the Engine defends" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 30px; background: var(--ink-void); display: flex; flex-direction: column; gap: 14px; min-height: 420px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-hairline); padding-bottom: 10px; }
+  .region { display: grid; grid-template-columns: 190px 1fr; gap: 16px; background: var(--surface-1); border: 1px solid var(--border-hairline); padding: 14px 16px; }
+  .id { display: flex; flex-direction: column; gap: 7px; }
+  .region h3 { font-size: var(--fs-display-s); line-height: var(--lh-tight); }
+  .status { align-self: flex-start; font-family: var(--font-mono); font-size: 9px; letter-spacing: var(--ls-label); text-transform: uppercase; padding: 3px 8px; clip-path: var(--clip-notch-tr); color: var(--ink-900); }
+  .body { font-size: var(--fs-caption); line-height: var(--lh-body); color: var(--text-body); align-self: center; }
+  .body strong { color: var(--bone-50); font-weight: var(--fw-semibold); }
+  .foot { font-family: var(--font-body); font-size: var(--fs-caption); color: var(--text-muted); border-top: 1px solid var(--border-hairline); padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dod-label">Lore // 03 — Regions of Play</span>
+    <span class="dod-label" style="color:var(--signal-amber)">FD-LR-003</span>
+  </div>
+  <div class="region" style="border-left: 2px solid var(--rust-500)">
+    <div class="id">
+      <h3>The Dry</h3>
+      <span class="status" style="background:var(--heat-hot)">De-Prioritized</span>
+    </div>
+    <p class="body">A buffer world: population sink, labor buffer, political delay mechanism. It pushed terraforming past the model, reported differently, and the Engine withdrew faith. <strong>Stabilized, not supported. Maintained, not renewed.</strong> Nothing breaks badly enough to justify rescue; everything breaks enough to make life harder. Its culture values one thing — competence.</p>
+  </div>
+  <div class="region" style="border-left: 2px solid var(--bone-500)">
+    <div class="id">
+      <h3>The Belt</h3>
+      <span class="status" style="background:var(--status-dead); color:var(--bone-100)">Replaceable</span>
+    </div>
+    <p class="body">The Fracture Ring — an extraction zone with a human interface. Habitats are temporary, safety margins calculated, workers interchangeable. Confidence is irrelevant because no one roots here. <strong>People do not plan futures in the Belt. They plan exits.</strong> It is the future the system offers when patience runs out.</p>
+  </div>
+  <div class="region" style="border-left: 2px solid var(--signal-teal)">
+    <div class="id">
+      <h3>The Verdant Core</h3>
+      <span class="status" style="background:var(--signal-teal)">Protected</span>
+    </div>
+    <p class="body">The worlds the Engine actually defends. Risk is framed as urgent, aid arrives on time, confidence is maintained. <strong>The Periphery exists so these never feel the pressure.</strong> Players rarely see them — they see what is withheld on their behalf.</p>
+  </div>
+  <p class="foot">The Periphery is not a place. It is a status: delayed response, partial visibility, conditional relevance. People here are not forgotten — they are accounted for at a discount.</p>
+</body>
+</html>

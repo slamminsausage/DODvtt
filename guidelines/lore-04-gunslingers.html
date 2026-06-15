@@ -1,0 +1,55 @@
+<!-- @dsCard group="Lore" viewport="760x430" name="04 · The Gunslinger Code" subtitle="Unspoken laws and the arbitration ladder" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 30px; background: var(--ink-void); display: flex; flex-direction: column; gap: 16px; min-height: 430px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-hairline); padding-bottom: 10px; }
+  h2 { font-size: var(--fs-display-s); max-width: 620px; }
+  h2 em { font-style: normal; color: var(--rust-400); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; flex: 1; }
+  .sec-label { font: var(--type-label); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--text-faint); display: block; margin-bottom: 10px; }
+  .laws { display: flex; flex-direction: column; gap: 8px; }
+  .law { display: flex; gap: 12px; align-items: baseline; background: var(--surface-1); border: 1px solid var(--border-hairline); padding: 10px 12px; }
+  .law .n { font-family: var(--font-mono); font-size: 10px; color: var(--rust-400); letter-spacing: var(--ls-mono); }
+  .law .t { font-family: var(--font-display); font-weight: var(--fw-bold); text-transform: uppercase; font-size: var(--fs-body); color: var(--bone-50); letter-spacing: 0.03em; }
+  .ladder { display: flex; flex-direction: column; gap: 8px; }
+  .step { background: var(--surface-1); border: 1px solid var(--border-hairline); border-left: 2px solid var(--rust-600); padding: 9px 12px; display: flex; flex-direction: column; gap: 3px; }
+  .step .t { font-family: var(--font-display); font-weight: var(--fw-bold); text-transform: uppercase; font-size: var(--fs-body); color: var(--bone-50); letter-spacing: 0.03em; }
+  .step .d { font-size: var(--fs-caption); color: var(--text-muted); font-style: italic; }
+  .arrow { text-align: center; font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); line-height: 0.6; }
+  .foot { font-family: var(--font-body); font-size: var(--fs-caption); color: var(--text-muted); border-top: 1px solid var(--border-hairline); padding-top: 10px; }
+  .foot strong { color: var(--bone-200); font-weight: var(--fw-semibold); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dod-label">Lore // 04 — Gunslingers</span>
+    <span class="dod-label" style="color:var(--signal-amber)">FD-LR-004</span>
+  </div>
+  <h2>The system tolerates action. <em>It does not tolerate momentum.</em></h2>
+  <div class="grid">
+    <div>
+      <span class="sec-label">The Unspoken Laws</span>
+      <div class="laws">
+        <div class="law"><span class="n">01</span><span class="t">Gunslingers do not build movements.</span></div>
+        <div class="law"><span class="n">02</span><span class="t">Gunslingers do not leave manifestos.</span></div>
+        <div class="law"><span class="n">03</span><span class="t">Gunslingers do not remain to be thanked.</span></div>
+      </div>
+    </div>
+    <div>
+      <span class="sec-label">The Arbitration Ladder</span>
+      <div class="ladder">
+        <div class="step"><span class="t">Mediation</span><span class="d">Truth is secondary to stability.</span></div>
+        <div class="arrow">▼</div>
+        <div class="step"><span class="t">Duel</span><span class="d">One conflict. One outcome.</span></div>
+        <div class="arrow">▼</div>
+        <div class="step"><span class="t">Enforcement</span><span class="d">Visible enough to end it. Never enough to become a symbol.</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="foot">A Gunslinger resolves the problem, takes what is owed, and exits — or dies. <strong>Containment is the real success condition.</strong> Heroes inspire imitation; Gunslingers ensure no one follows.</p>
+</body>
+</html>
