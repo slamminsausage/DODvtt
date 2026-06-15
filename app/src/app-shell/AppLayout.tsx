@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { Tag } from "@/ui";
@@ -77,7 +78,9 @@ export function AppLayout() {
       </header>
 
       <main style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto" }}>
-        <Outlet />
+        <Suspense fallback={<span className="dod-label">Loading…</span>}>
+          <Outlet />
+        </Suspense>
       </main>
     </div>
   );

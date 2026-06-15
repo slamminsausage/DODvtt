@@ -1,14 +1,18 @@
+import { lazy } from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppLayout } from "./AppLayout";
 import { AuthGate } from "./AuthGate";
-import { HomePage } from "@/features/onboarding/HomePage";
-import { CodexPage } from "@/features/codex/CodexPage";
-import { StyleguidePage } from "@/features/styleguide/StyleguidePage";
-import { RosterPage } from "@/features/characters/RosterPage";
-import { BuilderPage } from "@/features/characters/BuilderPage";
-import { SheetPage } from "@/features/characters/SheetPage";
-import { GmMapPage } from "@/features/gm-map/GmMapPage";
-import { ResolutionPage } from "@/features/resolution/ResolutionPage";
+
+// Feature pages are code-split: each becomes its own chunk, loaded on demand.
+// The Suspense boundary lives in AppLayout around the <Outlet />.
+const HomePage = lazy(() => import("@/features/onboarding/HomePage").then((m) => ({ default: m.HomePage })));
+const CodexPage = lazy(() => import("@/features/codex/CodexPage").then((m) => ({ default: m.CodexPage })));
+const StyleguidePage = lazy(() => import("@/features/styleguide/StyleguidePage").then((m) => ({ default: m.StyleguidePage })));
+const RosterPage = lazy(() => import("@/features/characters/RosterPage").then((m) => ({ default: m.RosterPage })));
+const BuilderPage = lazy(() => import("@/features/characters/BuilderPage").then((m) => ({ default: m.BuilderPage })));
+const SheetPage = lazy(() => import("@/features/characters/SheetPage").then((m) => ({ default: m.SheetPage })));
+const GmMapPage = lazy(() => import("@/features/gm-map/GmMapPage").then((m) => ({ default: m.GmMapPage })));
+const ResolutionPage = lazy(() => import("@/features/resolution/ResolutionPage").then((m) => ({ default: m.ResolutionPage })));
 
 export const router = createBrowserRouter([
   {
