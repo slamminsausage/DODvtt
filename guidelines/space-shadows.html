@@ -1,0 +1,21 @@
+<!-- @dsCard group="Spacing" viewport="700x180" name="Shadows & Borders" subtitle="Hard directional ink shadows; hairline rules" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--surface-1); display:flex; gap: 22px; align-items:center; flex-wrap:wrap; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .box { width: 96px; height: 64px; background: var(--surface-2); display:grid; place-items:center; }
+  .lab { font-family: var(--font-mono); font-size: 9px; color: var(--bone-400); text-align:center; }
+</style>
+</head>
+<body>
+  <div class="col"><div class="box" style="box-shadow:var(--shadow-stamp)"></div><span class="lab">--shadow-stamp</span></div>
+  <div class="col"><div class="box" style="box-shadow:var(--shadow-raised)"></div><span class="lab">--shadow-raised</span></div>
+  <div class="col"><div class="box" style="box-shadow:var(--shadow-panel)"></div><span class="lab">--shadow-panel</span></div>
+  <div class="col"><div class="box" style="box-shadow:var(--glow-engine)"></div><span class="lab">--glow-engine</span></div>
+  <div class="col"><div class="box" style="box-shadow:var(--glow-heat)"></div><span class="lab">--glow-heat</span></div>
+</body>
+</html>

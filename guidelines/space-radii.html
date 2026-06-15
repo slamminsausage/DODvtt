@@ -1,0 +1,22 @@
+<!-- @dsCard group="Spacing" viewport="700x180" name="Radii & Chamfer" subtitle="Hard world — square corners, signature cut" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 20px 24px; background: var(--ink-void); display:flex; gap: 20px; align-items:center; }
+  .col { display:flex; flex-direction:column; align-items:center; gap:10px; }
+  .box { width: 88px; height: 88px; background: var(--surface-2); border: 1px solid var(--ink-600); display:grid; place-items:center; }
+  .box.rust { background: var(--rust-500); border: 0; }
+  .lab { font-family: var(--font-mono); font-size: 10px; color: var(--bone-400); text-align:center; }
+</style>
+</head>
+<body>
+  <div class="col"><div class="box" style="border-radius:var(--radius-0)"></div><span class="lab">--radius-0<br>square</span></div>
+  <div class="col"><div class="box" style="border-radius:var(--radius-sm)"></div><span class="lab">--radius-sm<br>2px</span></div>
+  <div class="col"><div class="box" style="border-radius:var(--radius-md)"></div><span class="lab">--radius-md<br>3px</span></div>
+  <div class="col"><div class="box rust" style="clip-path:var(--clip-chamfer)"></div><span class="lab">--clip-chamfer<br>signature cut</span></div>
+  <div class="col"><div class="box rust" style="clip-path:var(--clip-notch-tr)"></div><span class="lab">--clip-notch-tr<br>tag notch</span></div>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!-- @dsCard group="Lore" viewport="760x430" name="06 · Advisory Lexicon" subtitle="Raw truth vs. advisory language — how the CIA speaks" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 30px; background: var(--ink-void); display: flex; flex-direction: column; gap: 14px; min-height: 430px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-hairline); padding-bottom: 10px; }
+  .legend { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 8px; }
+  .legend span { font: var(--type-label); text-transform: uppercase; letter-spacing: var(--ls-label); }
+  .rows { display: flex; flex-direction: column; gap: 6px; flex: 1; }
+  .pair { display: grid; grid-template-columns: 1fr 24px 1fr; gap: 8px; align-items: stretch; }
+  .raw { background: var(--ink-void); border: 1px solid var(--signal-amber-dim); color: var(--signal-amber); font-family: var(--font-mono); font-size: 10.5px; letter-spacing: var(--ls-mono); text-transform: uppercase; padding: 9px 12px; display: flex; align-items: center; }
+  .arrow { display: flex; align-items: center; justify-content: center; font-family: var(--font-mono); font-size: 10px; color: var(--text-faint); }
+  .adv { background: var(--surface-paper); color: var(--text-on-paper); font-family: var(--font-body); font-style: italic; font-size: var(--fs-body-s); padding: 9px 12px; display: flex; align-items: center; }
+  .foot { font-family: var(--font-body); font-size: var(--fs-caption); color: var(--text-muted); border-top: 1px solid var(--border-hairline); padding-top: 10px; }
+  .foot strong { color: var(--bone-200); font-weight: var(--fw-semibold); }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dod-label">Lore // 06 — Advisory Lexicon</span>
+    <span class="dod-label" style="color:var(--signal-amber)">FD-LR-006</span>
+  </div>
+  <div class="legend">
+    <span style="color:var(--signal-amber)">Raw Engine Truth</span>
+    <span></span>
+    <span style="color:var(--bone-300)">CIA Advisory Language</span>
+  </div>
+  <div class="rows">
+    <div class="pair"><span class="raw">Denied</span><span class="arrow">→</span><span class="adv">"Deferred"</span></div>
+    <div class="pair"><span class="raw">Deadline</span><span class="arrow">→</span><span class="adv">"Reassessment window"</span></div>
+    <div class="pair"><span class="raw">Systemic downgrade</span><span class="arrow">→</span><span class="adv">"Local optimization"</span></div>
+    <div class="pair"><span class="raw">Buffer zone</span><span class="arrow">→</span><span class="adv">"Stability partner"</span></div>
+    <div class="pair"><span class="raw">Withdrawal</span><span class="arrow">→</span><span class="adv">"Delayed response"</span></div>
+    <div class="pair"><span class="raw">Doomed</span><span class="arrow">→</span><span class="adv">"High-risk"</span></div>
+  </div>
+  <p class="foot">Both columns are accurate. Only one keeps people working. <strong>Copy rule:</strong> the Engine speaks the left column in mono; any human-facing institutional voice speaks the right column — conditional futures, never absolutes.</p>
+</body>
+</html>

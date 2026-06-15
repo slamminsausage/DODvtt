@@ -1,0 +1,22 @@
+<!-- @dsCard group="Brand" viewport="700x190" name="Texture & Distress" subtitle="Procedural grain, dust, scanlines, registration ticks" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 22px; background: var(--surface-1); display:flex; gap: 16px; }
+  .tile { flex:1; height: 130px; position:relative; display:flex; align-items:flex-end; padding:10px; background: var(--surface-2); border: 1px solid var(--ink-700); overflow:hidden; }
+  .lab { font-family: var(--font-mono); font-size: 10px; color: var(--bone-100); letter-spacing: var(--ls-mono); position:relative; z-index:2; }
+  .grain::after { content:""; position:absolute; inset:0; background-image: var(--tex-grain); background-size:160px; opacity:.12; }
+  .dust::after { content:""; position:absolute; inset:0; background-image: var(--tex-dust); background-size:300px; opacity:.14; }
+  .scan { background: var(--ink-void); }
+</style>
+</head>
+<body>
+  <div class="tile grain"><span class="lab">--tex-grain</span></div>
+  <div class="tile dust"><span class="lab">--tex-dust</span></div>
+  <div class="tile scan dod-scanlines"><span class="lab">.dod-scanlines</span></div>
+  <div class="tile dod-ticks"><span class="lab">.dod-ticks</span></div>
+</body>
+</html>

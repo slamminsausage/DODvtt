@@ -1,0 +1,27 @@
+<!-- @dsCard group="Colors" viewport="700x170" name="Characteristic Colors" subtitle="The six Characteristics — INT · WIL · STR · AGI · CHA · TEC" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 18px; background: var(--ink-void); }
+  .row { display: flex; gap: 8px; }
+  .sw { flex: 1; height: 110px; display: flex; flex-direction: column; justify-content: space-between; padding: 10px; clip-path: var(--clip-notch-tr); }
+  .abbr { font-family: var(--font-display); font-weight: var(--fw-bold); text-transform: uppercase; font-size: var(--fs-title); letter-spacing: 0.04em; color: var(--bone-50); line-height: 1; }
+  .meta { display: flex; flex-direction: column; gap: 2px; }
+  .name { font-family: var(--font-mono); font-size: 9px; letter-spacing: var(--ls-mono); text-transform: uppercase; color: rgba(244,239,228,0.9); }
+  .hex { font-family: var(--font-mono); font-size: 9px; color: rgba(244,239,228,0.65); }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw" style="background:var(--char-int)"><span class="abbr">INT</span><span class="meta"><span class="name">Intellect</span><span class="hex">#5a8a82</span></span></div>
+    <div class="sw" style="background:var(--char-wil)"><span class="abbr">WIL</span><span class="meta"><span class="name">Willpower</span><span class="hex">#7d4a8a</span></span></div>
+    <div class="sw" style="background:var(--char-str)"><span class="abbr">STR</span><span class="meta"><span class="name">Strength</span><span class="hex">#9e2a17</span></span></div>
+    <div class="sw" style="background:var(--char-agi)"><span class="abbr">AGI</span><span class="meta"><span class="name">Agility</span><span class="hex">#c85d30</span></span></div>
+    <div class="sw" style="background:var(--char-cha)"><span class="abbr">CHA</span><span class="meta"><span class="name">Charisma</span><span class="hex">#c08a2e</span></span></div>
+    <div class="sw" style="background:var(--char-tec)"><span class="abbr">TEC</span><span class="meta"><span class="name">Technical</span><span class="hex">#6f8a4e</span></span></div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!-- @dsCard group="Lore" viewport="760x440" name="05 · Lineages" subtitle="Six divergent human lineages" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 26px 30px; background: var(--ink-void); display: flex; flex-direction: column; gap: 14px; min-height: 440px; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--border-hairline); padding-bottom: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; flex: 1; }
+  .lin { background: var(--surface-1); border: 1px solid var(--border-hairline); padding: 12px 13px; display: flex; flex-direction: column; gap: 7px; clip-path: var(--clip-notch-tr); }
+  .lin h3 { font-size: var(--fs-title); line-height: var(--lh-tight); }
+  .call { font-family: var(--font-mono); font-size: 9px; letter-spacing: var(--ls-label); text-transform: uppercase; color: var(--rust-400); }
+  .trait { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: var(--ls-mono); line-height: 1.5; }
+  .plus { color: var(--status-ok); }
+  .minus { color: var(--heat-400); }
+  .note { font-size: var(--fs-caption); font-style: italic; color: var(--text-muted); margin-top: auto; }
+  .foot { font-family: var(--font-body); font-size: var(--fs-caption); color: var(--text-muted); border-top: 1px solid var(--border-hairline); padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="head">
+    <span class="dod-label">Lore // 05 — Lineages</span>
+    <span class="dod-label" style="color:var(--signal-amber)">FD-LR-005</span>
+  </div>
+  <div class="grid">
+    <div class="lin">
+      <span class="call">Baseline</span>
+      <h3>Baseline Human</h3>
+      <p class="trait plus">+ ADAPTABLE · SOCIALLY NEUTRAL</p>
+      <p class="trait minus">− NO INHERENT TRAITS</p>
+      <p class="note">In a system built for optimization, being unoptimized is sometimes an advantage.</p>
+    </div>
+    <div class="lin">
+      <span class="call">"Drifters"</span>
+      <h3>Voidborn</h3>
+      <p class="trait plus">+ ZERO-G NATIVE — +1d6 AGI ROLLS</p>
+      <p class="trait minus">− GRAVITY FRAGILITY — −2 GRIT PLANETSIDE</p>
+      <p class="note">They were not meant to live on planets. The Dry works against them.</p>
+    </div>
+    <div class="lin">
+      <span class="call">"Gravs"</span>
+      <h3>Heavyworld</h3>
+      <p class="trait plus">+ REINFORCED FRAME — +2 GRIT VS A WOUND</p>
+      <p class="trait minus">− SLOW MASS — −2m MOVE, −1d6 LONG TRAVEL</p>
+      <p class="note">Built heavy. They dominate close quarters and lose every chase.</p>
+    </div>
+    <div class="lin">
+      <span class="call">"Tenders"</span>
+      <h3>Terraformer Stock</h3>
+      <p class="trait plus">+ SYSTEMS INTUITION — +1d6 INFRA REPAIR/ENG</p>
+      <p class="trait minus">− RIGIDITY UNDER CHAOS — −1d6 FIRST WIL IN DISORDER</p>
+      <p class="note">They understand systems instinctively. They falter when stability collapses.</p>
+    </div>
+    <div class="lin">
+      <span class="call">"Spliced"</span>
+      <h3>Augmented</h3>
+      <p class="trait plus">+ INTERFACE COMPATIBLE — +1d6 ONE TECH SKILL</p>
+      <p class="trait minus">− MAINTENANCE DEPENDENT — −1d6 TEC UNTIL REPAIRED</p>
+      <p class="note">Partly machine, and dependent on it. They cannot function alone forever.</p>
+    </div>
+    <div class="lin">
+      <span class="call">"Longcount"</span>
+      <h3>Longevists</h3>
+      <p class="trait plus">+ DEEP RECALL — +1d6 ACADEMICS/INVEST/ESOTERIC</p>
+      <p class="trait minus">− PSYCHOLOGICAL DRIFT — −1d6 SOCIAL AFTER FAILED WIL</p>
+      <p class="note">Perspective is not the same as clarity. The Engine knows they know too much.</p>
+    </div>
+  </div>
+  <p class="foot">The average lineage on The Dry is Baseline or Tender. The Dry, being a pressure-release valve, receives every other lineage down the well often.</p>
+</body>
+</html>

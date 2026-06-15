@@ -1,0 +1,26 @@
+<!-- @dsCard group="Colors" viewport="700x150" name="Ink & Void" subtitle="Warm blacks — the dark between systems" -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../styles.css">
+<style>
+  body { margin: 0; padding: 18px; background: var(--surface-1); }
+  .row { display: flex; gap: 0; }
+  .sw { flex: 1; height: 92px; display: flex; flex-direction: column; justify-content: flex-end; padding: 8px; border-right: 1px solid rgba(0,0,0,0.4); }
+  .sw:last-child { border-right: 0; }
+  .name { font: var(--type-label); text-transform: uppercase; letter-spacing: var(--ls-label); color: var(--bone-100); }
+  .hex { font-family: var(--font-mono); font-size: var(--fs-micro); color: var(--bone-400); margin-top: 2px; }
+</style>
+</head>
+<body>
+  <div class="row">
+    <div class="sw" style="background:var(--ink-void)"><span class="name">Void</span><span class="hex">#0a0908</span></div>
+    <div class="sw" style="background:var(--ink-900)"><span class="name">900</span><span class="hex">#12100d</span></div>
+    <div class="sw" style="background:var(--ink-800)"><span class="name">800</span><span class="hex">#1a1714</span></div>
+    <div class="sw" style="background:var(--ink-700)"><span class="name">700</span><span class="hex">#241f1a</span></div>
+    <div class="sw" style="background:var(--ink-600)"><span class="name">600</span><span class="hex">#322b23</span></div>
+    <div class="sw" style="background:var(--ink-500)"><span class="name">500</span><span class="hex">#4a4036</span></div>
+  </div>
+</body>
+</html>
