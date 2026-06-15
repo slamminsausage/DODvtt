@@ -23,7 +23,7 @@ export const skillSchema = z.object({
 });
 export type Skill = z.infer<typeof skillSchema>;
 
-export const gearConditionSchema = z.enum(["Functional", "Worn", "Damaged", "Broken"]);
+export const gearConditionSchema = z.enum(["Functional", "Worn", "Damaged", "Broken", "Falsified"]);
 export type GearCondition = z.infer<typeof gearConditionSchema>;
 
 export const gearSchema = z.object({

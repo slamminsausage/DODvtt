@@ -2,3 +2,5 @@
  *  later; the Zod-validated shapes stay identical, so features don't change. */
 export { CODEX } from "./codex";
 export { LINEAGES } from "./lineages";
+export { SKILLS, SKILL_CHAR } from "./skills";
+export { PREGENS, ROLES } from "./pregens";

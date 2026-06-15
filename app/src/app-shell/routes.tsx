@@ -4,6 +4,9 @@ import { AuthGate } from "./AuthGate";
 import { HomePage } from "@/features/onboarding/HomePage";
 import { CodexPage } from "@/features/codex/CodexPage";
 import { StyleguidePage } from "@/features/styleguide/StyleguidePage";
+import { RosterPage } from "@/features/characters/RosterPage";
+import { BuilderPage } from "@/features/characters/BuilderPage";
+import { SheetPage } from "@/features/characters/SheetPage";
 import { ComingSoon } from "@/features/placeholder/ComingSoon";
 
 export const router = createBrowserRouter([
@@ -18,16 +21,10 @@ export const router = createBrowserRouter([
       { path: "codex", element: <CodexPage /> },
       { path: "codex/:chapterId", element: <CodexPage /> },
       { path: "styleguide", element: <StyleguidePage /> },
-      {
-        path: "characters",
-        element: (
-          <ComingSoon
-            phase="Phase 2"
-            title="Gunslinger Builder"
-            blurb="Full point-buy creation (72 points, 6–18 caps, live dice), lineage traits and flaws, skills and gear — with editable sheets saved to your account. The rules engine behind it is already live in game/pointbuy."
-          />
-        ),
-      },
+      { path: "characters", element: <RosterPage /> },
+      { path: "characters/new", element: <BuilderPage /> },
+      { path: "characters/:id", element: <SheetPage /> },
+      { path: "characters/:id/edit", element: <BuilderPage /> },
       {
         path: "map",
         element: (
