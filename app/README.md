@@ -81,5 +81,8 @@ Two load-bearing decisions:
   a region ledger + Consensus telemetry, and an encounter tracker (initiative,
   Hits/Wounds per the combat rules). Map state persists via a Zustand store
   (localStorage now; swaps to Supabase map_state per campaign with the VTT).
-- **Phase 4 — Golden Loop resolution engine** (shared rolls → Heat/Pressure).
+- **Phase 4 — Golden Loop resolution engine** ✅ Declare Intent → Build Pools
+  (from a saved Gunslinger's Characteristic + trained skill + modifiers) → Roll
+  & Count → Resolve Outcome (bands via `outcomeBand`) → Move Systems (push Heat
+  onto the selected map location) → World Responds, with a persisted roll log.
 - **Phase 5 — Live multiplayer VTT** (Realtime + Presence + movable tokens).

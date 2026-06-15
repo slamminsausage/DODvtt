@@ -8,7 +8,7 @@ import { RosterPage } from "@/features/characters/RosterPage";
 import { BuilderPage } from "@/features/characters/BuilderPage";
 import { SheetPage } from "@/features/characters/SheetPage";
 import { GmMapPage } from "@/features/gm-map/GmMapPage";
-import { ComingSoon } from "@/features/placeholder/ComingSoon";
+import { ResolutionPage } from "@/features/resolution/ResolutionPage";
 
 export const router = createBrowserRouter([
   {
@@ -27,16 +27,7 @@ export const router = createBrowserRouter([
       { path: "characters/:id", element: <SheetPage /> },
       { path: "characters/:id/edit", element: <BuilderPage /> },
       { path: "map", element: <GmMapPage /> },
-      {
-        path: "resolution",
-        element: (
-          <ComingSoon
-            phase="Phase 4"
-            title="Golden Loop Engine"
-            blurb="Declare Intent → Build Pools → Roll &amp; Count → Resolve Outcome → Move Systems → World Responds, with a shared roll log that can push Heat onto the map. Dice and outcome bands already live in game/dice."
-          />
-        ),
-      },
+      { path: "resolution", element: <ResolutionPage /> },
       { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
