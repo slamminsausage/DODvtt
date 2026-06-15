@@ -76,6 +76,10 @@ Two load-bearing decisions:
   caps, live dice + derived Grit/movement, lineages/skills), six pregens as
   templates, and an interactive sheet (roll, degrade gear, track Grit) with
   persistence via a local/cloud repository.
-- **Phase 3 — GM map + encounter tracker** (The Dry, Heat/Pressure, combat).
+- **Phase 3 — GM map + encounter tracker** ✅ the surveyed disc of The Dry (30
+  locations / 7 regions, Heat halos, derived regional Heat, Pressure Tracks),
+  a region ledger + Consensus telemetry, and an encounter tracker (initiative,
+  Hits/Wounds per the combat rules). Map state persists via a Zustand store
+  (localStorage now; swaps to Supabase map_state per campaign with the VTT).
 - **Phase 4 — Golden Loop resolution engine** (shared rolls → Heat/Pressure).
 - **Phase 5 — Live multiplayer VTT** (Realtime + Presence + movable tokens).

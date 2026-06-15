@@ -7,6 +7,7 @@ import { StyleguidePage } from "@/features/styleguide/StyleguidePage";
 import { RosterPage } from "@/features/characters/RosterPage";
 import { BuilderPage } from "@/features/characters/BuilderPage";
 import { SheetPage } from "@/features/characters/SheetPage";
+import { GmMapPage } from "@/features/gm-map/GmMapPage";
 import { ComingSoon } from "@/features/placeholder/ComingSoon";
 
 export const router = createBrowserRouter([
@@ -25,16 +26,7 @@ export const router = createBrowserRouter([
       { path: "characters/new", element: <BuilderPage /> },
       { path: "characters/:id", element: <SheetPage /> },
       { path: "characters/:id/edit", element: <BuilderPage /> },
-      {
-        path: "map",
-        element: (
-          <ComingSoon
-            phase="Phase 3"
-            title="The Dry — GM Console"
-            blurb="The region map with 39 locations across 7 regions, Heat halos, derived regional Heat, and Pressure Tracks — plus a combat/encounter tracker. Heat and region derivation already live in game/heat and game/region."
-          />
-        ),
-      },
+      { path: "map", element: <GmMapPage /> },
       {
         path: "resolution",
         element: (
