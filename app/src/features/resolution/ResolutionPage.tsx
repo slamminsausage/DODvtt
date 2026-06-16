@@ -2,15 +2,26 @@ import React from "react";
 import { Panel, Button, Tag, Divider, Stamp, DicePool } from "@/ui";
 import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand, type Outcome } from "@/game/dice";
+import { skillDice } from "@/game/progression";
+import { SKILLS } from "@/content/data";
 import { useCharacters } from "@/lib/characters/hooks";
 import { useRegionStore, locationHeat } from "@/lib/stores/regionStore";
 import { LOCATIONS_BY_ID } from "@/content/data/regions";
 import { useRollLog } from "@/lib/stores/rollLog";
 
+/** System Complexity Tiers (core rules): the opposition's base dice pool. */
+const SYSTEM_TIERS = [
+  { name: "Simple", dice: 1 },
+  { name: "Managed", dice: 2 },
+  { name: "Regulated", dice: 3 },
+  { name: "Critical", dice: 4 },
+] as const;
+
 /**
  * The Golden Loop, the shared resolution engine.
- * Declare Intent → Build Pools → Roll & Count → Resolve Outcome → Move Systems
- * → World Responds. Rolls write the log and can push Heat onto the GM map.
+ * Declare Intent → Build Pools → Roll opposed → Resolve Outcome → Move Systems.
+ * Player pool is Characteristic dice + skill dice (disadvantage when untrained);
+ * the opposition rolls a System pool. Net Successes drive the outcome band.
  */
 export function ResolutionPage() {
   const { data: characters = [] } = useCharacters();
@@ -20,26 +31,50 @@ export function ResolutionPage() {
   const [intent, setIntent] = React.useState("");
   const [charId, setCharId] = React.useState("");
   const [abbr, setAbbr] = React.useState<CharAbbr>("AGI");
-  const [trained, setTrained] = React.useState(true);
+  const [skillName, setSkillName] = React.useState("");
   const [mods, setMods] = React.useState(0);
-  const [difficulty, setDifficulty] = React.useState(2);
-  const [result, setResult] = React.useState<{ values: number[]; sux: number; outcome: Outcome } | null>(null);
+  const [tierIdx, setTierIdx] = React.useState(1);
+  const [oppMods, setOppMods] = React.useState(0);
+  const [result, setResult] = React.useState<{
+    values: number[]; otherValues?: number[]; sux: number; oppValues: number[]; oppSux: number; outcome: Outcome; disadv: boolean;
+  } | null>(null);
 
   const pc = characters.find((c) => c.id === charId);
   const charValue = pc ? pc.characteristics[abbr] : 12;
   const charDice = diceFor(charValue);
-  const pool = Math.max(1, charDice + (trained ? 1 : 0) + mods);
+
+  const skillPts = pc && skillName ? (pc.skillPoints[skillName] ?? 0) : 0;
+  // Untrained: a skill is named but the character has 0 points in it (or no PC).
+  const untrained = Boolean(skillName) && skillPts === 0;
+  const bonusDice = skillName ? skillDice(skillPts) : 0;
+  const pool = Math.max(1, charDice + bonusDice + mods);
+  const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
 
   function roll() {
     const values = rollPool(pool);
-    const sux = scoreSuccesses(values);
-    const net = sux - difficulty;
+    let chosen = values;
+    let otherValues: number[] | undefined;
+    if (untrained) {
+      const second = rollPool(pool);
+      const a = scoreSuccesses(values), b = scoreSuccesses(second);
+      chosen = b < a ? second : values; // disadvantage: keep the worse
+      otherValues = chosen === values ? second : values;
+    }
+    const sux = scoreSuccesses(chosen);
+    const oppValues = rollPool(oppPool);
+    const oppSux = scoreSuccesses(oppValues);
+    const net = sux - oppSux;
     const outcome = outcomeBand(net);
-    setResult({ values, sux, outcome });
-    log.add({ intent: intent.trim() || `${abbr} action`, pool, values, successes: sux, difficulty, net, band: outcome.band, bandLabel: outcome.label });
+    setResult({ values: chosen, otherValues, sux, oppValues, oppSux, outcome, disadv: untrained });
+    log.add({
+      intent: intent.trim() || `${skillName || abbr} action`,
+      pool, values: chosen, successes: sux, difficulty: oppSux, net, band: outcome.band, bandLabel: outcome.label,
+    });
   }
 
   const selectedLoc = region.selected ? LOCATIONS_BY_ID[region.selected] : null;
+  // Suggested Heat by band: loud/critical and costly results draw the Engine.
+  const suggestedHeat = result ? (result.outcome.band === "catastrophic" ? 2 : result.outcome.band === "success" ? 0 : 1) : 0;
 
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
@@ -64,7 +99,7 @@ export function ResolutionPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Row label="Gunslinger">
                 <select value={charId} onChange={(e) => setCharId(e.target.value)} style={selectStyle}>
-                  <option value="">, none (baseline 12),</option>
+                  <option value="">— none (baseline 12) —</option>
                   {characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </Row>
@@ -73,32 +108,53 @@ export function ResolutionPage() {
                   {CHARACTERISTICS.map((c) => <option key={c.abbr} value={c.abbr}>{c.abbr} · {c.name} ({pc ? pc.characteristics[c.abbr] : 12} = {diceFor(pc ? pc.characteristics[c.abbr] : 12)}d6)</option>)}
                 </select>
               </Row>
-              <label style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-body)" }}>
-                <input type="checkbox" checked={trained} onChange={(e) => setTrained(e.target.checked)} />
-                Trained skill (+1d6)
-              </label>
+              <Row label="Skill">
+                <select value={skillName} onChange={(e) => { const v = e.target.value; setSkillName(v); const s = SKILLS.find((x) => x.name === v); if (s) setAbbr(s.characteristic); }} style={selectStyle}>
+                  <option value="">— raw Characteristic check —</option>
+                  {SKILLS.map((s) => {
+                    const p = pc ? (pc.skillPoints[s.name] ?? 0) : 0;
+                    return <option key={s.id} value={s.name}>{s.name} · {s.characteristic} ({p > 0 ? `+${skillDice(p)}d6` : "untrained"})</option>;
+                  })}
+                </select>
+              </Row>
+              {untrained && <Tag variant="warn" size="sm" dot>Untrained · rolls at disadvantage (roll twice, keep worse)</Tag>}
               <Row label="Modifier dice">
                 <Stepperish value={mods} onChange={setMods} min={-5} max={6} />
               </Row>
-              <Divider />
-              <Row label="Opposition (difficulty)">
-                <Stepperish value={difficulty} onChange={setDifficulty} min={0} max={12} />
+              <Divider label="Opposition · System Pool" tone="accent" />
+              <Row label="Complexity">
+                <select value={tierIdx} onChange={(e) => setTierIdx(Number(e.target.value))} style={selectStyle}>
+                  {SYSTEM_TIERS.map((t, i) => <option key={t.name} value={i}>{t.name} ({t.dice}d6)</option>)}
+                </select>
+              </Row>
+              <Row label="Opposition mod dice (Heat, Pressure)">
+                <Stepperish value={oppMods} onChange={setOppMods} min={0} max={8} />
               </Row>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)" }}>POOL</span>
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-display-s)", color: "var(--signal-amber)" }}>{pool}d6</span>
+                <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)" }}>POOL vs OPPOSITION</span>
+                <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-display-s)", color: "var(--signal-amber)" }}>{pool}d6 vs {oppPool}d6</span>
               </div>
-              <Button size="lg" onClick={roll}>Roll {pool}d6</Button>
+              <Button size="lg" onClick={roll}>Roll {pool}d6 vs {oppPool}d6</Button>
             </div>
           </Panel>
 
           {/* 3/4, Roll, Resolve */}
           {result && (
             <Panel tone="sunken" title="Roll & Resolve" label="Steps 3–4" ticks>
+              <div className="dod-label" style={{ marginBottom: "var(--space-2)" }}>Acting pool{result.disadv ? " · disadvantage" : ""}</div>
               <DicePool values={result.values} size={34} />
+              {result.otherValues && (
+                <div style={{ marginTop: "var(--space-2)", opacity: 0.4 }}>
+                  <div className="dod-label" style={{ marginBottom: "var(--space-1)" }}>Discarded (better) roll</div>
+                  <DicePool values={result.otherValues} size={22} />
+                </div>
+              )}
+              <div className="dod-label" style={{ margin: "var(--space-4) 0 var(--space-2)" }}>Opposition pool</div>
+              {result.oppValues.length ? <DicePool values={result.oppValues} size={26} /> : <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>No opposition dice.</span>}
+
               <div style={{ display: "flex", gap: "var(--space-6)", marginTop: "var(--space-5)", flexWrap: "wrap", alignItems: "baseline" }}>
                 <Metric label="Successes" value={`${result.sux}`} />
-                <Metric label="Difficulty" value={`${difficulty}`} />
+                <Metric label="Opposition" value={`${result.oppSux}`} />
                 <Metric label="Net" value={result.outcome.net >= 0 ? `+${result.outcome.net}` : `${result.outcome.net}`} />
               </div>
               <div style={{ marginTop: "var(--space-5)" }}>
@@ -112,14 +168,13 @@ export function ResolutionPage() {
 
               <Divider label="Move Systems, Step 5" tone="accent" />
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-                {result.outcome.raisesHeat && <Tag variant="danger" dot size="sm">This result draws the Engine's attention</Tag>}
                 {selectedLoc ? (
                   <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "var(--ls-label)", textTransform: "uppercase" }}>
                       {selectedLoc.name} · Heat {locationHeat(region.heat, selectedLoc.id)}
                     </span>
-                    <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, 1)}>+1 Heat</Button>
-                    <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, 2)}>+2 Heat</Button>
+                    {suggestedHeat > 0 && <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, suggestedHeat)}>+{suggestedHeat} Heat (suggested)</Button>}
+                    <Button size="sm" variant="secondary" onClick={() => region.bumpHeat(selectedLoc.id, 1)}>+1</Button>
                   </div>
                 ) : (
                   <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>
