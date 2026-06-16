@@ -3,12 +3,13 @@ import { skillDice, resistanceBand, totalBubbles, milestoneCount } from "./progr
 import { normalizeCharacter, blankCharacter } from "@/lib/characters/schema";
 
 describe("progression", () => {
-  it("converts skill points to dice (every 6 = 1d6)", () => {
-    expect(skillDice(0)).toBe(0);
-    expect(skillDice(5)).toBe(0);
-    expect(skillDice(6)).toBe(1);
-    expect(skillDice(12)).toBe(2);
-    expect(skillDice(17)).toBe(2);
+  it("first point trains (+1d6); every 6 after adds a die", () => {
+    expect(skillDice(0)).toBe(0); // untrained
+    expect(skillDice(1)).toBe(1); // trained
+    expect(skillDice(5)).toBe(1);
+    expect(skillDice(6)).toBe(2);
+    expect(skillDice(11)).toBe(2);
+    expect(skillDice(12)).toBe(3);
   });
 
   it("maps bubble counts to resistance bands", () => {

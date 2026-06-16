@@ -6,6 +6,7 @@ import { ROLE_PACKAGES } from "./roles";
 import { GEAR_CATALOG, gearFromCatalog } from "./gear";
 import { PERKS_BY_ROLE } from "./perks";
 import { STARTING_GEAR, startingGearFor } from "./startingGear";
+import { CODEX } from "./codex";
 
 describe("seeded content", () => {
   it("provides a d100 background name table, and rollName stays in range", () => {
@@ -20,6 +21,13 @@ describe("seeded content", () => {
       expect(s.characteristic).toBeTruthy();
       expect((s.description ?? "").length).toBeGreaterThan(0);
     }
+  });
+
+  it("codex chapters split into mechanics and lore sections", () => {
+    const sections = new Set(CODEX.chapters.map((c) => c.section));
+    expect(sections.has("mechanics")).toBe(true);
+    expect(sections.has("lore")).toBe(true);
+    expect(CODEX.chapters.every((c) => c.section === "mechanics" || c.section === "lore")).toBe(true);
   });
 
   it("each role has two primary and two secondary perks", () => {

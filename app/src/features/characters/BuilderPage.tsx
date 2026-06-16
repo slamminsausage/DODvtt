@@ -16,8 +16,9 @@ import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
 /**
  * Gunslinger Builder. Point-buy Characteristics, then skills: the Primary Role
- * grants six Proficient skills at 6 points (+1d6), and a 24-point pool buys
- * additional skills (max 12 each). Every 6 points in a skill is worth +1d6.
+ * grants six Proficient skills at 6 points, and a 24-point pool buys more (on
+ * Proficient or new skills, max 12 each). The first point trains a skill
+ * (+1d6); every 6 points adds another die.
  */
 export function BuilderPage() {
   const navigate = useNavigate();
@@ -48,9 +49,11 @@ export function BuilderPage() {
   const validation = validatePointBuy(stats);
 
   const proficient = ROLE_PACKAGE_BY_NAME[draft.role ?? ""]?.skills ?? [];
+  // Proficient skills are free at their 6-point baseline; the additional pool
+  // pays for everything above each skill's floor (0, or 6 for proficient).
+  const floorFor = (name: string) => (proficient.includes(name) ? PROFICIENT_START_POINTS : 0);
   const additionalSpent = Object.entries(draft.skillPoints)
-    .filter(([name]) => !proficient.includes(name))
-    .reduce((sum, [, pts]) => sum + pts, 0);
+    .reduce((sum, [name, pts]) => sum + Math.max(0, pts - floorFor(name)), 0);
   const additionalRemaining = ADDITIONAL_POINT_POOL - additionalSpent;
 
   function setStat(abbr: CharAbbr, delta: number) {
@@ -93,9 +96,10 @@ export function BuilderPage() {
   function bumpSkill(name: string, delta: number) {
     setDraft((d) => {
       if (!d) return d;
-      const cur = d.skillPoints[name] ?? 0;
+      const floor = floorFor(name);
+      const cur = d.skillPoints[name] ?? floor;
       const nextVal = cur + delta;
-      if (nextVal < 0 || nextVal > MAX_SKILL_POINTS_AT_CREATION) return d;
+      if (nextVal < floor || nextVal > MAX_SKILL_POINTS_AT_CREATION) return d;
       if (delta > 0 && additionalRemaining < delta) return d; // pool exhausted
       const sp = { ...d.skillPoints };
       if (nextVal === 0) delete sp[name];
@@ -207,36 +211,29 @@ export function BuilderPage() {
 
           {/* Skills */}
           <Panel tone="dark" title="Skills" label="Proficient + Additional">
-            <span className="dod-label">Proficient (from role · 6 pts each)</span>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "var(--space-2) 0 var(--space-3)" }}>
-              Your Primary Role grants six Proficient skills at 6 points (+1d6). A skill rolls its Characteristic's dice plus its skill dice.
-            </p>
-            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-5)" }}>
-              {proficient.map((name) => {
-                const s = SKILLS.find((x) => x.name === name);
-                return <Tag key={name} variant="rust" dot title={s?.description}>{name} · {s?.characteristic} · +{skillDice(PROFICIENT_START_POINTS)}d6</Tag>;
-              })}
-              {proficient.length === 0 && <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>Choose a Primary Role to set Proficient skills.</span>}
-            </div>
-
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "var(--space-2)" }}>
               <span className="dod-label">Additional Points</span>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: additionalRemaining === 0 ? "var(--status-ok)" : "var(--signal-amber)" }}>{additionalRemaining} / {ADDITIONAL_POINT_POOL} left</span>
             </div>
             <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "0 0 var(--space-3)" }}>
-              Spend {ADDITIONAL_POINT_POOL} points on non-proficient skills in steps of {POINTS_PER_DIE}, up to {MAX_SKILL_POINTS_AT_CREATION} each. Untrained skills roll their Characteristic pool at disadvantage.
+              Your role's six Proficient skills start at {PROFICIENT_START_POINTS} points. Spend {ADDITIONAL_POINT_POOL} more in steps of {POINTS_PER_DIE} (up to {MAX_SKILL_POINTS_AT_CREATION} each), on Proficient skills or new ones. The first point trains a skill (+1d6); 6 points add a second die. Untrained skills roll at disadvantage.
             </p>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "2px var(--space-4)" }}>
-              {SKILLS.filter((s) => !proficient.includes(s.name)).map((s) => {
-                const pts = draft.skillPoints[s.name] ?? 0;
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "2px var(--space-4)" }}>
+              {SKILLS.map((s) => {
+                const prof = proficient.includes(s.name);
+                const floor = prof ? PROFICIENT_START_POINTS : 0;
+                const pts = draft.skillPoints[s.name] ?? floor;
                 return (
                   <div key={s.id} title={s.description} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid var(--ink-800)" }}>
-                    <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: pts > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>
-                      {s.name} <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>{s.characteristic}</span>
+                    <span style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <span style={{ width: 5, height: 5, background: prof ? "var(--rust-500)" : pts > 0 ? "var(--signal-amber-dim)" : "var(--ink-500)" }} />
+                      <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", fontWeight: prof ? 600 : 400, color: pts > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>
+                        {s.name} <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>{s.characteristic}</span>
+                      </span>
                     </span>
                     <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 56, textAlign: "right" }}>{pts} pt · +{skillDice(pts)}d6</span>
-                      <Stepper disabled={pts <= 0} onClick={() => bumpSkill(s.name, -POINTS_PER_DIE)}>−</Stepper>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 58, textAlign: "right" }}>{pts}p · +{skillDice(pts)}d6</span>
+                      <Stepper disabled={pts <= floor} onClick={() => bumpSkill(s.name, -POINTS_PER_DIE)}>−</Stepper>
                       <Stepper disabled={pts >= MAX_SKILL_POINTS_AT_CREATION || additionalRemaining < POINTS_PER_DIE} onClick={() => bumpSkill(s.name, +POINTS_PER_DIE)}>+</Stepper>
                     </span>
                   </div>

@@ -15,9 +15,20 @@ export const MAX_SKILL_POINTS_AT_CREATION = 12;
 export const PRIMARY_ROLE_START_BUBBLES = 10;
 export const SECONDARY_ROLE_MIN_BUBBLES = 5;
 
-/** Bonus dice a skill contributes from its accumulated points. */
+/**
+ * Bonus dice a skill contributes from its accumulated points.
+ * The first point trains the skill (unlocks +1d6); every full 6 points after
+ * that adds another die. So 0 = untrained (roll at disadvantage), 1-5 = +1d6,
+ * 6-11 = +2d6, 12 = +3d6.
+ */
 export function skillDice(points: number): number {
-  return Math.floor(Math.max(0, points) / POINTS_PER_DIE);
+  const p = Math.max(0, points);
+  return p === 0 ? 0 : 1 + Math.floor(p / POINTS_PER_DIE);
+}
+
+/** Whether a skill is trained (has at least one point). */
+export function isTrained(points: number): boolean {
+  return points > 0;
 }
 
 /** Points remaining until this skill earns its next die. */
