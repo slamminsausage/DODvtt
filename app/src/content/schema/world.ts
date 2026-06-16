@@ -37,6 +37,10 @@ export const gearSchema = z.object({
   name: z.string(),
   slot: z.string().optional(),
   category: gearCategorySchema.optional(),
+  /** Catalog subtype (e.g. "Consumable", "Sidearm"), for sheet behavior. */
+  subtype: z.string().optional(),
+  /** Consumable charges/uses label from the catalog (e.g. "1", "Refillable"). */
+  uses: z.string().optional(),
   /** Type or rating, e.g. "Pistol · 2d6" or "Composite · −1d6 incoming". */
   rating: z.string().optional(),
   /** Additional bonus an item confers. */

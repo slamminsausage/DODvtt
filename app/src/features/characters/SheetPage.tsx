@@ -5,6 +5,7 @@ import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics"
 import { rollPool, scoreSuccesses } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { HEAT_CAP } from "@/game/heat";
+import { applyConsumable } from "@/game/consumables";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
@@ -41,6 +42,7 @@ export function SheetPage() {
 
   const [roll, setRoll] = React.useState<Roll | null>(null);
   const [heat, setHeat] = React.useState(8);
+  const [useMsg, setUseMsg] = React.useState<string | null>(null);
 
   if (isLoading) return <span className="dod-label">Loading sheet…</span>;
   if (!pc) {
@@ -81,7 +83,17 @@ export function SheetPage() {
     });
 
   const gritMax = hitsCapacity(pc.characteristics);
+  // Wound-adjusted ceiling (25% per Wound), the cap for Grit and restoration.
+  const woundCeiling = Math.max(1, Math.floor(gritMax * (1 - 0.25 * pc.wounds)));
   const proficient = ROLE_PACKAGE_BY_NAME[pc.role ?? ""]?.skills ?? [];
+
+  /** Use a consumable: apply its effect, consume single-use items. */
+  const useConsumable = (g: Character["gear"][number]) => {
+    const r = applyConsumable(g.name, { grit: Math.min(pc.grit, woundCeiling), ceiling: woundCeiling });
+    setUseMsg(r.message);
+    const gear = g.uses === "1" ? pc.gear.filter((x) => x.id !== g.id) : pc.gear;
+    patch({ grit: r.grit, gear });
+  };
 
   // Which skills are eligible to receive earned skill points: proficient,
   // already-trained, or adjacent to a skill that has reached 6+.
@@ -213,7 +225,10 @@ export function SheetPage() {
           </Panel>
 
           {/* Equipment */}
-          <Panel tone="dark" title="Equipment" label="Click durability to degrade">
+          <Panel tone="dark" title="Equipment" label="Use consumables · click durability">
+            {useMsg && (
+              <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", margin: "0 0 var(--space-3)" }}>{useMsg}</p>
+            )}
             {pc.gear.length === 0 ? (
               <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No gear logged. Edit to add some.</p>
             ) : (
@@ -223,12 +238,15 @@ export function SheetPage() {
                 return (
                   <div key={key} style={{ marginBottom: "var(--space-4)" }}>
                     <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>{label}</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr auto", gap: "4px var(--space-3)", alignItems: "center" }}>
+                    <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.9fr 0.8fr auto auto", gap: "4px var(--space-3)", alignItems: "center" }}>
                       {items.map((g) => (
                         <React.Fragment key={g.id}>
                           <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
+                          {g.subtype === "Consumable"
+                            ? <Button size="sm" variant="engine" onClick={() => useConsumable(g)}>Use</Button>
+                            : <span />}
                           <button onClick={() => cycleGear(g.id)} style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}>
                             <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
                           </button>
@@ -289,12 +307,12 @@ export function SheetPage() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
                   <span className="dod-label">Grit · (STR + WIL) ÷ 3</span>
                   <span style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
-                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-200)" }}>{pc.grit}/{gritMax}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-200)" }}>{pc.grit}/{woundCeiling}{pc.wounds > 0 ? ` (base ${gritMax})` : ""}</span>
                     <Micro onClick={() => patch({ grit: Math.max(0, pc.grit - 1) })}>−</Micro>
-                    <Micro onClick={() => patch({ grit: Math.min(gritMax, pc.grit + 1) })}>+</Micro>
+                    <Micro onClick={() => patch({ grit: Math.min(woundCeiling, pc.grit + 1) })}>+</Micro>
                   </span>
                 </div>
-                <GritDots filled={pc.grit} total={Math.max(gritMax, pc.grit)} />
+                <GritDots filled={Math.min(pc.grit, woundCeiling)} total={Math.max(woundCeiling, pc.grit)} />
               </div>
 
               <div>

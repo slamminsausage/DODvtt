@@ -161,6 +161,8 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
     id: gearId(),
     name: item.name,
     category: item.category,
+    subtype: item.subtype,
+    uses: item.uses,
     rating: rating || undefined,
     bonus: item.bonus || undefined,
     condition: "Functional",
