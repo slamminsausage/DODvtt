@@ -1,5 +1,5 @@
 /**
- * Dead Orbit Decay — Pressure Tracks (local instability that escalates when
+ * Dead Orbit Decay, Pressure Tracks (local instability that escalates when
  * problems are postponed). Sizes: 4 minor / 6 serious / 8 major / 10 imminent.
  */
 

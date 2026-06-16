@@ -1,5 +1,5 @@
 /* ============================================================
-   DEAD ORBIT DECAY — SPACING, SIZING, RADII  (ported from /tokens/spacing.css)
+   DEAD ORBIT DECAY, SPACING, SIZING, RADII  (ported from /tokens/spacing.css)
    ============================================================ */
 
 :root {
@@ -20,7 +20,7 @@
   --space-16:  96px;
   --space-20:  128px;
 
-  /* ---- RADII (hard world — minimal rounding; chamfer is preferred) ---- */
+  /* ---- RADII (hard world, minimal rounding; chamfer is preferred) ---- */
   --radius-0:    0;
   --radius-xs:   1px;
   --radius-sm:   2px;

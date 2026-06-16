@@ -13,7 +13,7 @@ import { newId } from "@/lib/characters/schema";
 
 type Tab = "region" | "encounter";
 
-/** GM Console — Operations Deck + encounter tracker, with live campaign sync. */
+/** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
   const { heat, selected, select, reset } = useRegionStore();

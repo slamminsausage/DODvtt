@@ -1,5 +1,5 @@
 /**
- * Dead Orbit Decay — dice & resolution math.
+ * Dead Orbit Decay, dice & resolution math.
  *
  * Canon d6 success scoring (from the Field Codex / DicePool spec):
  *   1–3 → 0 successes

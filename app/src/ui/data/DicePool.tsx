@@ -62,7 +62,7 @@ export interface DicePoolProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * DicePool — renders a pool of d6 with success scoring (4–5 = 1, 6 = 2).
+ * DicePool, renders a pool of d6 with success scoring (4–5 = 1, 6 = 2).
  * Scoring delegated to game/dice. Ported from components/data/DicePool.jsx.
  */
 export function DicePool({

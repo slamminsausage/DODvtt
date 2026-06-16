@@ -1,8 +1,8 @@
 /**
- * Dead Orbit Decay — Heat (visibility / attention density).
+ * Dead Orbit Decay, Heat (visibility / attention density).
  *
  * Five Consensus states across a 0–24 scale, ported from the HeatGauge spec.
- * Heat is not morality — it is how legible you have become to the Engine.
+ * Heat is not morality, it is how legible you have become to the Engine.
  */
 
 export const HEAT_CAP = 24;

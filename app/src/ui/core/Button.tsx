@@ -14,7 +14,7 @@ export interface ButtonProps
 }
 
 /**
- * Button — the primary action control. Hard-edged, stamped, militant.
+ * Button, the primary action control. Hard-edged, stamped, militant.
  * Ported from components/core/Button.jsx (visual spec unchanged).
  */
 export function Button({

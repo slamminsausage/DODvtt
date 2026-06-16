@@ -5,7 +5,7 @@ import { PREGENS } from "@/content/data";
 import { CHAR_ABBRS } from "@/game/characteristics";
 import { newId, type Character } from "@/lib/characters/schema";
 
-/** Roster — saved Gunslingers plus the six pregens as ready-to-play templates. */
+/** Roster, saved Gunslingers plus the six pregens as ready-to-play templates. */
 export function RosterPage() {
   const navigate = useNavigate();
   const { data: characters = [], isLoading } = useCharacters();
@@ -59,7 +59,7 @@ export function RosterPage() {
         </div>
       )}
 
-      <Divider label="Pregenerated — The Quickstart Six" tone="accent" />
+      <Divider label="Pregenerated, The Quickstart Six" tone="accent" />
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: "var(--space-5)" }}>
         {PREGENS.map((p) => (

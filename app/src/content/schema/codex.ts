@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Codex content model — schema-first and data-driven.
+ * Codex content model, schema-first and data-driven.
  *
  * Chapters are arrays of typed blocks. New block types are additive: add a
  * variant here and a renderer in content/blocks/registry.tsx. This is the path

@@ -6,12 +6,12 @@ import {
   pointsRemaining, pointsSpent, validatePointBuy, canRaise, canLower,
   hitsCapacity, movementSquares, totalDice, POINT_BUY_TOTAL, STAT_CREATION_CAP, STAT_MIN,
 } from "@/game/pointbuy";
-import { LINEAGES, SKILLS, ROLES } from "@/content/data";
+import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME, ADDITIONAL_SKILL_COUNT } from "@/content/data";
 import { blankCharacter, withDerivedStats, characterSchema, type Character } from "@/lib/characters/schema";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
 /**
- * Gunslinger Builder — point-buy creation driven by the game/pointbuy rules.
+ * Gunslinger Builder, point-buy creation driven by the game/pointbuy rules.
  * Used for both new characters (with optional pregen template) and editing.
  */
 export function BuilderPage() {
@@ -28,8 +28,13 @@ export function BuilderPage() {
   React.useEffect(() => {
     if (id) {
       if (editing.data) setDraft(editing.data);
+    } else if (template) {
+      setDraft({ ...template, id: blankCharacter().id, name: "" });
     } else {
-      setDraft(template ? { ...template, id: blankCharacter().id, name: "" } : blankCharacter());
+      // Fresh Gunslinger: seed Proficient skills from the default role package.
+      const b = blankCharacter();
+      const pkg = ROLE_PACKAGE_BY_NAME[b.role ?? ""];
+      setDraft(pkg ? { ...b, skills: pkg.skills } : b);
     }
   }, [id, editing.data, template]);
 
@@ -47,12 +52,23 @@ export function BuilderPage() {
     });
   }
 
-  function toggleSkill(name: string, list: "skills" | "additionalSkills") {
+  function setRole(role: string) {
     setDraft((d) => {
       if (!d) return d;
-      const cur = d[list];
-      const next = cur.includes(name) ? cur.filter((s) => s !== name) : [...cur, name];
-      return { ...d, [list]: next };
+      const pkg = ROLE_PACKAGE_BY_NAME[role];
+      if (!pkg) return { ...d, role };
+      // Proficient skills follow the role; drop any additional that overlap.
+      return { ...d, role, skills: pkg.skills, additionalSkills: d.additionalSkills.filter((s) => !pkg.skills.includes(s)) };
+    });
+  }
+
+  function toggleAdditional(name: string) {
+    setDraft((d) => {
+      if (!d) return d;
+      const has = d.additionalSkills.includes(name);
+      if (!has && d.additionalSkills.length >= ADDITIONAL_SKILL_COUNT) return d; // cap at 4
+      const next = has ? d.additionalSkills.filter((s) => s !== name) : [...d.additionalSkills, name];
+      return { ...d, additionalSkills: next };
     });
   }
 
@@ -80,23 +96,35 @@ export function BuilderPage() {
           <Panel tone="dark" title="Identity" label="Required">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Field label="Name">
-                <TextInput value={draft.name} onChange={(v) => setDraft((d) => d && { ...d, name: v })} placeholder="e.g. Ezra Vale" invalid={nameError} />
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  <div style={{ flex: 1 }}>
+                    <TextInput value={draft.name} onChange={(v) => setDraft((d) => d && { ...d, name: v })} placeholder="e.g. Ezra Vale" invalid={nameError} />
+                  </div>
+                  <Button variant="secondary" type="button" onClick={() => setDraft((d) => d && { ...d, name: rollName() })} title="Roll a name from the d100 background table">Roll</Button>
+                </div>
               </Field>
               <Field label="Tagline (optional)">
                 <TextInput value={draft.tagline ?? ""} onChange={(v) => setDraft((d) => d && { ...d, tagline: v })} placeholder="A line that says who they are." />
               </Field>
-              <Field label="Role">
-                <Select value={draft.role ?? ""} options={ROLES as unknown as string[]} onChange={(v) => setDraft((d) => d && { ...d, role: v })} />
+              <Field label="Primary Role">
+                <Select value={draft.role ?? ""} options={ROLES as unknown as string[]} onChange={setRole} />
               </Field>
+              {(() => {
+                const pkg = ROLE_PACKAGE_BY_NAME[draft.role ?? ""];
+                return pkg ? (
+                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", fontStyle: "italic" }}>{pkg.profile}</div>
+                ) : null;
+              })()}
               <Field label="Lineage">
-                <Select value={draft.lineageId ?? ""} options={LINEAGES.map((l) => l.id)} labels={Object.fromEntries(LINEAGES.map((l) => [l.id, l.nickname ? `${l.name} — ${l.nickname}` : l.name]))} onChange={(v) => setDraft((d) => d && { ...d, lineageId: v })} />
+                <Select value={draft.lineageId ?? ""} options={LINEAGES.map((l) => l.id)} labels={Object.fromEntries(LINEAGES.map((l) => [l.id, l.nickname ? `${l.name}, ${l.nickname}` : l.name]))} onChange={(v) => setDraft((d) => d && { ...d, lineageId: v })} />
               </Field>
               {(() => {
                 const lin = LINEAGES.find((l) => l.id === draft.lineageId);
                 return lin ? (
-                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)" }}>
-                    <strong style={{ color: "var(--status-ok)" }}>Trait:</strong> {lin.trait}<br />
-                    <strong style={{ color: "var(--heat-400)" }}>Flaw:</strong> {lin.flaw}
+                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                    {lin.origin && <span style={{ color: "var(--text-muted)", fontStyle: "italic" }}>{lin.origin}</span>}
+                    <span><strong style={{ color: "var(--status-ok)" }}>Trait:</strong> {lin.trait}</span>
+                    <span><strong style={{ color: "var(--heat-400)" }}>Flaw:</strong> {lin.flaw}</span>
                   </div>
                 ) : null;
               })()}
@@ -132,16 +160,30 @@ export function BuilderPage() {
           </Panel>
 
           {/* Skills */}
-          <Panel tone="dark" title="Skills" label="Trained">
-            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", marginBottom: "var(--space-4)" }}>
-              Select proficient skills. A trained skill rolls its Characteristic's dice + 1d6.
+          <Panel tone="dark" title="Skills" label={`6 Proficient + ${ADDITIONAL_SKILL_COUNT} Additional`}>
+            <span className="dod-label">Proficient (from role)</span>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "var(--space-2) 0 var(--space-3)" }}>
+              Your Primary Role grants six Proficient skills. A trained skill rolls its Characteristic's dice + 1d6.
+            </p>
+            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-5)" }}>
+              {draft.skills.map((name) => {
+                const s = SKILLS.find((x) => x.name === name);
+                return <Tag key={name} variant="rust" dot title={s?.description}>{name}{s ? ` · ${s.characteristic}` : ""}</Tag>;
+              })}
+              {draft.skills.length === 0 && <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>Choose a Primary Role to set Proficient skills.</span>}
+            </div>
+
+            <span className="dod-label">Additional ({draft.additionalSkills.length}/{ADDITIONAL_SKILL_COUNT})</span>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "var(--space-2) 0 var(--space-3)" }}>
+              Choose {ADDITIONAL_SKILL_COUNT} additional non-proficient skills. All others start at 0 and can be raised later through play.
             </p>
             <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-              {SKILLS.map((s) => {
-                const on = draft.skills.includes(s.name);
+              {SKILLS.filter((s) => !draft.skills.includes(s.name)).map((s) => {
+                const on = draft.additionalSkills.includes(s.name);
+                const atCap = !on && draft.additionalSkills.length >= ADDITIONAL_SKILL_COUNT;
                 return (
-                  <button key={s.id} onClick={() => toggleSkill(s.name, "skills")} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0 }}>
-                    <Tag variant={on ? "rust" : "neutral"} dot={on}>{s.name} · {s.characteristic}</Tag>
+                  <button key={s.id} onClick={() => toggleAdditional(s.name)} disabled={atCap} title={s.description} style={{ border: "none", background: "transparent", cursor: atCap ? "not-allowed" : "pointer", padding: 0, opacity: atCap ? 0.4 : 1 }}>
+                    <Tag variant={on ? "engine" : "neutral"} dot={on}>{s.name} · {s.characteristic}</Tag>
                   </button>
                 );
               })}
@@ -160,6 +202,11 @@ export function BuilderPage() {
               <ul style={{ margin: `0 0 var(--space-4)`, paddingLeft: "var(--space-5)", color: "var(--signal-amber)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)" }}>
                 {validation.errors.map((e) => <li key={e}>{e}</li>)}
               </ul>
+            )}
+            {draft.additionalSkills.length !== ADDITIONAL_SKILL_COUNT && (
+              <p style={{ margin: `0 0 var(--space-4)`, color: "var(--signal-amber)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)" }}>
+                Choose {ADDITIONAL_SKILL_COUNT} additional skills ({draft.additionalSkills.length} selected).
+              </p>
             )}
             <Button style={{ width: "100%" }} disabled={!canSave || save.isPending} onClick={onSave}>
               {save.isPending ? "Saving…" : id ? "Save Changes" : "Commit Gunslinger"}

@@ -8,7 +8,7 @@ import { useTokensStore, type MapToken } from "@/lib/stores/tokensStore";
 export interface PresenceMember { userId: string; email?: string }
 
 /**
- * useCampaignSync — binds the region + tokens stores to a campaign's Supabase
+ * useCampaignSync, binds the region + tokens stores to a campaign's Supabase
  * rows and Realtime channel. Loads initial state, write-throughs local edits,
  * applies incoming postgres_changes, and tracks Presence. A no-op (returns
  * empty presence) when cloud is disabled or no campaign is active, so Local

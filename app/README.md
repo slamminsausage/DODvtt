@@ -1,4 +1,4 @@
-# Dead Orbit Decay — Companion App
+# Dead Orbit Decay, Companion App
 
 A field companion and (eventually) virtual tabletop for **Dead Orbit Decay**,
 built on the repo's existing design system. It teaches the game as much as it
@@ -13,9 +13,9 @@ reference**. Nothing there is modified.
 
 - **Vite + React 18 + TypeScript**
 - **React Router** (app shell + nested routes)
-- **TanStack Query** + **Zustand** (server / client state — the realtime seam)
+- **TanStack Query** + **Zustand** (server / client state, the realtime seam)
 - **React Hook Form + Zod** (point-buy validation; Zod also = content contracts)
-- **Supabase** (auth, Postgres + RLS, realtime) — optional; the app runs
+- **Supabase** (auth, Postgres + RLS, realtime), optional; the app runs
   local-only when env vars are absent
 - **Vitest + Testing Library** (the `game/` rules layer is the priority suite)
 
@@ -47,7 +47,7 @@ Mode** with a synthetic operator identity.
 ```
 src/
   styles/      design tokens (ported verbatim from /tokens) + base reset
-  game/        PURE, framework-free rules engine — the single source of truth
+  game/        PURE, framework-free rules engine, the single source of truth
                (dice, heat, characteristics, region, pressure, point-buy)
   ui/          typed component library (the ported design system)
   content/     schema-first, data-driven content (Zod schemas + seeded data
@@ -68,24 +68,24 @@ Two load-bearing decisions:
 
 ## Roadmap
 
-- **Phase 0 — Foundation** ✅ build, token/component port, `game/` engine, app
+- **Phase 0, Foundation** ✅ build, token/component port, `game/` engine, app
   shell + auth, content schemas, Supabase schema, styleguide.
-- **Phase 1 — Codex + Onboarding** ✅ in-app rulebook (data-driven) + Quickstart
+- **Phase 1, Codex + Onboarding** ✅ in-app rulebook (data-driven) + Quickstart
   landing with a live dice demo.
-- **Phase 2 — Character creation + sheets** ✅ point-buy builder (72 pts, 6–18
+- **Phase 2, Character creation + sheets** ✅ point-buy builder (72 pts, 6–18
   caps, live dice + derived Grit/movement, lineages/skills), six pregens as
   templates, and an interactive sheet (roll, degrade gear, track Grit) with
   persistence via a local/cloud repository.
-- **Phase 3 — GM map + encounter tracker** ✅ the surveyed disc of The Dry (30
+- **Phase 3, GM map + encounter tracker** ✅ the surveyed disc of The Dry (30
   locations / 7 regions, Heat halos, derived regional Heat, Pressure Tracks),
   a region ledger + Consensus telemetry, and an encounter tracker (initiative,
   Hits/Wounds per the combat rules). Map state persists via a Zustand store
   (localStorage now; swaps to Supabase map_state per campaign with the VTT).
-- **Phase 4 — Golden Loop resolution engine** ✅ Declare Intent → Build Pools
+- **Phase 4, Golden Loop resolution engine** ✅ Declare Intent → Build Pools
   (from a saved Gunslinger's Characteristic + trained skill + modifiers) → Roll
   & Count → Resolve Outcome (bands via `outcomeBand`) → Move Systems (push Heat
   onto the selected map location) → World Responds, with a persisted roll log.
-- **Phase 5 — Live multiplayer VTT** ✅ campaigns (create / join by code, member
+- **Phase 5, Live multiplayer VTT** ✅ campaigns (create / join by code, member
   roster), realtime sync of map Heat / Pressure / tokens via Supabase
   postgres_changes, Presence ("N online"), and movable tokens you can drag on
   the shared disc. Cloud-only: activates with a configured Supabase project +

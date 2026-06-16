@@ -6,7 +6,7 @@ interface AuthState {
   user: User | null;
   session: Session | null;
   loading: boolean;
-  /** True when running without a backend — everything stays on this device. */
+  /** True when running without a backend, everything stays on this device. */
   localOnly: boolean;
   signInWithEmail: (email: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;

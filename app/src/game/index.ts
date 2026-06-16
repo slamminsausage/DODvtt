@@ -1,4 +1,4 @@
-/** Dead Orbit Decay — canonical rules engine. Framework-free, fully tested. */
+/** Dead Orbit Decay, canonical rules engine. Framework-free, fully tested. */
 export * from "./dice";
 export * from "./heat";
 export * from "./characteristics";

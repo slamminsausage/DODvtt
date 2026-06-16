@@ -6,7 +6,7 @@ import {
 import { CHARACTERISTICS } from "@/game/characteristics";
 
 /**
- * Styleguide — renders every ported component for visual-parity checks against
+ * Styleguide, renders every ported component for visual-parity checks against
  * the original CDN demos. Phase-0 verification surface.
  */
 export function StyleguidePage() {

@@ -15,7 +15,7 @@ export interface PressureTrackProps extends React.HTMLAttributes<HTMLDivElement>
 }
 
 /**
- * PressureTrack — segmented progress for Pressure Tracks, Heat, Grit, or the
+ * PressureTrack, segmented progress for Pressure Tracks, Heat, Grit, or the
  * Bubble advancement system. Ported from components/data/PressureTrack.jsx.
  */
 export function PressureTrack({

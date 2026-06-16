@@ -1,5 +1,5 @@
 /**
- * Dead Orbit Decay — the six Characteristics (the mechanical spine).
+ * Dead Orbit Decay, the six Characteristics (the mechanical spine).
  *
  * Baseline 12 = 2d6; every +6 points = +1d6 (StatBlock: floor(value / 6)).
  * Each stat carries the meaning the Consensus Engine reads it as.

@@ -95,7 +95,7 @@ export interface MapDiscProps {
   children?: React.ReactNode;
 }
 
-/** The surveyed disc of The Dry — geometry from uploads/the-dry-world-map.svg,
+/** The surveyed disc of The Dry, geometry from uploads/the-dry-world-map.svg,
  * recolored to the desert palette. */
 export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, children }: MapDiscProps) {
   const [hovered, setHovered] = React.useState<string | null>(null);

@@ -1,5 +1,5 @@
 /**
- * Dead Orbit Decay — character creation point-buy.
+ * Dead Orbit Decay, character creation point-buy.
  *
  * 72 points total across the six Characteristics. Each stat ranges 6–24, with
  * a creation cap of 18. Baseline 12 = 2d6. Derived stats follow the V2 rules.
@@ -74,7 +74,7 @@ export function movementSquares(stats: Characteristics): number {
   return 6 + 2 * Math.floor(over / 6);
 }
 
-/** Total dice across all six stats — a quick "power" read for the builder. */
+/** Total dice across all six stats, a quick "power" read for the builder. */
 export function totalDice(stats: Characteristics): number {
   return CHAR_ABBRS.reduce((sum, abbr) => sum + diceFor(stats[abbr]), 0);
 }

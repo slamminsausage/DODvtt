@@ -14,7 +14,7 @@ export interface TagProps extends Omit<React.HTMLAttributes<HTMLSpanElement>, "r
   dot?: boolean;
 }
 
-/** Tag — a compact status / role / heat chip. Ported from components/core/Tag.jsx. */
+/** Tag, a compact status / role / heat chip. Ported from components/core/Tag.jsx. */
 export function Tag({
   children,
   variant = "neutral",

@@ -4,7 +4,7 @@ import { isCloudEnabled } from "@/lib/supabase";
 import { useCampaigns, useCreateCampaign, useJoinCampaign, useCampaignMembers, useActiveCampaign } from "@/lib/campaigns/hooks";
 
 /**
- * Campaigns — create or join a shared table, then set the active campaign that
+ * Campaigns, create or join a shared table, then set the active campaign that
  * drives realtime sync on the GM map. Cloud-only (multiplayer needs a backend).
  */
 export function CampaignsPage() {
@@ -112,7 +112,7 @@ export function CampaignsPage() {
 
       {active && (
         <>
-          <Divider label={`Roster — ${active.name}`} tone="accent" />
+          <Divider label={`Roster, ${active.name}`} tone="accent" />
           <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
             {(members.data ?? []).map((m) => (
               <Tag key={m.userId} variant={m.role === "gm" ? "rust" : "neutral"} size="md">

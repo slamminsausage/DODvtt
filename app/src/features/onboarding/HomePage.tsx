@@ -4,7 +4,7 @@ import { Panel, Button, Stamp, Divider, DicePool } from "@/ui";
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game";
 
 /**
- * Home / Quickstart — the teaching front door. Frames the premise, walks the
+ * Home / Quickstart, the teaching front door. Frames the premise, walks the
  * Golden Loop, and lets a new player throw a live pool before reading a word
  * of rules. Links into the Codex for depth.
  */
@@ -20,12 +20,12 @@ export function HomePage() {
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
       <header style={{ marginBottom: "var(--space-9)" }}>
-        <Stamp color="rust" size="sm">Field Document — V2</Stamp>
+        <Stamp color="rust" size="sm">Field Document, V2</Stamp>
         <h1 style={{ fontSize: "var(--fs-display-l)", margin: "var(--space-4) 0 var(--space-2)" }}>
           Dead Orbit Decay
         </h1>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-title)", color: "var(--bone-300)", maxWidth: "var(--w-prose)" }}>
-          The universe is not collapsing. It is calibrated — and it has already
+          The universe is not collapsing. It is calibrated, and it has already
           decided how much of you it can afford to keep alive. You play
           Gunslingers: people who move faster than process. Last long enough to
           matter on the terms you chose.
@@ -78,7 +78,7 @@ export function HomePage() {
 }
 
 const LOOP_STEPS = [
-  { title: "Declare Intent", body: "State what you want true when the dust settles — concrete, testable, outcome-framed. No risk, no roll." },
+  { title: "Declare Intent", body: "State what you want true when the dust settles, concrete, testable, outcome-framed. No risk, no roll." },
   { title: "Build Pools", body: "Characteristic + Skill + modifiers. Every 6 points is 1d6. The GM builds the world's resistance." },
   { title: "Roll & Count", body: "Faces 4–5 score one success, a 6 scores two. Tally against the opposition." },
   { title: "Resolve Outcome", body: "Net successes set the band: catastrophic, failure, success at a cost, success, or critical." },

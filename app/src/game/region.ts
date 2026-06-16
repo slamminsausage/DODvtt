@@ -1,5 +1,5 @@
 /**
- * Dead Orbit Decay — regional Heat derivation.
+ * Dead Orbit Decay, regional Heat derivation.
  *
  * Region Heat is never set directly; it is derived from the locations within
  * it. As more places go Hot or Critical, the region escalates. Ported from

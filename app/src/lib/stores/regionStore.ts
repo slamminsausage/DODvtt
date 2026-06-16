@@ -8,7 +8,7 @@ import { regionHeat as deriveRegionHeat } from "@/game/region";
 /**
  * Region map state for The Dry. Campaign-scoped + version-stamped in the data
  * model (see supabase/migrations); persisted to localStorage here. Swapping in
- * Supabase map_state/pressure_state later keeps this same interface — the GM
+ * Supabase map_state/pressure_state later keeps this same interface, the GM
  * map components don't change.
  */
 /** Write-through target for campaign-synced map state (set by useCampaignSync). */

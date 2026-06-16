@@ -2,7 +2,7 @@ import { z } from "zod";
 import { locationSchema, regionSchema, type Location, type LocationType } from "../schema/world";
 
 /**
- * The Dry — region map data, derived from the authoritative survey poster
+ * The Dry, region map data, derived from the authoritative survey poster
  * (uploads/the-dry-world-map.svg). That SVG draws the disc centered at
  * (385.78, 396) with r=360 in its native 1008x792 space; we map those native
  * coords into our clean 1000x1000 viewBox disc (center 500,500 r460) with
@@ -107,13 +107,13 @@ const RAW: Raw[] = [
   ["low-sun", "Low Sun", "oasis", "cif", 593.98, 202.07, 3, "A sunken city built into a shallow crater to escape windstorms. Permanent twilight. Known for mediators, not lawmen. Disputes resolved here tend to stay resolved."],
   ["dusthook", "Dusthook", "disputed", "cif", 375.65, 237.83, 6, "A black market that drifts between abandoned Spine sidings. Buy anything. Be seen buying it once."],
   ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A half-buried Engine sensor field still drawing power. Standing near it makes instruments lie."],
-  ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "A dead oasis on the old dead-line route. Its wells gave out a generation ago; squatters drink what the dew condensers steal from the air."],
+  ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "An oasis on the old spine between Old Kestrel and Glasswake, powered by a buried grid of scavenged capacitors no one fully understands. When a sector fails, that part of town goes dark until the fault is found by hand. A waypoint for traffic bypassing the New Spine."],
   ["old-kestrel", "Old Kestrel", "dead", "cab", 396.26, 293.48, 5, "The original Kestrel site, half-buried and officially non-viable. It still emits faint system pings. No one goes to find out why."],
   ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "The terminal dead oasis of the eastern route. Where caravans that miscalculated their water are found, eventually."],
   ["the-ledger", "The Ledger", "settlement", "cab", 328.48, 327.27, 6, "A debt-broker stronghold. Every favor in the Belt is written down here, and the books are armed."],
   ["iron-mesa", "Iron Mesa", "settlement", "cab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
   ["horizon-lock", "Horizon Lock", "technological", "wes", 176.42, 282.83, 4, "An automated Engine gate across the only graded pass west. It opens on a schedule no one has decoded."],
-  ["glasswake", "Glasswake", "dead", "wes", 176.42, 396, 3, "A vitrified dead oasis — the sand fused to glass by something nobody recorded. Start of the western dead-line."],
+  ["glasswake", "Glasswake", "dead", "wes", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
   ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A canyon that holds dusk at noon. Compasses and chronometers disagree with each other inside it."],
   ["pale-loom", "The Pale Loom", "anomalous", "wes", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A smelter town that runs on scavenged hull plate. The air is bad. The work is steady. The two facts are related."],
@@ -126,9 +126,141 @@ const RAW: Raw[] = [
   ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "Regular structures in the deep sand that pre-date human survey. Photographs of it never quite match each other."],
 ];
 
+/** Condensed dossier detail per location, distilled from the location reference.
+ * Surfaced on the world map's Location File panel. Fields are optional. */
+interface DossierEntry { generates?: string; faction?: string; gm?: string }
+const DOSSIER: Record<string, DossierEntry> = {
+  "black-step": {
+    generates: "Recurring small pilgrimages. People come to look, not to worship, and the looking draws attention once someone talks about it publicly.",
+    faction: "A loose, unmeeting network of observers (cartographers, scavengers, one former CIA analyst) passes notes about the Step with no stated purpose. The Engine has not flagged them. Yet.",
+    gm: "A place where things are noticed without being understood. Useful for introducing information the players cannot immediately act on.",
+  },
+  "white-echo": {
+    generates: "Salvage attempts, transient habitation, and CIA documentation requests that never produce a follow-up report.",
+    faction: "Scavengers called the Residency use the arcology as shelter under an unspoken rule: do not strip critical systems. A working arcology is worth more than its parts, and the understanding has held about six years.",
+    gm: "Operational infrastructure with no legitimate claim on it. Contested without being formally disputed, and strange in ways that reward patient investigation.",
+  },
+  "spinewatch": {
+    generates: "Route intelligence. The watch knows which caravans passed, when, how armed, and whether they reached the next waypoint. Traded, not sold.",
+    faction: "The rotating crew has no name, structure, or leader, only a shared practice: if you work the watch, you share what you see. They have repeatedly declined to be controlled.",
+    gm: "Where players learn things they were not supposed to know yet, and where someone may want to stop that.",
+  },
+  "gunmetal-row": {
+    generates: "Access to goods and services not available through logged channels, priced for the infrastructure that keeps that access hidden.",
+    faction: "Coordinated by a few individuals who set the schedule and location windows. They are not publicly known. Finding them requires being known to them first.",
+    gm: "A black-market caravan city that assembles for trade windows and disperses before it can be mapped. The Engine has no stable telemetry for it.",
+  },
+  "nine-palms": {
+    generates: "Food production and low-level agricultural trade, plus persistent unease among residents who think about the palms too long.",
+    faction: "The Palm Watch keeps a voluntary observation schedule around the trees, believing attention is what the palms require. The palms have never failed while someone was watching.",
+    gm: "Rewards investigation, punishes direct interference. The answer to what is happening here exists, but will not be found quickly.",
+  },
+  "harrows-well": {
+    generates: "Water access and a defensible isolation, plus a population that is extremely calm about vertical risk.",
+    faction: "The Well Stewards maintain the borehole pumps and the rope-and-ladder infrastructure. Their authority is limited to the infrastructure, and they exercise it without commentary.",
+    gm: "Water-secure and hard to enter or leave quickly. Good for things that need hiding, bad for things that need to move fast.",
+  },
+  "stone-cross": {
+    generates: "Mediation requests, neutral meetings, and the occasional transfer of something too sensitive for logged waypoints.",
+    faction: "Three resident families provide food, shelter, and discretion to negotiating parties, and charge for all three. They take no sides. Outsiders call them the Crosskeepers, which they find embarrassing.",
+    gm: "Where deals get made, and where the deals players made elsewhere come looking for them.",
+  },
+  "tithe": {
+    generates: "Transit revenue, resentment, and a stretch of Spine Run maintained better than anything nearby.",
+    faction: "The Route Accounting Body, five residents drawn by lot, sets rates and authorizes exile by majority vote. There is no appeal. Membership is a burden, not an honor.",
+    gm: "Rules that work, enforced without sentiment. Test them and the RAB is serious; work within them and it is surprisingly useful.",
+  },
+  "redwater-reach": {
+    generates: "Water-scarcity politics and a population accustomed to structured deprivation, where governance carries visible weight.",
+    faction: "The five-member Water Council controls the rationing schedule, appointed by consensus and very hard to remove. Not organized corruption, but individual accommodations.",
+    gm: "Resources are real and limited. The execution-and-tower correlation is a tone tool: use it carefully and do not explain it.",
+  },
+  "low-sun": {
+    generates: "Negotiation traffic, a reputation that draws outside problems, and a population skilled at de-escalation.",
+    faction: "The Mediation House is a single building run by residents with aptitude for the work. It charges nothing, accepts contributions, and has no leadership. Whoever is present decides which cases to take.",
+    gm: "Where players go to settle a dispute without violence. The House will help, but it will not take sides, enforce outcomes, or shield players from the agreements they reach.",
+  },
+  "dusthook": {
+    faction: "Operated by a quiet third-generation family with no interest in scale or visibility, and considerable interest in continued operation. They relocate every few years before becoming indispensable enough to be targeted.",
+    gm: "A refueling outpost whose current location is known only to regular users. It will not be the current location indefinitely.",
+  },
+  "sunken-array": {
+    faction: "A few technical specialists know the Array exists. Fewer know where it is. One knows how to read its output. That person is not sharing.",
+    gm: "A buried sensor field on reserve power, older than the records of any institution that could have built it, still detecting something below the crust.",
+  },
+  "amberline": {
+    generates: "Off-log transit commerce, short-term lodging, and a repair economy built on the capacitor grid's chronic minor failures.",
+    faction: "The Amberline Grid Crew (four to eight engineers and apprentices) maintains the capacitor system, paid through an informal tax on power use. They hold more real authority than anyone with a title, because they can turn the lights off. They have not.",
+    gm: "Infrastructure knowledge is power here, and its holders are not interested in politics. Until someone makes them interested.",
+  },
+  "old-kestrel": {
+    faction: "Current residents are not a faction, only individuals and small groups who share a location and a preference for not being found. They cooperate on survival and nothing else. The pings are not from the original Kestrel systems.",
+    gm: "Where things go that the current Kestrel will not acknowledge: records, people, equipment. Accessible if players know where to look and do not announce themselves.",
+  },
+  "last-mile": {
+    faction: "None. Last Mile has no structure beyond the informal agreements that keep infrastructure running. Attempts to organize have failed through collective disinterest, not conflict.",
+    gm: "Everyone here is waiting, though not for the same thing. The waiting is psychological, not operational, but it shapes every decision.",
+  },
+  "the-ledger": {
+    faction: "A small technical group maintains falsified maintenance data tuned to pass Engine checks without drawing support or scrutiny. New residents are integrated carefully; some are never told. The CIA suspects it exists but has not found it.",
+    gm: "A hidden settlement that survives on convincing lies to the Engine. Discovery ends it.",
+  },
+  "iron-mesa": {
+    generates: "Raw materials, transit priority from Verdant World shipping, and security maintained far above its official non-aligned status.",
+    faction: "The Mesa Extraction Authority, a corporate structure now quasi-independent, employs only who it needs and asks nothing about where workers came from. The Engine does not want the Mesa disrupted, and everyone knows it.",
+    gm: "Leverage depends entirely on whether you help or threaten output. The MEA is operational, not ideological, and will accommodate almost anything that does not interrupt extraction.",
+  },
+  "horizon-lock": {
+    faction: "Two groups have separately tried to open the Lock in the past decade. Neither succeeded, neither reported to the other, and both know the other tried.",
+    gm: "A sealed terraforming hub, doors fused, systems still drawing power. No one agrees whether opening it would save the region's atmosphere or destroy it, which has stopped every attempt.",
+  },
+  "glasswake": {
+    faction: "Residents skew toward people with reasons not to be found. Not a conspiracy, but selection pressure: the oasis is hard to approach unseen and easy to misread on sensors.",
+    gm: "Sand fused to black glass scatters light and holds false heat signatures. Learning to read the distortion takes about two weeks.",
+  },
+  "long-shade": {
+    gm: "A formation whose shadow runs longer and colder than any sun angle allows, aging equipment left in it. People shelter there anyway; the cold beats the wind. Develop it toward something larger, or leave it as atmosphere where physics is slightly wrong.",
+  },
+  "pale-loom": {
+    faction: "None. The Loom draws individual accounts, not organized interest, because the accounts are hard to verify and it offers nothing retrievable. Samples decay within hours.",
+    gm: "Not a one-session mystery. It grows more specific the more players investigate, and the specificity should be unsettling rather than reassuring.",
+  },
+  "black-tin": {
+    generates: "Transit traffic, a salvage economy, and low-level tension between residents who want to open the sealed pod and those who believe its sealed status is what keeps them relevant.",
+    faction: "The Sealed Interest, an informal alignment opposing any opening, works through social pressure, information control, and reportedly direct interference with equipment. The name came from outside.",
+    gm: "A scrap outpost around an intact, sealed orbital cargo pod that simply came down. The speculation is the economy.",
+  },
+  "deep-choir": {
+    faction: "No permanent presence. Occasional visitors seek the synchronization effect for reasons they rarely share.",
+    gm: "A canyon of harmonic vibration that syncs the heart rates of groups over days. Like the Watching Plain, its Engine telemetry runs high-variance, a form of local noise immunity.",
+  },
+  "spinefall": {
+    faction: "Two route-operator groups use Spinefall waypoints and know it. Their arrangement not to interfere is about four years old and holds because neither has tested it directly.",
+    gm: "Collapsed transit pylons where gravity behaves slightly wrong. Used by traffic that prefers not to be tracked, since the Engine's telemetry here is unreliable.",
+  },
+  "salt-yards": {
+    faction: "Used for storage by parties who need things to stay not-found. The terrain defeats systematic search, and several groups store things here without knowing of each other.",
+    gm: "Miles of evaporated basins and rusting machinery. During a strike decades ago, entire crews vanished with no explanation. Some machines still hold personal effects.",
+  },
+  "relay-7k": {
+    generates: "CIA advisories for the southern badlands, routed first through here. Sometimes altered.",
+    faction: "The crew is too small to factionalize. Some know what is happening to the transmissions; at least one knows exactly and has chosen not to stop it. The CIA monitors quietly without telling them.",
+    gm: "Information that may be accurate, altered, or both in different portions. Players who find the alteration gain leverage, and should consider who they are using it against.",
+  },
+  "null-point": {
+    gm: "A place where Heat never rises. Accounts put it in different regions, or describe it as moving. It may be many places, one place experienced differently, or a rumor with enough detail to function as a place. Never fully define it.",
+  },
+  "quiet-vault": {
+    gm: "An underground facility scrubbed from all records, rumored to hold unfiltered Engine telemetry. Entry is called a death sentence, or worse. Make it a destination players move toward across a campaign; decide what the unfiltered truth looks like before they arrive.",
+  },
+  "silent-geometry": {
+    gm: "Impossible stone angles that no two observers map the same way; the Engine flags the field non-convergent and declines to model it. Not resolvable by investigation. Treat it as an environment to navigate, not a puzzle to solve.",
+  },
+};
+
 export const LOCATIONS: Location[] = z.array(locationSchema).parse(
   RAW.map(([id, name, type, region, px, py, heat, blurb, tracks]) => ({
-    id, name, type, region, ...toXY(px, py), heat, blurb, tracks: tracks ?? [],
+    id, name, type, region, ...toXY(px, py), heat, blurb, tracks: tracks ?? [], ...DOSSIER[id],
   })),
 );
 
