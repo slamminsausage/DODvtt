@@ -6,13 +6,17 @@ import {
   pointsRemaining, pointsSpent, validatePointBuy, canRaise, canLower,
   hitsCapacity, movementSquares, totalDice, POINT_BUY_TOTAL, STAT_CREATION_CAP, STAT_MIN,
 } from "@/game/pointbuy";
-import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME, ADDITIONAL_SKILL_COUNT } from "@/content/data";
-import { blankCharacter, withDerivedStats, characterSchema, type Character } from "@/lib/characters/schema";
+import {
+  skillDice, PROFICIENT_START_POINTS, ADDITIONAL_POINT_POOL, MAX_SKILL_POINTS_AT_CREATION, POINTS_PER_DIE,
+} from "@/game/progression";
+import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME } from "@/content/data";
+import { blankCharacter, normalizeCharacter, withDerivedStats, characterSchema, type Character } from "@/lib/characters/schema";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
 /**
- * Gunslinger Builder, point-buy creation driven by the game/pointbuy rules.
- * Used for both new characters (with optional pregen template) and editing.
+ * Gunslinger Builder. Point-buy Characteristics, then skills: the Primary Role
+ * grants six Proficient skills at 6 points (+1d6), and a 24-point pool buys
+ * additional skills (max 12 each). Every 6 points in a skill is worth +1d6.
  */
 export function BuilderPage() {
   const navigate = useNavigate();
@@ -29,12 +33,9 @@ export function BuilderPage() {
     if (id) {
       if (editing.data) setDraft(editing.data);
     } else if (template) {
-      setDraft({ ...template, id: blankCharacter().id, name: "" });
+      setDraft(normalizeCharacter({ ...template, id: blankCharacter().id, name: "" }));
     } else {
-      // Fresh Gunslinger: seed Proficient skills from the default role package.
-      const b = blankCharacter();
-      const pkg = ROLE_PACKAGE_BY_NAME[b.role ?? ""];
-      setDraft(pkg ? { ...b, skills: pkg.skills } : b);
+      setDraft(blankCharacter());
     }
   }, [id, editing.data, template]);
 
@@ -43,6 +44,12 @@ export function BuilderPage() {
   const stats = draft.characteristics;
   const remaining = pointsRemaining(stats);
   const validation = validatePointBuy(stats);
+
+  const proficient = ROLE_PACKAGE_BY_NAME[draft.role ?? ""]?.skills ?? [];
+  const additionalSpent = Object.entries(draft.skillPoints)
+    .filter(([name]) => !proficient.includes(name))
+    .reduce((sum, [, pts]) => sum + pts, 0);
+  const additionalRemaining = ADDITIONAL_POINT_POOL - additionalSpent;
 
   function setStat(abbr: CharAbbr, delta: number) {
     setDraft((d) => {
@@ -57,18 +64,30 @@ export function BuilderPage() {
       if (!d) return d;
       const pkg = ROLE_PACKAGE_BY_NAME[role];
       if (!pkg) return { ...d, role };
-      // Proficient skills follow the role; drop any additional that overlap.
-      return { ...d, role, skills: pkg.skills, additionalSkills: d.additionalSkills.filter((s) => !pkg.skills.includes(s)) };
+      // Reset to the new role's Proficient package; additional points start over.
+      return {
+        ...d,
+        role,
+        skills: [...pkg.skills],
+        additionalSkills: [],
+        skillPoints: Object.fromEntries(pkg.skills.map((s) => [s, PROFICIENT_START_POINTS])),
+        bubbles: { [role]: d.bubbles[role] ?? 10 },
+      };
     });
   }
 
-  function toggleAdditional(name: string) {
+  function bumpSkill(name: string, delta: number) {
     setDraft((d) => {
       if (!d) return d;
-      const has = d.additionalSkills.includes(name);
-      if (!has && d.additionalSkills.length >= ADDITIONAL_SKILL_COUNT) return d; // cap at 4
-      const next = has ? d.additionalSkills.filter((s) => s !== name) : [...d.additionalSkills, name];
-      return { ...d, additionalSkills: next };
+      const cur = d.skillPoints[name] ?? 0;
+      const nextVal = cur + delta;
+      if (nextVal < 0 || nextVal > MAX_SKILL_POINTS_AT_CREATION) return d;
+      if (delta > 0 && additionalRemaining < delta) return d; // pool exhausted
+      const sp = { ...d.skillPoints };
+      if (nextVal === 0) delete sp[name];
+      else sp[name] = nextVal;
+      const additionalSkills = Object.keys(sp).filter((s) => !proficient.includes(s));
+      return { ...d, skillPoints: sp, additionalSkills };
     });
   }
 
@@ -103,18 +122,12 @@ export function BuilderPage() {
                   <Button variant="secondary" type="button" onClick={() => setDraft((d) => d && { ...d, name: rollName() })} title="Roll a name from the d100 background table">Roll</Button>
                 </div>
               </Field>
+              <Field label="Settlement (optional)">
+                <TextInput value={draft.settlement ?? ""} onChange={(v) => setDraft((d) => d && { ...d, settlement: v })} placeholder="Where they call home on The Dry." />
+              </Field>
               <Field label="Tagline (optional)">
                 <TextInput value={draft.tagline ?? ""} onChange={(v) => setDraft((d) => d && { ...d, tagline: v })} placeholder="A line that says who they are." />
               </Field>
-              <Field label="Primary Role">
-                <Select value={draft.role ?? ""} options={ROLES as unknown as string[]} onChange={setRole} />
-              </Field>
-              {(() => {
-                const pkg = ROLE_PACKAGE_BY_NAME[draft.role ?? ""];
-                return pkg ? (
-                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", fontStyle: "italic" }}>{pkg.profile}</div>
-                ) : null;
-              })()}
               <Field label="Lineage">
                 <Select value={draft.lineageId ?? ""} options={LINEAGES.map((l) => l.id)} labels={Object.fromEntries(LINEAGES.map((l) => [l.id, l.nickname ? `${l.name}, ${l.nickname}` : l.name]))} onChange={(v) => setDraft((d) => d && { ...d, lineageId: v })} />
               </Field>
@@ -126,6 +139,15 @@ export function BuilderPage() {
                     <span><strong style={{ color: "var(--status-ok)" }}>Trait:</strong> {lin.trait}</span>
                     <span><strong style={{ color: "var(--heat-400)" }}>Flaw:</strong> {lin.flaw}</span>
                   </div>
+                ) : null;
+              })()}
+              <Field label="Primary Role">
+                <Select value={draft.role ?? ""} options={ROLES as unknown as string[]} onChange={setRole} />
+              </Field>
+              {(() => {
+                const pkg = ROLE_PACKAGE_BY_NAME[draft.role ?? ""];
+                return pkg ? (
+                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", fontStyle: "italic" }}>{pkg.profile}</div>
                 ) : null;
               })()}
             </div>
@@ -151,7 +173,7 @@ export function BuilderPage() {
               <Stat label="Spent" value={`${pointsSpent(stats)} / ${POINT_BUY_TOTAL}`} />
               <Stat label="Remaining" value={`${remaining}`} tone={remaining < 0 ? "bad" : remaining > 0 ? "warn" : "ok"} />
               <Stat label="Total Dice" value={`${totalDice(stats)}d6`} />
-              <Stat label="Hits" value={`${hitsCapacity(stats)}`} />
+              <Stat label="Grit" value={`${hitsCapacity(stats)}`} />
               <Stat label="Move" value={`${movementSquares(stats)} sq`} />
             </div>
             <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
@@ -160,31 +182,40 @@ export function BuilderPage() {
           </Panel>
 
           {/* Skills */}
-          <Panel tone="dark" title="Skills" label={`6 Proficient + ${ADDITIONAL_SKILL_COUNT} Additional`}>
-            <span className="dod-label">Proficient (from role)</span>
+          <Panel tone="dark" title="Skills" label="Proficient + Additional">
+            <span className="dod-label">Proficient (from role · 6 pts each)</span>
             <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "var(--space-2) 0 var(--space-3)" }}>
-              Your Primary Role grants six Proficient skills. A trained skill rolls its Characteristic's dice + 1d6.
+              Your Primary Role grants six Proficient skills at 6 points (+1d6). A skill rolls its Characteristic's dice plus its skill dice.
             </p>
             <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-5)" }}>
-              {draft.skills.map((name) => {
+              {proficient.map((name) => {
                 const s = SKILLS.find((x) => x.name === name);
-                return <Tag key={name} variant="rust" dot title={s?.description}>{name}{s ? ` · ${s.characteristic}` : ""}</Tag>;
+                return <Tag key={name} variant="rust" dot title={s?.description}>{name} · {s?.characteristic} · +{skillDice(PROFICIENT_START_POINTS)}d6</Tag>;
               })}
-              {draft.skills.length === 0 && <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>Choose a Primary Role to set Proficient skills.</span>}
+              {proficient.length === 0 && <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>Choose a Primary Role to set Proficient skills.</span>}
             </div>
 
-            <span className="dod-label">Additional ({draft.additionalSkills.length}/{ADDITIONAL_SKILL_COUNT})</span>
-            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "var(--space-2) 0 var(--space-3)" }}>
-              Choose {ADDITIONAL_SKILL_COUNT} additional non-proficient skills. All others start at 0 and can be raised later through play.
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "var(--space-2)" }}>
+              <span className="dod-label">Additional Points</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: additionalRemaining === 0 ? "var(--status-ok)" : "var(--signal-amber)" }}>{additionalRemaining} / {ADDITIONAL_POINT_POOL} left</span>
+            </div>
+            <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "0 0 var(--space-3)" }}>
+              Spend {ADDITIONAL_POINT_POOL} points on non-proficient skills in steps of {POINTS_PER_DIE}, up to {MAX_SKILL_POINTS_AT_CREATION} each. Untrained skills roll their Characteristic pool at disadvantage.
             </p>
-            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
-              {SKILLS.filter((s) => !draft.skills.includes(s.name)).map((s) => {
-                const on = draft.additionalSkills.includes(s.name);
-                const atCap = !on && draft.additionalSkills.length >= ADDITIONAL_SKILL_COUNT;
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(210px, 1fr))", gap: "2px var(--space-4)" }}>
+              {SKILLS.filter((s) => !proficient.includes(s.name)).map((s) => {
+                const pts = draft.skillPoints[s.name] ?? 0;
                 return (
-                  <button key={s.id} onClick={() => toggleAdditional(s.name)} disabled={atCap} title={s.description} style={{ border: "none", background: "transparent", cursor: atCap ? "not-allowed" : "pointer", padding: 0, opacity: atCap ? 0.4 : 1 }}>
-                    <Tag variant={on ? "engine" : "neutral"} dot={on}>{s.name} · {s.characteristic}</Tag>
-                  </button>
+                  <div key={s.id} title={s.description} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "5px 0", borderBottom: "1px solid var(--ink-800)" }}>
+                    <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: pts > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>
+                      {s.name} <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>{s.characteristic}</span>
+                    </span>
+                    <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 56, textAlign: "right" }}>{pts} pt · +{skillDice(pts)}d6</span>
+                      <Stepper disabled={pts <= 0} onClick={() => bumpSkill(s.name, -POINTS_PER_DIE)}>−</Stepper>
+                      <Stepper disabled={pts >= MAX_SKILL_POINTS_AT_CREATION || additionalRemaining < POINTS_PER_DIE} onClick={() => bumpSkill(s.name, +POINTS_PER_DIE)}>+</Stepper>
+                    </span>
+                  </div>
                 );
               })}
             </div>
@@ -203,9 +234,9 @@ export function BuilderPage() {
                 {validation.errors.map((e) => <li key={e}>{e}</li>)}
               </ul>
             )}
-            {draft.additionalSkills.length !== ADDITIONAL_SKILL_COUNT && (
+            {additionalRemaining !== 0 && (
               <p style={{ margin: `0 0 var(--space-4)`, color: "var(--signal-amber)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)" }}>
-                Choose {ADDITIONAL_SKILL_COUNT} additional skills ({draft.additionalSkills.length} selected).
+                {additionalRemaining} additional skill points unspent.
               </p>
             )}
             <Button style={{ width: "100%" }} disabled={!canSave || save.isPending} onClick={onSave}>
@@ -241,6 +272,7 @@ function TextInput({ value, onChange, placeholder, invalid }: { value: string; o
         padding: "var(--space-3) var(--space-4)",
         fontFamily: "var(--font-body)",
         fontSize: "var(--fs-body)",
+        width: "100%",
       }}
     />
   );
@@ -261,10 +293,10 @@ function Select({ value, options, labels, onChange }: { value: string; options: 
 function Stepper({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
   return (
     <button onClick={onClick} disabled={disabled} style={{
-      width: 28, height: 28, display: "grid", placeItems: "center",
+      width: 24, height: 24, display: "grid", placeItems: "center",
       background: disabled ? "var(--ink-900)" : "var(--ink-800)",
       border: "1px solid var(--ink-600)", color: disabled ? "var(--text-faint)" : "var(--bone-100)",
-      fontFamily: "var(--font-mono)", fontSize: "var(--fs-body)", cursor: disabled ? "not-allowed" : "pointer",
+      fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: disabled ? "not-allowed" : "pointer",
       borderRadius: "var(--radius-sm)",
     }}>{children}</button>
   );

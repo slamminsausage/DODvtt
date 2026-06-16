@@ -42,7 +42,7 @@ const raw: Codex = {
           ["+3 or more", "Critical. Each further +3 raises the tier."],
         ] },
         { type: "p", text: "Then the systems move. Heat records visibility, how noticeable the action was, not whether it was justified. Pressure records local instability, problems postponed, mishandled, or half-resolved. Resources are spent or acquired: Debt Tokens, degraded gear, injury. Survival extracts payment, often in forms that do not return." },
-        { type: "p", text: "Any skill may be rolled, even untrained: drop the pool by 1d6 for dumb luck or raw talent. The same −1d6 lets you roll an adjacent skill when the exact one is unavailable. If that reduction would take you below 1d6, the action cannot succeed without outside leverage, assistance, or positioning." },
+        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. A trained skill instead adds its own dice on top of the Characteristic pool, +1d6 for every 6 skill points." },
         { type: "p", text: "When the opposition is infrastructure, automation, bureaucracy, a hazard, or the Engine acting indirectly, the GM rolls a System pool instead of a stat block. It measures how much resistance the world applies, not intent." },
         { type: "table", widths: "200px 1fr", cols: ["System", "Pool"], rows: [
           ["Simple", "1d6"],
@@ -50,7 +50,7 @@ const raw: Codex = {
           ["Regulated", "3d6"],
           ["Critical", "4d6 or more"],
         ] },
-        { type: "p", text: "System pools rise with regional Heat, active Pressure Tracks, moral or cultural opposition, and repeated actions. NPCs can use role-based pools too: a full pool inside their competence, reduced outside it, defaulting to a system pool. Only Gunslingers take Net Successes; systems and NPCs do not." },
+        { type: "p", text: "System pools rise with regional Heat, active Pressure Tracks, moral or cultural opposition, and repeated actions. NPCs can use role-based pools too: a full pool inside their competence, reduced outside it, defaulting to a system pool. Only Gunslingers take Net Successes against systems. Combat is the exception: when Gunslingers fight other people, both sides roll opposed across real combat rounds." },
         { type: "callout", tone: "rust", label: "Core Principle", text: "There are no safe rolls. Visibility carries risk equal to failure. Success without foresight becomes future pressure. The system remembers." },
       ],
     },
@@ -110,7 +110,7 @@ const raw: Codex = {
         ] },
         { type: "callout", tone: "rust", label: "GM Note", text: "A balanced 12-across character is the recommended start, and it is suggested you do not allow stats above 18. If you do, apply proper System Correction: their characters are already anomalies in the Periphery. This game is not about winning. It is about surviving a system that bears down harder the harder you try to win." },
 
-        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A trained skill rolls its Characteristic's dice plus 1d6. The Builder lists all thirty-six with descriptions." },
+        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice (+1d6 per 6 points). Your Primary Role's six Proficient skills start at 6 points (+1d6); spend a 24-point pool on additional skills at creation, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
         { type: "table", widths: "70px 1fr", cols: ["Group", "Skills, and how the Engine reads the pattern"], rows: [
           ["INT", "Academics, Medicine, Tactics, Investigation, Tracking, Deduction. Marks you as someone who sees structure, and structure-aware individuals are logged."],
           ["WIL", "Insight, Faith, Resist, Inspire, Discipline, Esoteric. Indicates refusal to destabilize, or refusal to comply."],

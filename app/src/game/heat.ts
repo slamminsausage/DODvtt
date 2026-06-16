@@ -1,11 +1,11 @@
 /**
  * Dead Orbit Decay, Heat (visibility / attention density).
  *
- * Five Consensus states across a 0–24 scale, ported from the HeatGauge spec.
+ * Five Consensus states across a 0–20 scale. Intervention is the ceiling.
  * Heat is not morality, it is how legible you have become to the Engine.
  */
 
-export const HEAT_CAP = 24;
+export const HEAT_CAP = 20;
 
 export type HeatStateName =
   | "Dormant"
@@ -27,10 +27,10 @@ export const HEAT_ZONES: readonly HeatZone[] = [
   { name: "Warm", max: 9, colorVar: "var(--heat-warm)" },
   { name: "Hot", max: 14, colorVar: "var(--heat-hot)" },
   { name: "Critical", max: 19, colorVar: "var(--heat-critical)" },
-  { name: "Intervention", max: 24, colorVar: "var(--heat-intervention)" },
+  { name: "Intervention", max: 20, colorVar: "var(--heat-intervention)" },
 ] as const;
 
-/** Clamp a raw Heat value into the legal 0–24 range. */
+/** Clamp a raw Heat value into the legal 0–20 range. */
 export function clampHeat(value: number): number {
   return Math.max(0, Math.min(Math.round(value), HEAT_CAP));
 }

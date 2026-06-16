@@ -1,20 +1,29 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Panel, Button, Tag, Divider, Stamp, StatBlock, DicePool, HeatGauge, PressureTrack } from "@/ui";
-import { CHARACTERISTICS, diceFor } from "@/game/characteristics";
+import { Panel, Button, Tag, Stamp, StatBlock, DicePool, HeatGauge } from "@/ui";
+import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
-import { SKILL_CHAR } from "@/content/data";
+import { HEAT_CAP } from "@/game/heat";
+import {
+  skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
+} from "@/game/progression";
+import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME } from "@/content/data";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 import type { Character } from "@/lib/characters/schema";
-import type { GearCondition } from "@/content/schema/world";
+import type { GearCondition, GearCategory } from "@/content/schema/world";
 
 const COND_CYCLE: GearCondition[] = ["Functional", "Worn", "Damaged", "Broken"];
 const COND_VARIANT: Record<GearCondition, "ok" | "warn" | "danger" | "dead" | "rust"> = {
   Functional: "ok", Worn: "warn", Damaged: "danger", Broken: "dead", Falsified: "rust",
 };
+const GEAR_GROUPS: { key: GearCategory; label: string }[] = [
+  { key: "weapon", label: "Weapons" },
+  { key: "armor", label: "Armor" },
+  { key: "gear", label: "Other Gear" },
+];
 
-interface Roll { label: string; dice: number; values: number[]; sux: number }
+interface Roll { label: string; dice: number; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
 function outcomeText(sux: number): string {
   if (sux >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
@@ -23,7 +32,7 @@ function outcomeText(sux: number): string {
   return "◇ NO SUCCESSES, achieved only at a cost, if at all. Heat advances.";
 }
 
-/** The interactive Gunslinger sheet. Edits to Grit and gear persist to the store. */
+/** The interactive Gunslinger sheet. Edits persist to the store. */
 export function SheetPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -43,9 +52,21 @@ export function SheetPage() {
     );
   }
 
-  const doRoll = (label: string, dice: number) => {
-    const values = rollPool(Math.max(1, dice));
-    setRoll({ label, dice, values, sux: scoreSuccesses(values) });
+  const woundPenalty = pc.wounds >= 2 ? 1 : 0; // W2: −1d6 to all pools
+  const mortal = pc.wounds >= 3;
+
+  /** Roll a pool; untrained skills roll the Characteristic pool at disadvantage. */
+  const doRoll = (label: string, baseDice: number, disadv = false) => {
+    const dice = Math.max(1, baseDice - woundPenalty);
+    const values = rollPool(dice);
+    if (disadv) {
+      const other = rollPool(dice);
+      const a = scoreSuccesses(values), b = scoreSuccesses(other);
+      const worse = b < a ? other : values;
+      setRoll({ label, dice, values: worse, sux: scoreSuccesses(worse), disadv: true, other: worse === values ? other : values });
+    } else {
+      setRoll({ label, dice, values, sux: scoreSuccesses(values), disadv: false });
+    }
   };
 
   const patch = (changes: Partial<Character>) => save.mutate({ ...pc, ...changes });
@@ -60,10 +81,34 @@ export function SheetPage() {
     });
 
   const gritMax = hitsCapacity(pc.characteristics);
-  const allSkills = [
-    ...pc.skills.map((s) => ({ s, p: true })),
-    ...pc.additionalSkills.map((s) => ({ s, p: false })),
-  ];
+  const proficient = ROLE_PACKAGE_BY_NAME[pc.role ?? ""]?.skills ?? [];
+
+  // Which skills are eligible to receive earned skill points: proficient,
+  // already-trained, or adjacent to a skill that has reached 6+.
+  const unlockedAdjacent = new Set<string>();
+  for (const s of SKILLS) {
+    if ((pc.skillPoints[s.name] ?? 0) >= POINTS_PER_DIE) for (const a of s.adjacent ?? []) unlockedAdjacent.add(a);
+  }
+  const investable = (name: string) =>
+    proficient.includes(name) || (pc.skillPoints[name] ?? 0) > 0 || unlockedAdjacent.has(name);
+
+  const pool = pc.skillPointPool;
+  const spendSkill = (name: string) => {
+    if (pool <= 0) return;
+    patch({ skillPoints: { ...pc.skillPoints, [name]: (pc.skillPoints[name] ?? 0) + 1 }, skillPointPool: pool - 1 });
+  };
+
+  const addBubble = (role: string, delta: number) => {
+    const cur = pc.bubbles[role] ?? 0;
+    const next = Math.max(0, Math.min(ROLE_BUBBLE_CAP, cur + delta));
+    if (next === cur) return;
+    patch({ bubbles: { ...pc.bubbles, [role]: next }, skillPointPool: Math.max(0, pool + (next - cur)) });
+  };
+
+  // Primary / Secondary from bubble counts.
+  const ranked = ROLES.map((r) => ({ role: r as string, n: pc.bubbles[r] ?? 0 })).sort((a, b) => b.n - a.n);
+  const primaryRole = ranked[0]?.n > 0 ? ranked[0].role : pc.role;
+  const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
 
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
@@ -73,9 +118,11 @@ export function SheetPage() {
           <div style={{ width: 1, height: 34, background: "var(--ink-600)" }} />
           <div>
             <h1 style={{ fontSize: "var(--fs-display-m)", lineHeight: 0.9 }}>{pc.name}</h1>
-            <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
-              {pc.role && <Tag role={pc.role as never} size="sm">{pc.role}</Tag>}
+            <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)", flexWrap: "wrap" }}>
+              {primaryRole && <Tag role={primaryRole as never} size="sm">{primaryRole}</Tag>}
+              {secondaryRole && <Tag variant="neutral" size="sm">2nd · {secondaryRole}</Tag>}
               {pc.lineageId && <Tag variant="neutral" size="sm">{pc.lineageId}</Tag>}
+              {pc.settlement && <Tag variant="neutral" size="sm">{pc.settlement}</Tag>}
             </div>
           </div>
         </div>
@@ -94,31 +141,104 @@ export function SheetPage() {
                 </div>
               ))}
             </div>
-          </div>
-
-          <Panel tone="dark" title="Skills" label="Click to roll">
-            {allSkills.length === 0 ? (
-              <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No trained skills. Edit to add some.</p>
-            ) : (
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 var(--space-6)" }}>
-                {allSkills.map(({ s, p }) => {
-                  const abbr = SKILL_CHAR[s] ?? "STR";
-                  const dice = diceFor(pc.characteristics[abbr]) + 1;
-                  return <SkillRow key={s} skill={s} abbr={abbr} dice={dice} proficient={p} onRoll={() => doRoll(`${s} (${abbr})`, dice)} />;
-                })}
+            {woundPenalty > 0 && (
+              <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--heat-400)" }}>
+                WOUNDED · −1d6 to all pools{mortal ? " · MORTAL: out of action" : ""}
               </div>
             )}
-          </Panel>
+          </div>
 
-          <Panel tone="dark" title="Gear Manifest" label="Click to degrade">
-            <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-              {pc.gear.map((g) => (
-                <div key={g.id} onClick={() => cycleGear(g.id)} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "7px 4px", borderBottom: "1px solid var(--ink-800)", cursor: g.condition === "Falsified" ? "default" : "pointer" }}>
-                  <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
-                  <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.condition}</Tag>
+          {/* Skills, grouped by Characteristic */}
+          <Panel tone="dark" title="Skills" label={pool > 0 ? `${pool} SP to spend` : "Click to roll"}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 var(--space-6)" }}>
+              {(["STR", "AGI", "INT", "WIL", "CHA", "TEC"] as CharAbbr[]).map((abbr) => (
+                <div key={abbr} style={{ marginBottom: "var(--space-4)" }}>
+                  <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-1)" }}>{abbr}</div>
+                  {SKILLS.filter((s) => s.characteristic === abbr).map((s) => {
+                    const pts = pc.skillPoints[s.name] ?? 0;
+                    const prof = proficient.includes(s.name);
+                    const dice = diceFor(pc.characteristics[abbr]) + skillDice(pts);
+                    return (
+                      <SkillRow
+                        key={s.id}
+                        skill={s.name}
+                        points={pts}
+                        dice={dice}
+                        proficient={prof}
+                        untrained={pts === 0}
+                        description={s.description}
+                        canInvest={pool > 0 && investable(s.name)}
+                        onInvest={() => spendSkill(s.name)}
+                        onRoll={() => doRoll(`${s.name} (${abbr})`, dice, pts === 0)}
+                      />
+                    );
+                  })}
                 </div>
               ))}
             </div>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
+              Untrained skills (0 pts) roll the Characteristic pool at disadvantage. Every {POINTS_PER_DIE} points is +1d6.
+            </div>
+          </Panel>
+
+          {/* Roles & Bubbles */}
+          <Panel tone="dark" title="Roles & Bubbles" label={`${totalBubbles(pc.bubbles)} total · ${milestoneCount(pc.bubbles)} milestones`}>
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
+              {ROLES.map((r) => {
+                const n = pc.bubbles[r] ?? 0;
+                const band = resistanceBand(n);
+                const isPrimary = r === primaryRole;
+                const isSecondary = r === secondaryRole;
+                return (
+                  <div key={r} style={{ display: "grid", gridTemplateColumns: "120px 1fr auto", alignItems: "center", gap: "var(--space-3)" }}>
+                    <span style={{ display: "flex", flexDirection: "column" }}>
+                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--fs-body-s)", textTransform: "uppercase", color: n > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>{r}</span>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.1em", color: isPrimary ? "var(--rust-400)" : isSecondary ? "var(--signal-amber)" : "var(--text-faint)" }}>
+                        {isPrimary ? "PRIMARY · " : isSecondary ? "SECONDARY · " : ""}{band.name.toUpperCase()}
+                      </span>
+                    </span>
+                    <BubbleTrack value={n} />
+                    <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 34, textAlign: "right" }}>{n}/{ROLE_BUBBLE_CAP}</span>
+                      <Micro onClick={() => addBubble(r, -1)}>−</Micro>
+                      <Micro onClick={() => addBubble(r, +1)}>+</Micro>
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
+              Each bubble grants +1 Skill Point. Bands: Emergent 0–9, Established 10–19, Vector 20–29, Symbol 30.
+            </div>
+          </Panel>
+
+          {/* Equipment */}
+          <Panel tone="dark" title="Equipment" label="Click durability to degrade">
+            {pc.gear.length === 0 ? (
+              <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No gear logged. Edit to add some.</p>
+            ) : (
+              GEAR_GROUPS.map(({ key, label }) => {
+                const items = pc.gear.filter((g) => (g.category ?? "gear") === key);
+                if (items.length === 0) return null;
+                return (
+                  <div key={key} style={{ marginBottom: "var(--space-4)" }}>
+                    <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>{label}</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 0.8fr auto", gap: "4px var(--space-3)", alignItems: "center" }}>
+                      {items.map((g) => (
+                        <React.Fragment key={g.id}>
+                          <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
+                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "—"}</span>
+                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
+                          <button onClick={() => cycleGear(g.id)} style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}>
+                            <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
+                          </button>
+                        </React.Fragment>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })
+            )}
           </Panel>
 
           {pc.perks.length > 0 && (
@@ -148,10 +268,12 @@ export function SheetPage() {
               </div>
               {roll ? (
                 <div>
-                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", fontSize: "var(--fs-title)", color: "var(--bone-50)", marginBottom: "var(--space-3)" }}>{roll.label}</div>
+                  <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", fontSize: "var(--fs-title)", color: "var(--bone-50)", marginBottom: "var(--space-3)" }}>
+                    {roll.label}{roll.disadv ? " · disadvantage" : ""}
+                  </div>
                   <DicePool values={roll.values} size={32} />
                   <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>{outcomeText(roll.sux)}</div>
-                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { setHeat((h) => Math.min(24, h + 2)); doRoll(roll.label, roll.dice); }}>Re-roll (+2 Heat)</Button>
+                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { setHeat((h) => Math.min(HEAT_CAP, h + 2)); doRoll(roll.label, roll.dice + woundPenalty, roll.disadv); }}>Re-roll (+2 Heat)</Button>
                 </div>
               ) : (
                 <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", padding: "var(--space-5) 0", textAlign: "center" }}>
@@ -165,13 +287,33 @@ export function SheetPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
-                  <span className="dod-label">Grit</span>
-                  <span style={{ display: "flex", gap: "var(--space-2)" }}>
+                  <span className="dod-label">Grit · (STR + WIL) ÷ 3</span>
+                  <span style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-200)" }}>{pc.grit}/{gritMax}</span>
                     <Micro onClick={() => patch({ grit: Math.max(0, pc.grit - 1) })}>−</Micro>
                     <Micro onClick={() => patch({ grit: Math.min(gritMax, pc.grit + 1) })}>+</Micro>
                   </span>
                 </div>
-                <PressureTrack filled={pc.grit} total={Math.max(gritMax, pc.grit)} variant="grit" />
+                <GritDots filled={pc.grit} total={Math.max(gritMax, pc.grit)} />
+              </div>
+
+              <div>
+                <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>Wounds</div>
+                <div style={{ display: "flex", gap: "var(--space-3)" }}>
+                  {[1, 2, 3].map((w) => {
+                    const filled = pc.wounds >= w;
+                    const label = w === 1 ? "W1" : w === 2 ? "W2 · −1d6" : "W3 · MORTAL";
+                    return (
+                      <button key={w} onClick={() => patch({ wounds: pc.wounds === w ? w - 1 : w })}
+                        style={{ flex: 1, padding: "var(--space-2)", textAlign: "center", cursor: "pointer",
+                          background: filled ? (w === 3 ? "var(--heat-600, #7a2a1a)" : "rgba(181,71,31,0.25)") : "var(--ink-void)",
+                          border: `1px solid ${filled ? "var(--heat-500)" : "var(--ink-600)"}`,
+                          color: filled ? "var(--bone-50)" : "var(--text-faint)", fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.08em" }}>
+                        {label}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
 
               <div>
@@ -179,15 +321,11 @@ export function SheetPage() {
                   <span className="dod-label">Scene Heat · scratch</span>
                   <span style={{ display: "flex", gap: "var(--space-2)" }}>
                     <Micro onClick={() => setHeat((h) => Math.max(0, h - 1))}>−</Micro>
-                    <Micro onClick={() => setHeat((h) => Math.min(24, h + 1))}>+</Micro>
+                    <Micro onClick={() => setHeat((h) => Math.min(HEAT_CAP, h + 1))}>+</Micro>
                   </span>
                 </div>
                 <HeatGauge value={heat} region="Current Region" />
               </div>
-
-              <Divider label="Pressure" />
-              <PressureTrack label="Water Stability" filled={5} total={8} variant="pressure" />
-              <PressureTrack label={`Bubbles · ${pc.role ?? "Role"}`} filled={3} total={10} variant="bubble" />
             </div>
           </Panel>
 
@@ -200,29 +338,52 @@ export function SheetPage() {
   );
 }
 
-function SkillRow({ skill, abbr, dice, proficient, onRoll }: { skill: string; abbr: string; dice: number; proficient: boolean; onRoll: () => void }) {
+function BubbleTrack({ value }: { value: number }) {
+  // Compact 30-bubble track in three bands of ten.
+  return (
+    <div style={{ display: "flex", gap: "2px", flexWrap: "wrap" }}>
+      {Array.from({ length: ROLE_BUBBLE_CAP }).map((_, i) => {
+        const on = i < value;
+        const bandBreak = i === 10 || i === 20;
+        return <span key={i} style={{ width: 7, height: 7, borderRadius: 999, marginLeft: bandBreak ? 5 : 0, background: on ? "var(--rust-500)" : "transparent", border: `1px solid ${on ? "var(--rust-500)" : "var(--ink-600)"}` }} />;
+      })}
+    </div>
+  );
+}
+
+function GritDots({ filled, total }: { filled: number; total: number }) {
+  return (
+    <div style={{ display: "flex", gap: "3px", flexWrap: "wrap" }}>
+      {Array.from({ length: total }).map((_, i) => (
+        <span key={i} style={{ width: 12, height: 12, background: i < filled ? "var(--status-ok)" : "var(--ink-void)", border: `1px solid ${i < filled ? "var(--status-ok)" : "var(--ink-600)"}` }} />
+      ))}
+    </div>
+  );
+}
+
+function SkillRow({ skill, points, dice, proficient, untrained, description, canInvest, onInvest, onRoll }: {
+  skill: string; points: number; dice: number; proficient: boolean; untrained: boolean;
+  description?: string; canInvest: boolean; onInvest: () => void; onRoll: () => void;
+}) {
   const [hover, setHover] = React.useState(false);
   return (
-    <button
-      onClick={onRoll}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%", textAlign: "left", cursor: "pointer", background: hover ? "var(--ink-800)" : "transparent", border: "none", borderBottom: "1px solid var(--ink-800)", padding: "7px 8px", gap: "8px" }}
-    >
+    <div title={description} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: hover ? "var(--ink-800)" : "transparent", borderBottom: "1px solid var(--ink-800)", padding: "5px 6px", gap: "6px" }}
+      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
+      <button onClick={onRoll} style={{ display: "flex", alignItems: "center", gap: "7px", flex: 1, textAlign: "left", cursor: "pointer", background: "transparent", border: "none", padding: 0 }}>
+        <span style={{ width: 5, height: 5, background: proficient ? "var(--rust-500)" : points > 0 ? "var(--signal-amber-dim)" : "var(--ink-500)" }} />
+        <span style={{ fontFamily: "var(--font-body)", fontWeight: proficient ? 600 : 400, fontSize: "var(--fs-body-s)", color: points > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>{skill}</span>
+      </button>
       <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-        <span style={{ width: 5, height: 5, background: proficient ? "var(--rust-500)" : "var(--ink-500)" }} />
-        <span style={{ fontFamily: "var(--font-body)", fontWeight: proficient ? 600 : 400, fontSize: "var(--fs-body-s)", color: proficient ? "var(--bone-100)" : "var(--bone-400)" }}>{skill}</span>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-faint)" }}>{points}p</span>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-caption)", color: hover ? "var(--signal-amber)" : "var(--bone-300)", minWidth: 30, textAlign: "right" }}>{dice}d6{untrained ? "*" : ""}</span>
+        {canInvest && <Micro onClick={onInvest}>+</Micro>}
       </span>
-      <span style={{ display: "flex", alignItems: "center", gap: "10px" }}>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", letterSpacing: "0.1em" }}>{abbr}</span>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-caption)", color: hover ? "var(--signal-amber)" : "var(--bone-300)", minWidth: 34, textAlign: "right" }}>{dice}d6</span>
-      </span>
-    </button>
+    </div>
   );
 }
 
 function Micro({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
   return (
-    <button onClick={onClick} style={{ width: 22, height: 22, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
+    <button onClick={onClick} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
   );
 }
