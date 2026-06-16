@@ -6,7 +6,7 @@ import { characterSchema, type Character } from "@/lib/characters/schema";
  * ui_kits/character-sheet/data.js. Used as ready-to-play characters and as
  * starting templates in the builder.
  */
-const raw: Character[] = [
+const raw: z.input<typeof characterSchema>[] = [
   {
     id: "pregen-ezra", name: "Ezra Vale", tagline: "He doesn't talk much. When he does, people stop.",
     role: "Gunman", lineageId: "heavyworld",

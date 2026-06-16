@@ -1,4 +1,10 @@
 import { codexSchema, type Codex } from "../schema/codex";
+import { SKILLS } from "./skills";
+import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
+
+type GearCol = "bonus" | "range" | "capacity" | "protection" | "uses" | "acqHeat" | "traits";
+const gearRows = (sub: GearSubtype, cols: GearCol[]) =>
+  GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => [g.name, ...cols.map((c) => g[c] ?? "")]);
 
 /**
  * The Field Codex, distilled from the V2 manuscript (Dead Orbit Decay, V2
@@ -42,7 +48,7 @@ const raw: Codex = {
           ["+3 or more", "Critical. Each further +3 raises the tier."],
         ] },
         { type: "p", text: "Then the systems move. Heat records visibility, how noticeable the action was, not whether it was justified. Pressure records local instability, problems postponed, mishandled, or half-resolved. Resources are spent or acquired: Debt Tokens, degraded gear, injury. Survival extracts payment, often in forms that do not return." },
-        { type: "p", text: "Any skill may be rolled, even untrained: drop the pool by 1d6 for dumb luck or raw talent. The same −1d6 lets you roll an adjacent skill when the exact one is unavailable. If that reduction would take you below 1d6, the action cannot succeed without outside leverage, assistance, or positioning." },
+        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. A trained skill instead adds its own dice on top of the Characteristic pool, +1d6 for every 6 skill points." },
         { type: "p", text: "When the opposition is infrastructure, automation, bureaucracy, a hazard, or the Engine acting indirectly, the GM rolls a System pool instead of a stat block. It measures how much resistance the world applies, not intent." },
         { type: "table", widths: "200px 1fr", cols: ["System", "Pool"], rows: [
           ["Simple", "1d6"],
@@ -50,7 +56,7 @@ const raw: Codex = {
           ["Regulated", "3d6"],
           ["Critical", "4d6 or more"],
         ] },
-        { type: "p", text: "System pools rise with regional Heat, active Pressure Tracks, moral or cultural opposition, and repeated actions. NPCs can use role-based pools too: a full pool inside their competence, reduced outside it, defaulting to a system pool. Only Gunslingers take Net Successes; systems and NPCs do not." },
+        { type: "p", text: "System pools rise with regional Heat, active Pressure Tracks, moral or cultural opposition, and repeated actions. NPCs can use role-based pools too: a full pool inside their competence, reduced outside it, defaulting to a system pool. Only Gunslingers take Net Successes against systems. Combat is the exception: when Gunslingers fight other people, both sides roll opposed across real combat rounds." },
         { type: "callout", tone: "rust", label: "Core Principle", text: "There are no safe rolls. Visibility carries risk equal to failure. Success without foresight becomes future pressure. The system remembers." },
       ],
     },
@@ -110,7 +116,7 @@ const raw: Codex = {
         ] },
         { type: "callout", tone: "rust", label: "GM Note", text: "A balanced 12-across character is the recommended start, and it is suggested you do not allow stats above 18. If you do, apply proper System Correction: their characters are already anomalies in the Periphery. This game is not about winning. It is about surviving a system that bears down harder the harder you try to win." },
 
-        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A trained skill rolls its Characteristic's dice plus 1d6. The Builder lists all thirty-six with descriptions." },
+        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice (+1d6 per 6 points). Your Primary Role's six Proficient skills start at 6 points (+1d6); spend a 24-point pool on additional skills at creation, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
         { type: "table", widths: "70px 1fr", cols: ["Group", "Skills, and how the Engine reads the pattern"], rows: [
           ["INT", "Academics, Medicine, Tactics, Investigation, Tracking, Deduction. Marks you as someone who sees structure, and structure-aware individuals are logged."],
           ["WIL", "Insight, Faith, Resist, Inspire, Discipline, Esoteric. Indicates refusal to destabilize, or refusal to comply."],
@@ -370,6 +376,50 @@ const raw: Codex = {
         { type: "callout", tone: "engine", label: "Consequence Tokens", text: "Every Debt Token the Posse spends hands the GM one Consequence Token. They never expire. The GM spends them later to advance a pressure track, add +1 Heat, introduce an NPC complication, escalate a threat, reveal delayed fallout, or impose a constraint, always causally linked and proportional." },
         { type: "p", text: "Each character also gets one reroll per session. A reroll replaces the original result, the new result must be accepted, and it adds +2 Heat to the current region. It does not guarantee success." },
         { type: "callout", tone: "rust", label: "Restrictions", text: "Debt Tokens cannot be stockpiled by individuals or used outside roll resolution. Spending a token counts as a successful action for Heat, and automatic Heat from Resistance Bands still applies. The GM has final authority on all Debt interactions." },
+      ],
+    },
+    {
+      id: "adjacency",
+      num: "13",
+      title: "Adjacent Skills",
+      lede: "Competence at the edges of what you know.",
+      blocks: [
+        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Once an adjacent skill reaches 6+, its pool shifts from disadvantage to +1d6 and its own adjacency track unlocks. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
+        { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
+      ],
+    },
+    {
+      id: "gear",
+      num: "14",
+      title: "Gear Reference",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Gear provides dice modifiers, narrative access, or mechanical options. It does not have hit points. It has condition, on a four-step track: Functional (full bonus), Worn (−1d6 with this gear), Damaged (unusable until repaired), Broken (needs specialized repair or parts). Players track their own gear; the GM declares degradation triggers after relevant rolls." },
+        { type: "callout", tone: "engine", label: "Degrade & Repair", text: "Triggers: a partial success or failure on a roll that stresses the gear, a Gear Strain result from the Critical Failure table, or harsh conditions. Worn → Functional: a Repair or Modding roll, one scene of downtime, no special tools. Damaged → Worn: a Repair roll with tools, a session of downtime or a safe location. Broken: a settlement, a Mechanic, or replacement parts." },
+        { type: "callout", tone: "rust", label: "On Grit & Carrying", text: "Grit-restoration items cannot push above the Wound-adjusted maximum, and wounds are not healed in the field, only managed. Carrying capacity is not tracked numerically: if a load would slow you or draw attention, the GM applies appropriate modifiers." },
+
+        { type: "p", text: "Sidearms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Sidearm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Long Arms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Long Arm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Heavy / Crew-Served. Two hands, cannot be used while moving unless mounted; firing in a populated or infrastructure-adjacent area generates +2 Heat minimum." },
+        { type: "table", widths: "150px 60px 70px 70px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Heavy", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Melee." },
+        { type: "table", widths: "160px 60px 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Melee", ["bonus", "traits"]) },
+        { type: "p", text: "Armor reduces incoming Grit damage; each piece has a durability track, and at 0 it degrades one condition step." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Protection", "Traits"], rows: gearRows("Armor", ["protection", "traits"]) },
+        { type: "p", text: "Tools." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Tool", ["bonus", "traits"]) },
+        { type: "p", text: "Gear and Equipment." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Gear", ["bonus", "traits"]) },
+        { type: "p", text: "Environmental Survival Gear." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Survival", ["bonus", "traits"]) },
+        { type: "p", text: "Consumables. Most are single-use; track charges yourself." },
+        { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
+        { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
+        { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
+        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
+        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
       ],
     },
   ],

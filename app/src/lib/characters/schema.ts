@@ -2,6 +2,8 @@ import { z } from "zod";
 import { gearSchema } from "@/content/schema/world";
 import { baselineCharacteristics, type Characteristics } from "@/game/characteristics";
 import { hitsCapacity, movementSquares } from "@/game/pointbuy";
+import { PRIMARY_ROLE_START_BUBBLES, PROFICIENT_START_POINTS } from "@/game/progression";
+import { ROLE_PACKAGE_BY_NAME } from "@/content/data/roles";
 
 /**
  * Character, the persisted shape. Mirrors the `characters` Supabase table
@@ -29,10 +31,20 @@ export const characterSchema = z.object({
   name: z.string().min(1, "Every Gunslinger needs a name."),
   tagline: z.string().optional(),
   role: z.string().optional(),
+  secondaryRole: z.string().optional(),
   lineageId: z.string().optional(),
+  settlement: z.string().optional(),
   characteristics: characteristicsSchema,
   grit: z.number().int().min(0).default(0),
+  wounds: z.number().int().min(0).max(3).default(0),
   movement: z.number().int().min(0).default(6),
+  /** Trained-skill points by skill name. Every 6 points is worth +1d6. */
+  skillPoints: z.record(z.string(), z.number()).default({}),
+  /** Bubbles earned per role. The Primary Role starts at 10. */
+  bubbles: z.record(z.string(), z.number()).default({}),
+  /** Unspent skill points earned through play (1 per bubble). */
+  skillPointPool: z.number().int().min(0).default(0),
+  /** Legacy: flat trained-skill name lists. Kept for migration. */
   skills: z.array(z.string()).default([]),
   additionalSkills: z.array(z.string()).default([]),
   gear: z.array(gearSchema).default([]),
@@ -51,15 +63,21 @@ export function newId(): string {
 /** A blank Gunslinger at the balanced 12-across baseline. */
 export function blankCharacter(): Character {
   const stats = baselineCharacteristics();
+  const role = "Gunman";
+  const pkg = ROLE_PACKAGE_BY_NAME[role];
   return {
     id: newId(),
     name: "",
-    role: "Gunman",
+    role,
     lineageId: "baseline",
     characteristics: stats,
     grit: hitsCapacity(stats),
+    wounds: 0,
     movement: movementSquares(stats),
-    skills: [],
+    skillPoints: pkg ? Object.fromEntries(pkg.skills.map((s) => [s, PROFICIENT_START_POINTS])) : {},
+    bubbles: { [role]: PRIMARY_ROLE_START_BUBBLES },
+    skillPointPool: 0,
+    skills: pkg ? [...pkg.skills] : [],
     additionalSkills: [],
     gear: [],
     perks: [],
@@ -71,4 +89,22 @@ export function blankCharacter(): Character {
 export function withDerivedStats(c: Character): Character {
   const stats = c.characteristics as Characteristics;
   return { ...c, grit: hitsCapacity(stats), movement: movementSquares(stats) };
+}
+
+/**
+ * Backfill the skill-point / bubble model from older records (which stored flat
+ * skill name lists). Idempotent, and safe to run on every load.
+ */
+export function normalizeCharacter(c: Character): Character {
+  const next = { ...c };
+  if (!next.skillPoints || Object.keys(next.skillPoints).length === 0) {
+    const sp: Record<string, number> = {};
+    for (const s of next.skills ?? []) sp[s] = PROFICIENT_START_POINTS;
+    for (const s of next.additionalSkills ?? []) sp[s] = sp[s] ?? PROFICIENT_START_POINTS;
+    next.skillPoints = sp;
+  }
+  if (!next.bubbles || Object.keys(next.bubbles).length === 0) {
+    next.bubbles = next.role ? { [next.role]: PRIMARY_ROLE_START_BUBBLES } : {};
+  }
+  return next;
 }

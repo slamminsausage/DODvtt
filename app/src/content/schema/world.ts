@@ -29,10 +29,24 @@ export type Skill = z.infer<typeof skillSchema>;
 export const gearConditionSchema = z.enum(["Functional", "Worn", "Damaged", "Broken", "Falsified"]);
 export type GearCondition = z.infer<typeof gearConditionSchema>;
 
+export const gearCategorySchema = z.enum(["weapon", "armor", "gear"]);
+export type GearCategory = z.infer<typeof gearCategorySchema>;
+
 export const gearSchema = z.object({
   id: z.string(),
   name: z.string(),
   slot: z.string().optional(),
+  category: gearCategorySchema.optional(),
+  /** Catalog subtype (e.g. "Consumable", "Sidearm"), for sheet behavior. */
+  subtype: z.string().optional(),
+  /** Consumable charges/uses label from the catalog (e.g. "1", "Refillable"). */
+  uses: z.string().optional(),
+  /** Type or rating, e.g. "Pistol · 2d6" or "Composite · −1d6 incoming". */
+  rating: z.string().optional(),
+  /** Additional bonus an item confers. */
+  bonus: z.string().optional(),
+  /** Free-text durability note (alongside the condition state). */
+  durability: z.string().optional(),
   condition: gearConditionSchema.default("Functional"),
   description: z.string().optional(),
 });

@@ -52,7 +52,7 @@ describe("dice", () => {
 });
 
 describe("heat", () => {
-  it("resolves zone boundaries (4/9/14/19/24)", () => {
+  it("resolves zone boundaries (4/9/14/19/20)", () => {
     expect(heatState(0).name).toBe("Dormant");
     expect(heatState(4).name).toBe("Dormant");
     expect(heatState(5).name).toBe("Warm");
@@ -64,7 +64,7 @@ describe("heat", () => {
     expect(heatState(20).name).toBe("Intervention");
   });
 
-  it("clamps out-of-range values to 0–24", () => {
+  it("clamps out-of-range values to 0–20", () => {
     expect(clampHeat(-5)).toBe(0);
     expect(clampHeat(99)).toBe(HEAT_CAP);
     expect(heatState(99).name).toBe("Intervention");

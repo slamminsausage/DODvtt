@@ -1,19 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { characterRepo } from "./repository";
-import type { Character } from "./schema";
+import { normalizeCharacter, type Character } from "./schema";
 
 const KEY = ["characters"] as const;
 
 /** All saved characters for the current user. */
 export function useCharacters() {
-  return useQuery({ queryKey: KEY, queryFn: () => characterRepo.list() });
+  return useQuery({ queryKey: KEY, queryFn: async () => (await characterRepo.list()).map(normalizeCharacter) });
 }
 
 /** A single saved character by id. */
 export function useCharacter(id: string | undefined) {
   return useQuery({
     queryKey: [...KEY, id],
-    queryFn: () => (id ? characterRepo.get(id) : Promise.resolve(null)),
+    queryFn: async () => (id ? characterRepo.get(id).then((c) => (c ? normalizeCharacter(c) : null)) : null),
     enabled: Boolean(id),
   });
 }

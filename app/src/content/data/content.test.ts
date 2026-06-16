@@ -3,6 +3,7 @@ import { SKILLS } from "./skills";
 import { LINEAGES } from "./lineages";
 import { BACKGROUND_NAMES, rollName } from "./names";
 import { ROLE_PACKAGES } from "./roles";
+import { GEAR_CATALOG, gearFromCatalog } from "./gear";
 
 describe("seeded content", () => {
   it("provides a d100 background name table, and rollName stays in range", () => {
@@ -33,6 +34,16 @@ describe("seeded content", () => {
     for (const s of SKILLS) {
       for (const a of s.adjacent ?? []) expect(names).toContain(a);
     }
+  });
+
+  it("the gear catalog is well-formed and instantiable at Functional", () => {
+    expect(GEAR_CATALOG.length).toBeGreaterThan(40);
+    const cats = new Set(GEAR_CATALOG.map((g) => g.category));
+    expect([...cats].every((c) => ["weapon", "armor", "gear"].includes(c))).toBe(true);
+    const item = gearFromCatalog(GEAR_CATALOG[0]);
+    expect(item.condition).toBe("Functional");
+    expect(item.id).toBeTruthy();
+    expect(item.description).toBe(GEAR_CATALOG[0].traits);
   });
 
   it("every lineage has an origin, trait, and flaw", () => {
