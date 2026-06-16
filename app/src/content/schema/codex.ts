@@ -38,11 +38,15 @@ export const codexBlockSchema = z.discriminatedUnion("type", [
 export type CodexBlock = z.infer<typeof codexBlockSchema>;
 export type CodexBlockType = CodexBlock["type"];
 
+export const codexSectionSchema = z.enum(["mechanics", "lore"]);
+export type CodexSection = z.infer<typeof codexSectionSchema>;
+
 export const chapterSchema = z.object({
   id: z.string(),
   num: z.string(),
   title: z.string(),
   lede: z.string(),
+  section: codexSectionSchema.default("mechanics"),
   blocks: z.array(codexBlockSchema),
 });
 export type Chapter = z.infer<typeof chapterSchema>;

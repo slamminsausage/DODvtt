@@ -344,6 +344,12 @@ export function SheetPage() {
                 </div>
                 <HeatGauge value={heat} region="Current Region" />
               </div>
+
+              <div>
+                <span className="dod-label" style={{ display: "block", marginBottom: "var(--space-3)" }}>Currency</span>
+                <CurrencyRow label="Verdant Credits" abbr="VC" value={pc.credits} color="var(--status-ok)" onChange={(d) => patch({ credits: Math.max(0, pc.credits + d) })} />
+                <CurrencyRow label="Scrap Units" abbr="SU" value={pc.scrap} color="var(--signal-amber)" onChange={(d) => patch({ scrap: Math.max(0, pc.scrap + d) })} />
+              </div>
             </div>
           </Panel>
 
@@ -395,6 +401,19 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-faint)" }}>{points}p</span>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-caption)", color: hover ? "var(--signal-amber)" : "var(--bone-300)", minWidth: 30, textAlign: "right" }}>{dice}d6{untrained ? "*" : ""}</span>
         {canInvest && <Micro onClick={onInvest}>+</Micro>}
+      </span>
+    </div>
+  );
+}
+
+function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; abbr: string; value: number; color: string; onChange: (d: number) => void }) {
+  return (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-2) 0", borderBottom: "1px solid var(--ink-800)" }}>
+      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "0.06em" }}>{label}</span>
+      <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color, minWidth: 52, textAlign: "right" }}>{value} {abbr}</span>
+        <Micro onClick={() => onChange(-1)}>−</Micro>
+        <Micro onClick={() => onChange(+1)}>+</Micro>
       </span>
     </div>
   );

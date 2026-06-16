@@ -1,6 +1,10 @@
+import { z } from "zod";
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
 import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
+import { PERKS_BY_ROLE } from "./perks";
+import { STARTING_GEAR } from "./startingGear";
+import { ROLE_PACKAGES } from "./roles";
 
 type GearCol = "bonus" | "range" | "capacity" | "protection" | "uses" | "acqHeat" | "traits";
 const gearRows = (sub: GearSubtype, cols: GearCol[]) =>
@@ -11,7 +15,7 @@ const gearRows = (sub: GearSubtype, cols: GearCol[]) =>
  * canon). Seeded from ui_kits/field-codex/content.js. Validated at module load
  * so authoring mistakes surface immediately.
  */
-const raw: Codex = {
+const raw: z.input<typeof codexSchema> = {
   meta: {
     code: "FD-V2-001",
     title: "Core Manual",
@@ -22,6 +26,7 @@ const raw: Codex = {
       id: "premise",
       num: "00",
       title: "The Premise",
+      section: "lore",
       lede: "The universe is not collapsing. It is calibrated.",
       blocks: [
         { type: "p", text: "Dead Orbit Decay is a game about acting inside systems that function correctly and no longer notice you as a person. The universe is efficient, and it has already decided how much of you it can afford to keep alive. You are not anomalies. You are edge cases, tolerated until you are no longer cheaper than the alternative." },
@@ -48,7 +53,7 @@ const raw: Codex = {
           ["+3 or more", "Critical. Each further +3 raises the tier."],
         ] },
         { type: "p", text: "Then the systems move. Heat records visibility, how noticeable the action was, not whether it was justified. Pressure records local instability, problems postponed, mishandled, or half-resolved. Resources are spent or acquired: Debt Tokens, degraded gear, injury. Survival extracts payment, often in forms that do not return." },
-        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. A trained skill instead adds its own dice on top of the Characteristic pool, +1d6 for every 6 skill points." },
+        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. The first skill point trains a skill and adds +1d6 on top of the Characteristic pool; every 6 points after that adds another die." },
         { type: "p", text: "When the opposition is infrastructure, automation, bureaucracy, a hazard, or the Engine acting indirectly, the GM rolls a System pool instead of a stat block. It measures how much resistance the world applies, not intent." },
         { type: "table", widths: "200px 1fr", cols: ["System", "Pool"], rows: [
           ["Simple", "1d6"],
@@ -64,6 +69,7 @@ const raw: Codex = {
       id: "gunslingers",
       num: "02",
       title: "Gunslingers & Posses",
+      section: "lore",
       lede: "Systems preserve the future. Gunslingers preserve the moment.",
       blocks: [
         { type: "p", text: "A Gunslinger is not defined by a weapon. They are defined by motion under constraint, hired because law moves too slowly, authority only applies sometimes, and waiting costs more than action. Gunslingers are not rare. They are filtered: by Heat, by scarcity, by backlash, by enforcement. Longevity is what makes a Gunslinger dangerous." },
@@ -116,7 +122,7 @@ const raw: Codex = {
         ] },
         { type: "callout", tone: "rust", label: "GM Note", text: "A balanced 12-across character is the recommended start, and it is suggested you do not allow stats above 18. If you do, apply proper System Correction: their characters are already anomalies in the Periphery. This game is not about winning. It is about surviving a system that bears down harder the harder you try to win." },
 
-        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice (+1d6 per 6 points). Your Primary Role's six Proficient skills start at 6 points (+1d6); spend a 24-point pool on additional skills at creation, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
+        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice: the first point trains it (+1d6), and every 6 points adds another die. Your Primary Role's six Proficient skills start at 6 points; spend a 24-point pool at creation on Proficient or new skills, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
         { type: "table", widths: "70px 1fr", cols: ["Group", "Skills, and how the Engine reads the pattern"], rows: [
           ["INT", "Academics, Medicine, Tactics, Investigation, Tracking, Deduction. Marks you as someone who sees structure, and structure-aware individuals are logged."],
           ["WIL", "Insight, Faith, Resist, Inspire, Discipline, Esoteric. Indicates refusal to destabilize, or refusal to comply."],
@@ -181,6 +187,7 @@ const raw: Codex = {
       id: "forces",
       num: "06",
       title: "The Three Forces",
+      section: "lore",
       lede: "Not enemies. Constraints.",
       blocks: [
         { type: "p", text: "The Consensus Engine is not a mind, it is a lens. It correlates rather than thinks, reading infrastructure telemetry, resource flows, and population movement instead of events. It detects absence, disruption, and imbalance, then adjusts variables to minimize extinction risk. It cannot be convinced. Only surprised." },
@@ -195,6 +202,7 @@ const raw: Codex = {
       id: "periphery",
       num: "07",
       title: "Life on the Periphery",
+      section: "lore",
       lede: "The Periphery is not a place. It is a status.",
       blocks: [
         { type: "p", text: "A world becomes peripheral when it no longer justifies proactive protection but still absorbs enough risk to remain useful. Delayed response, partial visibility, conditional relevance. People here are not forgotten, they are accounted for at a discount." },
@@ -208,6 +216,7 @@ const raw: Codex = {
       id: "debt",
       num: "08",
       title: "Debt & Consequences",
+      section: "lore",
       lede: "Obligation is the only currency that compounds.",
       blocks: [
         { type: "p", text: "Debt Tokens are the Posse's shared resource, accumulated obligation, the weight of things done and things owed. Spend them to bend an outcome; carry too many and they bend you." },
@@ -219,6 +228,7 @@ const raw: Codex = {
       id: "atlas",
       num: "09",
       title: "Atlas of The Dry",
+      section: "lore",
       lede: "A buffer, built to absorb pressure rather than thrive.",
       blocks: [
         { type: "p", text: "What follows is a working reference for locations on The Dry and what they mean to the people who depend on them. Entries are organized by region. Treat every one as a starting condition, not a fixed state: develop, contradict, or discard anything that does not serve the table." },
@@ -330,7 +340,7 @@ const raw: Codex = {
           ["20–29", "Vector", "Every success in the role adds +1 Heat. Gain needs a success and a GM-approved narrative consequence."],
           ["30", "Symbol", "Max growth, what you are remembered for. Successes add +2 Heat, failures using the role add +1. A martyr is nearly as effective as a living symbol."],
         ] },
-        { type: "p", text: "Advancement: every bubble grants +1 Skill Point, and every 6 points in a skill adds +1d6 to its pool. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
+        { type: "p", text: "Advancement: every bubble grants +1 Skill Point. The first point in an untrained skill trains it and unlocks +1d6; every 6 points after that adds another die. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
         { type: "steps", items: [
           { t: "Every 5 total bubbles", d: "Gain one Role Perk (choose 1 of 2 from your Primary or Secondary list) and +2 Skill Points." },
           { t: "Role states", d: "Highest bubble count is your Primary Role; second-highest, minimum 5 bubbles, is Secondary. A role becomes Primary only by exceeding the current Primary by 3 bubbles, and only at end of session." },
@@ -384,7 +394,7 @@ const raw: Codex = {
       title: "Adjacent Skills",
       lede: "Competence at the edges of what you know.",
       blocks: [
-        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Once an adjacent skill reaches 6+, its pool shifts from disadvantage to +1d6 and its own adjacency track unlocks. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
+        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. The first point spent trains it (+1d6) and removes the disadvantage; at 6 points it gains a second die and unlocks its own adjacency track. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
         { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
       ],
     },
@@ -420,6 +430,44 @@ const raw: Codex = {
         { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
         { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
         { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
+      ],
+    },
+    {
+      id: "perks",
+      num: "15",
+      title: "Role Perks",
+      lede: "Edges earned by doing the work, and by surviving it.",
+      blocks: [
+        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const p = PERKS_BY_ROLE[rp.role];
+          if (!p) return [];
+          return [
+            { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
+              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
+              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
+            ] },
+          ];
+        }),
+      ],
+    },
+    {
+      id: "starting-gear",
+      num: "16",
+      title: "Starting Gear & Currency",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Every Gunslinger arrives carrying something assembled through prior work, trade, or necessity. These packages are starting points; the Dry adds to them and takes things away. The Builder loads your role's package automatically." },
+        { type: "callout", tone: "engine", label: "Currency", text: "Two currencies circulate. Verdant Credits (VC) are the coin of the Verdant Worlds, accepted by some on the Periphery. Scrap, or Scrap Units (SU), is the Dry's working medium. Track both on your sheet." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const pkg = STARTING_GEAR[rp.role];
+          if (!pkg) return [];
+          return [
+            { type: "callout" as const, tone: "engine" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "200px 1fr", cols: ["Item", "Notes"], rows: pkg.map((g) => [g.name, g.description ?? ""]) },
+          ];
+        }),
       ],
     },
   ],
