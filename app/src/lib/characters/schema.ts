@@ -4,6 +4,7 @@ import { baselineCharacteristics, type Characteristics } from "@/game/characteri
 import { hitsCapacity, movementSquares } from "@/game/pointbuy";
 import { PRIMARY_ROLE_START_BUBBLES, PROFICIENT_START_POINTS } from "@/game/progression";
 import { ROLE_PACKAGE_BY_NAME } from "@/content/data/roles";
+import { startingGearFor } from "@/content/data/startingGear";
 
 /**
  * Character, the persisted shape. Mirrors the `characters` Supabase table
@@ -44,6 +45,9 @@ export const characterSchema = z.object({
   bubbles: z.record(z.string(), z.number()).default({}),
   /** Unspent skill points earned through play (1 per bubble). */
   skillPointPool: z.number().int().min(0).default(0),
+  /** Currency: Verdant Credits (VC) and Scrap Units (SU). */
+  credits: z.number().int().min(0).default(0),
+  scrap: z.number().int().min(0).default(0),
   /** Legacy: flat trained-skill name lists. Kept for migration. */
   skills: z.array(z.string()).default([]),
   additionalSkills: z.array(z.string()).default([]),
@@ -77,9 +81,11 @@ export function blankCharacter(): Character {
     skillPoints: pkg ? Object.fromEntries(pkg.skills.map((s) => [s, PROFICIENT_START_POINTS])) : {},
     bubbles: { [role]: PRIMARY_ROLE_START_BUBBLES },
     skillPointPool: 0,
+    credits: 0,
+    scrap: 0,
     skills: pkg ? [...pkg.skills] : [],
     additionalSkills: [],
-    gear: [],
+    gear: startingGearFor(role),
     perks: [],
     notes: "",
   };

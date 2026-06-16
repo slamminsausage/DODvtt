@@ -4,6 +4,8 @@ import { LINEAGES } from "./lineages";
 import { BACKGROUND_NAMES, rollName } from "./names";
 import { ROLE_PACKAGES } from "./roles";
 import { GEAR_CATALOG, gearFromCatalog } from "./gear";
+import { PERKS_BY_ROLE } from "./perks";
+import { STARTING_GEAR, startingGearFor } from "./startingGear";
 
 describe("seeded content", () => {
   it("provides a d100 background name table, and rollName stays in range", () => {
@@ -17,6 +19,25 @@ describe("seeded content", () => {
     for (const s of SKILLS) {
       expect(s.characteristic).toBeTruthy();
       expect((s.description ?? "").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("each role has two primary and two secondary perks", () => {
+    for (const r of ROLE_PACKAGES) {
+      const p = PERKS_BY_ROLE[r.role];
+      expect(p, r.role).toBeTruthy();
+      expect(p.primary).toHaveLength(2);
+      expect(p.secondary).toHaveLength(2);
+      expect(p.primary.every((x) => x.label === "primary")).toBe(true);
+      expect(p.secondary.every((x) => x.label === "secondary")).toBe(true);
+    }
+  });
+
+  it("every role has a starting gear package that instantiates with ids", () => {
+    for (const r of ROLE_PACKAGES) {
+      expect(STARTING_GEAR[r.role].length).toBeGreaterThan(0);
+      const inst = startingGearFor(r.role);
+      expect(inst.every((g) => g.id && g.condition)).toBe(true);
     }
   });
 

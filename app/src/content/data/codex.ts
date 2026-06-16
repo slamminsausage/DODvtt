@@ -1,6 +1,9 @@
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
 import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
+import { PERKS_BY_ROLE } from "./perks";
+import { STARTING_GEAR } from "./startingGear";
+import { ROLE_PACKAGES } from "./roles";
 
 type GearCol = "bonus" | "range" | "capacity" | "protection" | "uses" | "acqHeat" | "traits";
 const gearRows = (sub: GearSubtype, cols: GearCol[]) =>
@@ -420,6 +423,44 @@ const raw: Codex = {
         { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
         { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
         { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
+      ],
+    },
+    {
+      id: "perks",
+      num: "15",
+      title: "Role Perks",
+      lede: "Edges earned by doing the work, and by surviving it.",
+      blocks: [
+        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const p = PERKS_BY_ROLE[rp.role];
+          if (!p) return [];
+          return [
+            { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
+              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
+              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
+            ] },
+          ];
+        }),
+      ],
+    },
+    {
+      id: "starting-gear",
+      num: "16",
+      title: "Starting Gear & Currency",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Every Gunslinger arrives carrying something assembled through prior work, trade, or necessity. These packages are starting points; the Dry adds to them and takes things away. The Builder loads your role's package automatically." },
+        { type: "callout", tone: "engine", label: "Currency", text: "Two currencies circulate. Verdant Credits (VC) are the coin of the Verdant Worlds, accepted by some on the Periphery. Scrap, or Scrap Units (SU), is the Dry's working medium. Track both on your sheet." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const pkg = STARTING_GEAR[rp.role];
+          if (!pkg) return [];
+          return [
+            { type: "callout" as const, tone: "engine" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "200px 1fr", cols: ["Item", "Notes"], rows: pkg.map((g) => [g.name, g.description ?? ""]) },
+          ];
+        }),
       ],
     },
   ],
