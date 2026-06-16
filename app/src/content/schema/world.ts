@@ -21,6 +21,8 @@ export const skillSchema = z.object({
   name: z.string(),
   characteristic: z.enum(["INT", "WIL", "STR", "AGI", "CHA", "TEC"]),
   description: z.string().optional(),
+  /** Conceptually adjacent skills, rollable at −1d6 when this one is unavailable. */
+  adjacent: z.array(z.string()).default([]),
 });
 export type Skill = z.infer<typeof skillSchema>;
 

@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import { SKILLS } from "./skills";
 import { LINEAGES } from "./lineages";
 import { BACKGROUND_NAMES, rollName } from "./names";
+import { ROLE_PACKAGES } from "./roles";
 
 describe("seeded content", () => {
   it("provides a d100 background name table, and rollName stays in range", () => {
@@ -15,6 +16,22 @@ describe("seeded content", () => {
     for (const s of SKILLS) {
       expect(s.characteristic).toBeTruthy();
       expect((s.description ?? "").length).toBeGreaterThan(0);
+    }
+  });
+
+  it("each of the six roles has six proficient skills that exist", () => {
+    const names = new Set(SKILLS.map((s) => s.name));
+    expect(ROLE_PACKAGES).toHaveLength(6);
+    for (const r of ROLE_PACKAGES) {
+      expect(r.skills).toHaveLength(6);
+      for (const s of r.skills) expect(names).toContain(s);
+    }
+  });
+
+  it("every adjacency points at a real skill", () => {
+    const names = new Set(SKILLS.map((s) => s.name));
+    for (const s of SKILLS) {
+      for (const a of s.adjacent ?? []) expect(names).toContain(a);
     }
   });
 
