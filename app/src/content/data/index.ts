@@ -6,3 +6,4 @@ export { SKILLS, SKILL_CHAR } from "./skills";
 export { PREGENS, ROLES } from "./pregens";
 export { BACKGROUND_NAMES, rollName } from "./names";
 export { ROLE_PACKAGES, ROLE_PACKAGE_BY_NAME, ADDITIONAL_SKILL_COUNT, type RolePackage } from "./roles";
+export { GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog, type GearCatalogItem, type GearSubtype } from "./gear";

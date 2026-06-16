@@ -9,7 +9,7 @@ import {
 import {
   skillDice, PROFICIENT_START_POINTS, ADDITIONAL_POINT_POOL, MAX_SKILL_POINTS_AT_CREATION, POINTS_PER_DIE,
 } from "@/game/progression";
-import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME } from "@/content/data";
+import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog } from "@/content/data";
 import { blankCharacter, normalizeCharacter, withDerivedStats, characterSchema, newId, type Character } from "@/lib/characters/schema";
 import type { GearCategory } from "@/content/schema/world";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
@@ -235,6 +235,23 @@ export function BuilderPage() {
 
           {/* Equipment */}
           <Panel tone="dark" title="Equipment" label="Weapons · Armor · Gear">
+            <div style={{ marginBottom: "var(--space-4)" }}>
+              <span className="dod-label">Add from catalog</span>
+              <select
+                value=""
+                onChange={(e) => { const item = GEAR_CATALOG.find((g) => g.name === e.target.value); if (item) setDraft((d) => d && { ...d, gear: [...d.gear, gearFromCatalog(item)] }); }}
+                style={{ width: "100%", marginTop: "var(--space-2)", background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-3) var(--space-4)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)" }}
+              >
+                <option value="">Select gear to add…</option>
+                {GEAR_SUBTYPES.map((sub) => (
+                  <optgroup key={sub} label={sub}>
+                    {GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => (
+                      <option key={g.name} value={g.name}>{g.name}{g.bonus ? ` (${g.bonus})` : ""}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+            </div>
             {draft.gear.length > 0 && (
               <div style={{ display: "flex", flexDirection: "column", gap: "2px", marginBottom: "var(--space-4)" }}>
                 {draft.gear.map((g) => (

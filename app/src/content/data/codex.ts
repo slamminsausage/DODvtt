@@ -1,5 +1,9 @@
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
+import { GEAR_CATALOG, type GearSubtype } from "./gear";
+
+const gearRows = (sub: GearSubtype, cols: ("bonus" | "range" | "capacity" | "protection" | "traits")[]) =>
+  GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => [g.name, ...cols.map((c) => (c === "range" ? g.range : c === "capacity" ? g.capacity : c === "protection" ? g.protection : c === "bonus" ? g.bonus : g.traits) ?? "")]);
 
 /**
  * The Field Codex, distilled from the V2 manuscript (Dead Orbit Decay, V2
@@ -381,6 +385,32 @@ const raw: Codex = {
       blocks: [
         { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Once an adjacent skill reaches 6+, its pool shifts from disadvantage to +1d6 and its own adjacency track unlocks. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
         { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
+      ],
+    },
+    {
+      id: "gear",
+      num: "14",
+      title: "Gear Reference",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Gear provides dice modifiers, narrative access, or mechanical options. It does not have hit points. It has condition, on a four-step track: Functional (full bonus), Worn (−1d6 with this gear), Damaged (unusable until repaired), Broken (needs specialized repair or parts). Players track their own gear; the GM declares degradation triggers after relevant rolls." },
+        { type: "callout", tone: "engine", label: "Degrade & Repair", text: "Triggers: a partial success or failure on a roll that stresses the gear, a Gear Strain result from the Critical Failure table, or harsh conditions. Worn → Functional: a Repair or Modding roll, one scene of downtime, no special tools. Damaged → Worn: a Repair roll with tools, a session of downtime or a safe location. Broken: a settlement, a Mechanic, or replacement parts." },
+        { type: "callout", tone: "rust", label: "On Grit & Carrying", text: "Grit-restoration items cannot push above the Wound-adjusted maximum, and wounds are not healed in the field, only managed. Carrying capacity is not tracked numerically: if a load would slow you or draw attention, the GM applies appropriate modifiers." },
+
+        { type: "p", text: "Sidearms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Sidearm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Long Arms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Long Arm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Heavy / Crew-Served. Two hands, cannot be used while moving unless mounted; firing in a populated or infrastructure-adjacent area generates +2 Heat minimum." },
+        { type: "table", widths: "150px 60px 70px 70px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Heavy", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Melee." },
+        { type: "table", widths: "160px 60px 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Melee", ["bonus", "traits"]) },
+        { type: "p", text: "Armor reduces incoming Grit damage; each piece has a durability track, and at 0 it degrades one condition step." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Protection", "Traits"], rows: gearRows("Armor", ["protection", "traits"]) },
+        { type: "p", text: "Tools." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Tool", ["bonus", "traits"]) },
+        { type: "p", text: "Gear and Equipment." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Gear", ["bonus", "traits"]) },
       ],
     },
   ],
