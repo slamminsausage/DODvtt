@@ -8,3 +8,4 @@ export * from "./data/DicePool";
 export * from "./data/HeatGauge";
 export * from "./data/PressureTrack";
 export * from "./data/StatBlock";
+export * from "./brand";

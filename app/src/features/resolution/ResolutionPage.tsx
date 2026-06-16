@@ -44,8 +44,8 @@ export function ResolutionPage() {
   const charDice = diceFor(charValue);
 
   const skillPts = pc && skillName ? (pc.skillPoints[skillName] ?? 0) : 0;
-  // Untrained: a skill is named but the character has 0 points in it (or no PC).
-  const untrained = Boolean(skillName) && skillPts === 0;
+  // Untrained: a skill is named but it has fewer than 6 points.
+  const untrained = Boolean(skillName) && skillDice(skillPts) === 0;
   const bonusDice = skillName ? skillDice(skillPts) : 0;
   const pool = Math.max(1, charDice + bonusDice + mods);
   const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
@@ -113,7 +113,7 @@ export function ResolutionPage() {
                   <option value="">raw Characteristic check</option>
                   {SKILLS.map((s) => {
                     const p = pc ? (pc.skillPoints[s.name] ?? 0) : 0;
-                    return <option key={s.id} value={s.name}>{s.name} · {s.characteristic} ({p > 0 ? `+${skillDice(p)}d6` : "untrained"})</option>;
+                    return <option key={s.id} value={s.name}>{s.name} · {s.characteristic} ({skillDice(p) > 0 ? `+${skillDice(p)}d6` : "untrained"})</option>;
                   })}
                 </select>
               </Row>

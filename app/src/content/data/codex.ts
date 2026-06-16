@@ -53,7 +53,7 @@ const raw: z.input<typeof codexSchema> = {
           ["+3 or more", "Critical. Each further +3 raises the tier."],
         ] },
         { type: "p", text: "Then the systems move. Heat records visibility, how noticeable the action was, not whether it was justified. Pressure records local instability, problems postponed, mishandled, or half-resolved. Resources are spent or acquired: Debt Tokens, degraded gear, injury. Survival extracts payment, often in forms that do not return." },
-        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. The first skill point trains a skill and adds +1d6 on top of the Characteristic pool; every 6 points after that adds another die." },
+        { type: "p", text: "Any skill may be rolled, even untrained: roll the governing Characteristic's pool at disadvantage (roll twice, keep the worse result). The same disadvantage covers rolling an adjacent skill you have not trained. A skill remains untrained from 1-5 SP and adds +0d6; every full 6 SP adds +1d6 on top of the Characteristic pool." },
         { type: "p", text: "When the opposition is infrastructure, automation, bureaucracy, a hazard, or the Engine acting indirectly, the GM rolls a System pool instead of a stat block. It measures how much resistance the world applies, not intent." },
         { type: "table", widths: "200px 1fr", cols: ["System", "Pool"], rows: [
           ["Simple", "1d6"],
@@ -122,7 +122,7 @@ const raw: z.input<typeof codexSchema> = {
         ] },
         { type: "callout", tone: "rust", label: "GM Note", text: "A balanced 12-across character is the recommended start, and it is suggested you do not allow stats above 18. If you do, apply proper System Correction: their characters are already anomalies in the Periphery. This game is not about winning. It is about surviving a system that bears down harder the harder you try to win." },
 
-        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice: the first point trains it (+1d6), and every 6 points adds another die. Your Primary Role's six Proficient skills start at 6 points; spend a 24-point pool at creation on Proficient or new skills, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
+        { type: "p", text: "Step 4: Skills are grouped by the Characteristic that powers them, which sets your dice pool and tells the system how to classify your behavior. A skill rolls its Characteristic's dice plus its own skill dice: 1-5 SP is still untrained at +0d6, and each full 6 SP grants +1d6. Your Primary Role's six Proficient skills start at 6 points; spend a 24-point pool at creation on Proficient or new skills, up to 12 each. Untrained skills roll the Characteristic pool at disadvantage. The Builder lists all thirty-six with descriptions and adjacency." },
         { type: "table", widths: "70px 1fr", cols: ["Group", "Skills, and how the Engine reads the pattern"], rows: [
           ["INT", "Academics, Medicine, Tactics, Investigation, Tracking, Deduction. Marks you as someone who sees structure, and structure-aware individuals are logged."],
           ["WIL", "Insight, Faith, Resist, Inspire, Discipline, Esoteric. Indicates refusal to destabilize, or refusal to comply."],
@@ -191,6 +191,7 @@ const raw: z.input<typeof codexSchema> = {
       lede: "Not enemies. Constraints.",
       blocks: [
         { type: "p", text: "The Consensus Engine is not a mind, it is a lens. It correlates rather than thinks, reading infrastructure telemetry, resource flows, and population movement instead of events. It detects absence, disruption, and imbalance, then adjusts variables to minimize extinction risk. It cannot be convinced. Only surprised." },
+        { type: "p", text: "It predates the settlement of the Helios Reach. The old problem was not scarcity or war, but decision latency: civilization could see crises coming and still answer too slowly. The Engine was built to shorten that delay. Generations later, it still solves for continuity, not mercy." },
         { type: "mono", text: "CONSENSUS// REGION: THE DRY, STATUS: UNRELIABLE\nRECOVERY P<0.06 · CONTAINMENT VALUE EXCEEDED" },
         { type: "p", text: "The Consensus Interface Authority exists to translate that math into something survivable. It collapses probability into policy and reframes abandonment as delay. It does not lie, it withholds certainty, because raw truth collapses confidence faster than any shortage. The Engine cannot be negotiated with. The CIA can." },
         { type: "callout", tone: "rust", label: "Advisory Language", text: "“Deferred” instead of denied. “Reassessment window” instead of deadline. “Local optimization” instead of systemic downgrade. Both versions are accurate. Only one keeps people working." },
@@ -208,6 +209,7 @@ const raw: z.input<typeof codexSchema> = {
         { type: "p", text: "A world becomes peripheral when it no longer justifies proactive protection but still absorbs enough risk to remain useful. Delayed response, partial visibility, conditional relevance. People here are not forgotten, they are accounted for at a discount." },
         { type: "p", text: "The Dry is a buffer world: population sink, labor buffer, political delay mechanism. It pushed terraforming past the model, reported differently, and the Engine flagged it unreliable, then throttled it. Stabilized, not supported. Maintained, not renewed. Its culture values one thing above all: competence." },
         { type: "p", text: "The Belt, the Fracture Ring, is an extraction zone with a human interface, classified as replaceable infrastructure. Habitats are temporary, safety margins calculated, workers interchangeable. People do not plan futures in the Belt. They plan exits." },
+        { type: "p", text: "The Verdant Core is the set of worlds the Engine actually defends. Risk is framed as urgent there. Aid arrives on time there. The Periphery exists so the Core never has to feel what continuity costs." },
         { type: "callout", tone: "engine", label: "How Abandonment Looks", text: "There is no announcement. Things simply stop growing: response windows widen, parts take longer to arrive, upgrades vanish from schedules. The Engine is already modeling your absence." },
         { type: "quote", text: "“We're not being saved. We're being phased out.” Every Gunslinger is born in that sentence." },
       ],
@@ -340,7 +342,7 @@ const raw: z.input<typeof codexSchema> = {
           ["20–29", "Vector", "Every success in the role adds +1 Heat. Gain needs a success and a GM-approved narrative consequence."],
           ["30", "Symbol", "Max growth, what you are remembered for. Successes add +2 Heat, failures using the role add +1. A martyr is nearly as effective as a living symbol."],
         ] },
-        { type: "p", text: "Advancement: every bubble grants +1 Skill Point. The first point in an untrained skill trains it and unlocks +1d6; every 6 points after that adds another die. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
+        { type: "p", text: "Advancement: every bubble grants +1 Skill Point. A skill stays untrained from 1-5 SP. Each full 6 SP grants +1d6. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
         { type: "steps", items: [
           { t: "Every 5 total bubbles", d: "Gain one Role Perk (choose 1 of 2 from your Primary or Secondary list) and +2 Skill Points." },
           { t: "Role states", d: "Highest bubble count is your Primary Role; second-highest, minimum 5 bubbles, is Secondary. A role becomes Primary only by exceeding the current Primary by 3 bubbles, and only at end of session." },
@@ -394,7 +396,7 @@ const raw: z.input<typeof codexSchema> = {
       title: "Adjacent Skills",
       lede: "Competence at the edges of what you know.",
       blocks: [
-        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. The first point spent trains it (+1d6) and removes the disadvantage; at 6 points it gains a second die and unlocks its own adjacency track. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
+        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Points 1-5 do not train it or remove disadvantage; at 6 points it gains +1d6 and unlocks its own adjacency track. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
         { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
       ],
     },
@@ -452,6 +454,7 @@ const raw: z.input<typeof codexSchema> = {
         }),
       ],
     },
+
     {
       id: "starting-gear",
       num: "16",
@@ -468,6 +471,50 @@ const raw: z.input<typeof codexSchema> = {
             { type: "table" as const, widths: "200px 1fr", cols: ["Item", "Notes"], rows: pkg.map((g) => [g.name, g.description ?? ""]) },
           ];
         }),
+      ],
+    },
+    {
+      id: "annihilation-archive",
+      num: "17",
+      title: "Annihilation Archive",
+      section: "lore",
+      lede: "The archive is mostly negative space.",
+      blocks: [
+        { type: "p", text: "There is no official list of annihilation events. There are missing corridors, scrubbed census continuities, transit schedules that skip coordinates, and old operators who stop talking when the telemetry gap is named. The profile is always the same: sudden total cessation of signal, no recovery phase, no refugee corridor, no follow-up governance." },
+        { type: "callout", tone: "heat", label: "Shared Profile", text: "An annihilation event is not a battle and not a disaster response. It is what remains when containment becomes cheaper than explanation. The Engine neither confirms nor denies. Absence is the record." },
+        { type: "table", widths: "150px 1fr", cols: ["Whispered case", "Field account"], rows: [
+          ["The Virex Collapse", "Automation began reproducing governance faster than any jurisdiction could audit it. Telemetry flatlined in under six hours. Official records now describe a maintenance interruption."],
+          ["The Pale Arc", "A migration corridor ceased to exist. Shipments, families, and jurisdictional claims vanished from the same week of records. The listed cause is structural instability."],
+          ["The Quiet World", "Population never fell. Participation did. It remains in orbit, unreachable, still present in old maps and absent from current routing."],
+        ] },
+        { type: "p", text: "Survivors are rare and usually disbelieved. That is useful to the system. A survivor who cannot be believed is not a witness, only a pressure artifact." },
+      ],
+    },
+    {
+      id: "field-lexicon",
+      num: "18",
+      title: "Field Lexicon",
+      section: "lore",
+      lede: "System nouns carry weight. Capitalize them when the table should feel the weight.",
+      blocks: [
+        { type: "p", text: "Use these terms consistently in play surfaces, handouts, and field notes. They are not flavor first. They are how the world classifies behavior." },
+        { type: "table", widths: "160px 1fr", cols: ["Term", "Field meaning"], rows: [
+          ["Heat", "Attention density: visibility, replicability, and narrative clarity."],
+          ["Pressure Track", "A named local instability with thresholds and consequences."],
+          ["Net Successes", "The whole exchange after both sides roll. This number decides control, cost, and force."],
+          ["Hits / Wounds / Shock", "Capacity, state change, and collapse check. Not health in the heroic sense."],
+          ["Grit", "The buffer between competence and injury, reduced by wounds and protected by hard choices."],
+          ["Debt Tokens", "Owed survival. Help accepted now, claimed later."],
+          ["Posse", "A temporary coalition of competence, tolerated while mobile and unbranded."],
+          ["Vector", "An actor whose instability is spreading beyond the immediate problem."],
+          ["Telemetry", "What the Engine believes instead of testimony."],
+          ["Confidence", "The invisible load-bearing structure. Worlds are left when confidence cracks."],
+          ["Throttle", "Quiet restraint instead of punishment. Less support, slower transit, higher thresholds."],
+          ["Reclassification", "How abandonment becomes policy without being named as abandonment."],
+          ["Propagation", "The only sin the system cannot tolerate."],
+          ["Helios Reach", "The settled frame of play, including the Core, the Belt, the Periphery, and The Dry."],
+        ] },
+        { type: "mono", text: "CONSENSUS// LEXICON UPDATE\nPROPAGATION RISK IS NOT INTENT.\nCONFIDENCE LOSS IS NOT CASUALTY COUNT.\nTELEMETRY REMAINS THE RECORD." },
       ],
     },
   ],

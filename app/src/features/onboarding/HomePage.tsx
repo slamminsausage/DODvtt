@@ -1,6 +1,6 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
-import { Panel, Button, Stamp, Divider, DicePool } from "@/ui";
+import { Panel, Button, Stamp, Divider, DicePool, BrandMark } from "@/ui";
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game";
 
 /**
@@ -19,21 +19,24 @@ export function HomePage() {
 
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
-      <header style={{ marginBottom: "var(--space-9)" }}>
-        <Stamp color="rust" size="sm">Field Document, V2</Stamp>
-        <h1 style={{ fontSize: "var(--fs-display-l)", margin: "var(--space-4) 0 var(--space-2)" }}>
-          Dead Orbit Decay
-        </h1>
+      <header style={{ marginBottom: "var(--space-9)", display: "grid", gridTemplateColumns: "1fr auto", gap: "var(--space-6)", alignItems: "start" }}>
+        <div>
+          <Stamp color="rust" size="sm">Field Document, V2</Stamp>
+          <h1 style={{ fontSize: "var(--fs-display-l)", margin: "var(--space-4) 0 var(--space-2)" }}>
+            Dead Orbit Decay
+          </h1>
         <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-title)", color: "var(--bone-300)", maxWidth: "var(--w-prose)" }}>
           The universe is not collapsing. It is calibrated, and it has already
           decided how much of you it can afford to keep alive. You play
           Gunslingers: people who move faster than process. Last long enough to
           matter on the terms you chose.
         </p>
-        <div style={{ display: "flex", gap: "var(--space-4)", marginTop: "var(--space-6)", flexWrap: "wrap" }}>
-          <Button size="lg" onClick={() => navigate("/codex/premise")}>Start the Quickstart</Button>
-          <Button size="lg" variant="secondary" onClick={() => navigate("/characters")}>Build a Gunslinger</Button>
+          <div style={{ display: "flex", gap: "var(--space-4)", marginTop: "var(--space-6)", flexWrap: "wrap" }}>
+            <Button size="lg" onClick={() => navigate("/codex/premise")}>Start the Quickstart</Button>
+            <Button size="lg" variant="secondary" onClick={() => navigate("/characters")}>Build a Gunslinger</Button>
+          </div>
         </div>
+        <BrandMark size={170} opacity={0.42} style={{ marginTop: "var(--space-2)", filter: "drop-shadow(0 0 24px rgba(200, 93, 48, 0.2))" }} />
       </header>
 
       <Divider label="The Golden Loop" tone="accent" />
