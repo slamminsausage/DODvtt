@@ -99,7 +99,7 @@ export function ResolutionPage() {
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Row label="Gunslinger">
                 <select value={charId} onChange={(e) => setCharId(e.target.value)} style={selectStyle}>
-                  <option value="">— none (baseline 12) —</option>
+                  <option value="">none (baseline 12)</option>
                   {characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
               </Row>
@@ -110,7 +110,7 @@ export function ResolutionPage() {
               </Row>
               <Row label="Skill">
                 <select value={skillName} onChange={(e) => { const v = e.target.value; setSkillName(v); const s = SKILLS.find((x) => x.name === v); if (s) setAbbr(s.characteristic); }} style={selectStyle}>
-                  <option value="">— raw Characteristic check —</option>
+                  <option value="">raw Characteristic check</option>
                   {SKILLS.map((s) => {
                     const p = pc ? (pc.skillPoints[s.name] ?? 0) : 0;
                     return <option key={s.id} value={s.name}>{s.name} · {s.characteristic} ({p > 0 ? `+${skillDice(p)}d6` : "untrained"})</option>;

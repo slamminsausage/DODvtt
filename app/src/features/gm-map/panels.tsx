@@ -3,6 +3,7 @@ import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID
 import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
 import { isTrackFull } from "@/game/pressure";
 import { useRegionStore, regionHeatFor, locationHeat } from "@/lib/stores/regionStore";
+import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
 
 const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
 const code = (id: string) => "FD-DRY-" + id.toUpperCase().replace(/-/g, "");
@@ -34,7 +35,7 @@ function DossierNote({ label, body, accent }: { label: string; body: string; acc
 
 /** Heat adjust + Pressure controls + dossier for the selected location. */
 export function DetailPanel() {
-  const { selected, heat, pressure, bumpHeat, bumpPressure } = useRegionStore();
+  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality } = useRegionStore();
 
   if (!selected) {
     return (
@@ -122,6 +123,35 @@ export function DetailPanel() {
           </div>
         </>
       )}
+
+      <Divider label="Regional Morality" />
+      <MoralityEditor profile={morality[selected]} onChange={(p) => setMorality(selected, p)} />
+    </div>
+  );
+}
+
+/** Per-region moral profile: assign one Dominant / Tolerated / Rejected orientation. */
+function MoralityEditor({ profile, onChange }: { profile?: MoralProfile; onChange: (p: MoralProfile) => void }) {
+  const cur: MoralProfile = profile ?? { dominant: "Pragmatic", tolerated: "Pacifist", rejected: "Apex" };
+  const rows: { key: keyof MoralProfile; label: string; tone: string }[] = [
+    { key: "dominant", label: "Dominant", tone: "var(--status-ok)" },
+    { key: "tolerated", label: "Tolerated", tone: "var(--text-muted)" },
+    { key: "rejected", label: "Rejected", tone: "var(--heat-400)" },
+  ];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+      {rows.map((r) => (
+        <label key={r.key} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+          <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", textTransform: "uppercase", color: r.tone })}>{r.label}</span>
+          <select value={cur[r.key]} onChange={(e) => onChange({ ...cur, [r.key]: e.target.value as Orientation })}
+            style={{ background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-100)", fontFamily: "var(--font-mono)", fontSize: "11px", padding: "4px 6px" }}>
+            {ORIENTATIONS.map((o) => <option key={o} value={o}>{o}</option>)}
+          </select>
+        </label>
+      ))}
+      <p style={mono({ fontSize: "10px", color: "var(--text-faint)", margin: 0 })}>
+        Dominant: −1 Heat / −1 pressure. Rejected: +1 (+2 Heat at Hot or higher).
+      </p>
     </div>
   );
 }

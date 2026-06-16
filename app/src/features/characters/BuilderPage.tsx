@@ -10,7 +10,8 @@ import {
   skillDice, PROFICIENT_START_POINTS, ADDITIONAL_POINT_POOL, MAX_SKILL_POINTS_AT_CREATION, POINTS_PER_DIE,
 } from "@/game/progression";
 import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME } from "@/content/data";
-import { blankCharacter, normalizeCharacter, withDerivedStats, characterSchema, type Character } from "@/lib/characters/schema";
+import { blankCharacter, normalizeCharacter, withDerivedStats, characterSchema, newId, type Character } from "@/lib/characters/schema";
+import type { GearCategory } from "@/content/schema/world";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
 /**
@@ -27,6 +28,7 @@ export function BuilderPage() {
   const save = useSaveCharacter();
 
   const [draft, setDraft] = React.useState<Character | null>(null);
+  const [gearForm, setGearForm] = React.useState<{ name: string; category: GearCategory; rating: string; bonus: string }>({ name: "", category: "gear", rating: "", bonus: "" });
 
   // Initialise from: existing record (edit) → template (new from pregen) → blank.
   React.useEffect(() => {
@@ -89,6 +91,16 @@ export function BuilderPage() {
       const additionalSkills = Object.keys(sp).filter((s) => !proficient.includes(s));
       return { ...d, skillPoints: sp, additionalSkills };
     });
+  }
+
+  function addGear() {
+    const name = gearForm.name.trim();
+    if (!name) return;
+    setDraft((d) => d && { ...d, gear: [...d.gear, { id: newId(), name, category: gearForm.category, rating: gearForm.rating.trim() || undefined, bonus: gearForm.bonus.trim() || undefined, condition: "Functional" }] });
+    setGearForm({ name: "", category: gearForm.category, rating: "", bonus: "" });
+  }
+  function removeGear(gid: string) {
+    setDraft((d) => d && { ...d, gear: d.gear.filter((g) => g.id !== gid) });
   }
 
   async function onSave() {
@@ -218,6 +230,30 @@ export function BuilderPage() {
                   </div>
                 );
               })}
+            </div>
+          </Panel>
+
+          {/* Equipment */}
+          <Panel tone="dark" title="Equipment" label="Weapons · Armor · Gear">
+            {draft.gear.length > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "2px", marginBottom: "var(--space-4)" }}>
+                {draft.gear.map((g) => (
+                  <div key={g.id} style={{ display: "grid", gridTemplateColumns: "auto 1.3fr 1fr 1fr auto", gap: "var(--space-3)", alignItems: "center", padding: "4px 0", borderBottom: "1px solid var(--ink-800)" }}>
+                    <Tag variant={g.category === "weapon" ? "rust" : g.category === "armor" ? "engine" : "neutral"} size="sm">{(g.category ?? "gear").slice(0, 3).toUpperCase()}</Tag>
+                    <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
+                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
+                    <Stepper onClick={() => removeGear(g.id)}>✕</Stepper>
+                  </div>
+                ))}
+              </div>
+            )}
+            <div style={{ display: "grid", gridTemplateColumns: "auto 1.3fr 1fr 1fr auto", gap: "var(--space-2)", alignItems: "center" }}>
+              <Select value={gearForm.category} options={["weapon", "armor", "gear"]} onChange={(v) => setGearForm((f) => ({ ...f, category: v as GearCategory }))} />
+              <TextInput value={gearForm.name} onChange={(v) => setGearForm((f) => ({ ...f, name: v }))} placeholder="Name" />
+              <TextInput value={gearForm.rating} onChange={(v) => setGearForm((f) => ({ ...f, rating: v }))} placeholder="Type / rating" />
+              <TextInput value={gearForm.bonus} onChange={(v) => setGearForm((f) => ({ ...f, bonus: v }))} placeholder="Bonus" />
+              <Button size="sm" disabled={!gearForm.name.trim()} onClick={addGear}>Add</Button>
             </div>
           </Panel>
         </div>

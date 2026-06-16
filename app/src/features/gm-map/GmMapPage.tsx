@@ -6,6 +6,7 @@ import { CombatTracker } from "./CombatTracker";
 import { TokenLayer } from "./TokenLayer";
 import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore } from "@/lib/stores/tokensStore";
+import { useTableStore } from "@/lib/stores/tableStore";
 import { useActiveCampaign } from "@/lib/campaigns/hooks";
 import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
@@ -45,6 +46,7 @@ export function GmMapPage() {
               <RegionLedger />
             </Panel>
             <TokenControls />
+            <PosseLedger />
             <Button variant="ghost" size="sm" onClick={reset}>Reset Map State</Button>
           </div>
 
@@ -65,6 +67,33 @@ export function GmMapPage() {
         <CombatTracker />
       )}
     </div>
+  );
+}
+
+/** Posse Debt pool + GM Consequence tokens (Debt System). */
+function PosseLedger() {
+  const { debt, consequence, addDebt, spendDebt, addConsequence } = useTableStore();
+  const counter = (label: string, value: number, onMinus: () => void, onPlus: () => void, color: string) => (
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-2) 0", borderBottom: "1px solid var(--ink-800)" }}>
+      <span className="dod-label">{label}</span>
+      <span style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
+        <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color, minWidth: 22, textAlign: "center" }}>{value}</span>
+        <Button size="sm" variant="secondary" onClick={onMinus}>−</Button>
+        <Button size="sm" variant="secondary" onClick={onPlus}>+</Button>
+      </span>
+    </div>
+  );
+  return (
+    <Panel tone="dark" title="Posse Ledger" label="Debt System">
+      {counter("Debt Tokens", debt, () => addDebt(-1), () => addDebt(1), "var(--signal-amber)")}
+      {counter("Consequence", consequence, () => addConsequence(-1), () => addConsequence(1), "var(--heat-400)")}
+      <Button size="sm" variant="danger" style={{ width: "100%", marginTop: "var(--space-3)" }} disabled={debt <= 0} onClick={spendDebt}>
+        Spend Debt → +1 Consequence
+      </Button>
+      <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
+        Spending a token still generates Heat unless that is its sole purpose.
+      </p>
+    </Panel>
   );
 }
 

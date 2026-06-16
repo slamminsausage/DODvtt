@@ -227,7 +227,7 @@ export function SheetPage() {
                       {items.map((g) => (
                         <React.Fragment key={g.id}>
                           <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
-                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "—"}</span>
+                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
                           <button onClick={() => cycleGear(g.id)} style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}>
                             <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>

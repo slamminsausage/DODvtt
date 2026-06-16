@@ -3,6 +3,7 @@ import { Panel, Button, Tag, Stamp, Divider, StatBlock } from "@/ui";
 import { useCharacters, useSaveCharacter, useDeleteCharacter } from "@/lib/characters/hooks";
 import { PREGENS } from "@/content/data";
 import { CHAR_ABBRS } from "@/game/characteristics";
+import { hitsCapacity } from "@/game/pointbuy";
 import { newId, type Character } from "@/lib/characters/schema";
 
 /** Roster, saved Gunslingers plus the six pregens as ready-to-play templates. */
@@ -43,6 +44,7 @@ export function RosterPage() {
               <div style={{ display: "flex", gap: "var(--space-2)", marginBottom: "var(--space-4)", flexWrap: "wrap" }}>
                 {c.role && <Tag role={c.role as never} size="sm">{c.role}</Tag>}
                 {c.lineageId && <Tag variant="neutral" size="sm">{c.lineageId}</Tag>}
+                <Tag variant="ok" size="sm">Grit {hitsCapacity(c.characteristics)}</Tag>
               </div>
               <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-5)" }}>
                 {CHAR_ABBRS.map((a) => (

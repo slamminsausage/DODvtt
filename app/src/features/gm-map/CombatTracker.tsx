@@ -79,7 +79,7 @@ export function CombatTracker() {
                 <div key={c.id} style={{ border: "1px solid var(--ink-700)", borderLeft: `3px solid ${out ? "var(--status-dead)" : c.isPC ? "var(--rust-500)" : "var(--ink-500)"}`, padding: "var(--space-4)", opacity: out ? 0.55 : 1 }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color: "var(--signal-amber)", minWidth: 28 }}>{c.initiative || "—"}</span>
+                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color: "var(--signal-amber)", minWidth: 28 }}>{c.initiative || "-"}</span>
                       <div>
                         <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-50)" }}>{c.name}</div>
                         <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 4, flexWrap: "wrap", alignItems: "center" }}>

@@ -1,4 +1,5 @@
 import { codexSchema, type Codex } from "../schema/codex";
+import { SKILLS } from "./skills";
 
 /**
  * The Field Codex, distilled from the V2 manuscript (Dead Orbit Decay, V2
@@ -370,6 +371,16 @@ const raw: Codex = {
         { type: "callout", tone: "engine", label: "Consequence Tokens", text: "Every Debt Token the Posse spends hands the GM one Consequence Token. They never expire. The GM spends them later to advance a pressure track, add +1 Heat, introduce an NPC complication, escalate a threat, reveal delayed fallout, or impose a constraint, always causally linked and proportional." },
         { type: "p", text: "Each character also gets one reroll per session. A reroll replaces the original result, the new result must be accepted, and it adds +2 Heat to the current region. It does not guarantee success." },
         { type: "callout", tone: "rust", label: "Restrictions", text: "Debt Tokens cannot be stockpiled by individuals or used outside roll resolution. Spending a token counts as a successful action for Heat, and automatic Heat from Resistance Bands still applies. The GM has final authority on all Debt interactions." },
+      ],
+    },
+    {
+      id: "adjacency",
+      num: "13",
+      title: "Adjacent Skills",
+      lede: "Competence at the edges of what you know.",
+      blocks: [
+        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Once an adjacent skill reaches 6+, its pool shifts from disadvantage to +1d6 and its own adjacency track unlocks. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
+        { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
       ],
     },
   ],

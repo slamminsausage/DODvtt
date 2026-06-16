@@ -4,6 +4,7 @@ import { LOCATIONS, LOCATIONS_BY_ID } from "@/content/data/regions";
 import { clampHeat } from "@/game/heat";
 import { clampFill } from "@/game/pressure";
 import { regionHeat as deriveRegionHeat } from "@/game/region";
+import type { MoralProfile } from "@/game/morality";
 
 /**
  * Region map state for The Dry. Campaign-scoped + version-stamped in the data
@@ -20,8 +21,10 @@ export interface RegionRemote {
 interface RegionState {
   heat: Record<string, number>;
   pressure: Record<string, number>;
+  morality: Record<string, MoralProfile>;
   selected: string | null;
   remote: RegionRemote | null;
+  setMorality: (id: string, profile: MoralProfile) => void;
   select: (id: string | null) => void;
   setHeat: (id: string, v: number) => void;
   bumpHeat: (id: string, d: number) => void;
@@ -42,7 +45,11 @@ function defaults() {
     heat[l.id] = l.heat;
     for (const t of l.tracks) pressure[t.id] = t.filled;
   }
-  return { heat, pressure, selected: "kestrel" as string | null };
+  // Kestrel ships with the worked example from the rules (Pragmatic region).
+  const morality: Record<string, MoralProfile> = {
+    kestrel: { dominant: "Pragmatic", tolerated: "Pacifist", rejected: "Apex" },
+  };
+  return { heat, pressure, morality, selected: "kestrel" as string | null };
 }
 
 export const useRegionStore = create<RegionState>()(
@@ -50,6 +57,7 @@ export const useRegionStore = create<RegionState>()(
     (set, get) => ({
       ...defaults(),
       remote: null,
+      setMorality: (id, profile) => set((s) => ({ morality: { ...s.morality, [id]: profile } })),
       select: (id) => set({ selected: id }),
       setHeat: (id, v) => {
         const nv = clampHeat(v);
@@ -71,7 +79,7 @@ export const useRegionStore = create<RegionState>()(
     }),
     {
       name: "dod-region-map-v1",
-      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, selected: s.selected }),
+      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected }),
     },
   ),
 );
