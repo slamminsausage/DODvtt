@@ -6,7 +6,7 @@ import {
   pointsRemaining, pointsSpent, validatePointBuy, canRaise, canLower,
   hitsCapacity, movementSquares, totalDice, POINT_BUY_TOTAL, STAT_CREATION_CAP, STAT_MIN,
 } from "@/game/pointbuy";
-import { LINEAGES, SKILLS, ROLES } from "@/content/data";
+import { LINEAGES, SKILLS, ROLES, rollName } from "@/content/data";
 import { blankCharacter, withDerivedStats, characterSchema, type Character } from "@/lib/characters/schema";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 
@@ -80,7 +80,12 @@ export function BuilderPage() {
           <Panel tone="dark" title="Identity" label="Required">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Field label="Name">
-                <TextInput value={draft.name} onChange={(v) => setDraft((d) => d && { ...d, name: v })} placeholder="e.g. Ezra Vale" invalid={nameError} />
+                <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                  <div style={{ flex: 1 }}>
+                    <TextInput value={draft.name} onChange={(v) => setDraft((d) => d && { ...d, name: v })} placeholder="e.g. Ezra Vale" invalid={nameError} />
+                  </div>
+                  <Button variant="secondary" type="button" onClick={() => setDraft((d) => d && { ...d, name: rollName() })} title="Roll a name from the d100 background table">Roll</Button>
+                </div>
               </Field>
               <Field label="Tagline (optional)">
                 <TextInput value={draft.tagline ?? ""} onChange={(v) => setDraft((d) => d && { ...d, tagline: v })} placeholder="A line that says who they are." />
@@ -94,9 +99,10 @@ export function BuilderPage() {
               {(() => {
                 const lin = LINEAGES.find((l) => l.id === draft.lineageId);
                 return lin ? (
-                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)" }}>
-                    <strong style={{ color: "var(--status-ok)" }}>Trait:</strong> {lin.trait}<br />
-                    <strong style={{ color: "var(--heat-400)" }}>Flaw:</strong> {lin.flaw}
+                  <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)", display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                    {lin.origin && <span style={{ color: "var(--text-muted)", fontStyle: "italic" }}>{lin.origin}</span>}
+                    <span><strong style={{ color: "var(--status-ok)" }}>Trait:</strong> {lin.trait}</span>
+                    <span><strong style={{ color: "var(--heat-400)" }}>Flaw:</strong> {lin.flaw}</span>
                   </div>
                 ) : null;
               })()}
@@ -140,7 +146,7 @@ export function BuilderPage() {
               {SKILLS.map((s) => {
                 const on = draft.skills.includes(s.name);
                 return (
-                  <button key={s.id} onClick={() => toggleSkill(s.name, "skills")} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0 }}>
+                  <button key={s.id} onClick={() => toggleSkill(s.name, "skills")} title={s.description} style={{ border: "none", background: "transparent", cursor: "pointer", padding: 0 }}>
                     <Tag variant={on ? "rust" : "neutral"} dot={on}>{s.name} · {s.characteristic}</Tag>
                   </button>
                 );

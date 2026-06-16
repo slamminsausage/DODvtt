@@ -10,6 +10,7 @@ export const lineageSchema = z.object({
   id: z.string(),
   name: z.string(),
   nickname: z.string().optional(),
+  origin: z.string().optional(),
   trait: z.string(),
   flaw: z.string(),
 });

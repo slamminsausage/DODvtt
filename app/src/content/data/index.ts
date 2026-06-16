@@ -4,3 +4,4 @@ export { CODEX } from "./codex";
 export { LINEAGES } from "./lineages";
 export { SKILLS, SKILL_CHAR } from "./skills";
 export { PREGENS, ROLES } from "./pregens";
+export { BACKGROUND_NAMES, rollName } from "./names";
