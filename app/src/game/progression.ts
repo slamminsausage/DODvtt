@@ -2,10 +2,10 @@
  * Dead Orbit Decay, character progression (skill points + role bubbles).
  *
  * Skill rolls are the governing Characteristic's pool plus the skill's dice.
- * Every 6 skill points in a skill is worth +1d6. Proficient (role) skills start
- * at 6 points (+1d6); additional skills share a 24-point creation pool, capped
- * at 12 each. A skill with 0 points is untrained: roll the Characteristic pool
- * at disadvantage (roll twice, keep the worse result).
+ * Every full 6 skill points in a skill is worth +1d6. Proficient role skills
+ * start at 6 points (+1d6); additional skills share a 24-point creation pool,
+ * capped at 12 each. A skill with 0 to 5 points is untrained: roll the
+ * Characteristic pool at disadvantage (roll twice, keep the worse result).
  */
 
 export const POINTS_PER_DIE = 6;
@@ -17,18 +17,17 @@ export const SECONDARY_ROLE_MIN_BUBBLES = 5;
 
 /**
  * Bonus dice a skill contributes from its accumulated points.
- * The first point trains the skill (unlocks +1d6); every full 6 points after
- * that adds another die. So 0 = untrained (roll at disadvantage), 1-5 = +1d6,
- * 6-11 = +2d6, 12 = +3d6.
+ * Skill points only grant dice at full 6-point thresholds. So 0-5 = untrained
+ * and +0d6, 6-11 = +1d6, 12-17 = +2d6, 18-23 = +3d6, 24 = +4d6.
  */
 export function skillDice(points: number): number {
   const p = Math.max(0, points);
-  return p === 0 ? 0 : 1 + Math.floor(p / POINTS_PER_DIE);
+  return Math.floor(p / POINTS_PER_DIE);
 }
 
-/** Whether a skill is trained (has at least one point). */
+/** Whether a skill is trained (has reached its first full 6-point threshold). */
 export function isTrained(points: number): boolean {
-  return points > 0;
+  return points >= POINTS_PER_DIE;
 }
 
 /** Points remaining until this skill earns its next die. */

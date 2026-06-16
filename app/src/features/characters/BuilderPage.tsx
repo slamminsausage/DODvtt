@@ -17,8 +17,8 @@ import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 /**
  * Gunslinger Builder. Point-buy Characteristics, then skills: the Primary Role
  * grants six Proficient skills at 6 points, and a 24-point pool buys more (on
- * Proficient or new skills, max 12 each). The first point trains a skill
- * (+1d6); every 6 points adds another die.
+ * Proficient or new skills, max 12 each). Skills stay untrained until 6 points;
+ * each full 6-point threshold adds +1d6.
  */
 export function BuilderPage() {
   const navigate = useNavigate();
@@ -216,7 +216,7 @@ export function BuilderPage() {
               <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: additionalRemaining === 0 ? "var(--status-ok)" : "var(--signal-amber)" }}>{additionalRemaining} / {ADDITIONAL_POINT_POOL} left</span>
             </div>
             <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", margin: "0 0 var(--space-3)" }}>
-              Your role's six Proficient skills start at {PROFICIENT_START_POINTS} points. Spend {ADDITIONAL_POINT_POOL} more in steps of {POINTS_PER_DIE} (up to {MAX_SKILL_POINTS_AT_CREATION} each), on Proficient skills or new ones. The first point trains a skill (+1d6); 6 points add a second die. Untrained skills roll at disadvantage.
+              Your role's six Proficient skills start at {PROFICIENT_START_POINTS} points. Spend {ADDITIONAL_POINT_POOL} more in steps of {POINTS_PER_DIE} (up to {MAX_SKILL_POINTS_AT_CREATION} each), on Proficient skills or new ones. A skill stays untrained until it reaches 6 points. Skill dice are gained at 6, 12, 18, and 24 points. Untrained skills roll at disadvantage.
             </p>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(230px, 1fr))", gap: "2px var(--space-4)" }}>
               {SKILLS.map((s) => {

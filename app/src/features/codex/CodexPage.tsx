@@ -1,6 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { CODEX } from "@/content/data";
 import { renderBlock } from "@/content/blocks/registry";
+import { BrandMark } from "@/ui";
 
 /**
  * The Field Codex, the in-app rulebook. Sidebar chapter nav + a prose reading
@@ -15,6 +16,7 @@ export function CodexPage() {
   return (
     <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: "var(--space-8)", alignItems: "start" }}>
       <nav style={{ position: "sticky", top: "var(--space-7)", display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
+        <BrandMark size={76} opacity={0.28} style={{ marginBottom: "var(--space-3)" }} />
         <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>{CODEX.meta.code}</div>
         {(["mechanics", "lore"] as const).map((section) => {
           const inSection = chapters.filter((c) => c.section === section);
@@ -52,9 +54,10 @@ export function CodexPage() {
         })}
       </nav>
 
-      <article style={{ maxWidth: "var(--w-prose)" }}>
+      <article style={{ maxWidth: "var(--w-prose)", position: "relative" }}>
+        <BrandMark size={132} opacity={0.08} style={{ position: "absolute", right: 0, top: 0, pointerEvents: "none" }} />
         <div className="dod-label" style={{ marginBottom: "var(--space-2)" }}>{active.section === "lore" ? "Lore" : "Mechanics"} · Chapter {active.num}</div>
-        <h1 style={{ fontSize: "var(--fs-display-m)", marginBottom: "var(--space-3)" }}>{active.title}</h1>
+        <h1 style={{ fontSize: "var(--fs-display-m)", marginBottom: "var(--space-3)", position: "relative" }}>{active.title}</h1>
         <p style={{ fontFamily: "var(--font-body)", fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--bone-300)", marginBottom: "var(--space-7)" }}>
           {active.lede}
         </p>

@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { NavLink, Outlet } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
-import { Tag } from "@/ui";
+import { BrandMark, Tag } from "@/ui";
 
 const NAV = [
   { to: "/", label: "Quickstart", end: true },
@@ -18,7 +18,12 @@ export function AppLayout() {
   const { user, localOnly, signOut } = useAuth();
 
   return (
-    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column" }}>
+    <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
+      <BrandMark
+        size={520}
+        opacity={0.035}
+        style={{ position: "fixed", right: "-120px", bottom: "-120px", pointerEvents: "none", filter: "grayscale(1)", zIndex: 0 }}
+      />
       <header
         style={{
           position: "sticky",
@@ -76,7 +81,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto" }}>
+      <main style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
         <Suspense fallback={<span className="dod-label">Loading…</span>}>
           <Outlet />
         </Suspense>
