@@ -7,7 +7,7 @@ import type { Gear } from "../schema/world";
  * (e.g. "+1d6", "Required", "Narrative"). Weapons carry range/capacity; armor
  * carries protection. Traits hold the rules text.
  */
-export type GearSubtype = "Sidearm" | "Long Arm" | "Heavy" | "Melee" | "Armor" | "Tool" | "Gear";
+export type GearSubtype = "Sidearm" | "Long Arm" | "Heavy" | "Melee" | "Armor" | "Tool" | "Gear" | "Survival" | "Consumable" | "Black Market";
 
 export interface GearCatalogItem {
   name: string;
@@ -17,6 +17,10 @@ export interface GearCatalogItem {
   range?: string;
   capacity?: string;
   protection?: string;
+  /** Consumable charges/uses. */
+  uses?: string;
+  /** Black-market acquisition Heat (baseline). */
+  acqHeat?: string;
   traits: string;
 }
 
@@ -81,9 +85,63 @@ export const GEAR_CATALOG: GearCatalogItem[] = [
   { name: "Drifter's Pack", category: "gear", subtype: "Gear", bonus: "Narrative", traits: "Ultralight carry. No movement penalty during chase, pursuit, or endurance checks." },
   { name: "Restraints (Standard)", category: "gear", subtype: "Gear", bonus: "Narrative", traits: "Binds wrists or ankles. STR check to break (opposed 2d6). Cutting tool required otherwise." },
   { name: "Void Suit (Partial)", category: "gear", subtype: "Gear", bonus: "Narrative", traits: "Sealed environment protection. 4hr air supply. -1d6 physical while worn. Required for vacuum or toxic atmosphere." },
+  // ---- Environmental Survival Gear ----
+  { name: "Survival Kit (Standard)", category: "gear", subtype: "Survival", bonus: "+1d6 Survival", traits: "Water filtration, shelter sheeting, fire tools, signal suppressor. Without it, harsh environment rolls suffer -1d6." },
+  { name: "Survival Kit (Extended)", category: "gear", subtype: "Survival", bonus: "+2d6 Survival", traits: "Full kit plus radiation shielding, extended rations, emergency beacon. Covers extreme conditions including Southern Deep Desert." },
+  { name: "Water Filtration Membrane", category: "gear", subtype: "Survival", bonus: "Narrative", traits: "Converts contaminated water to drinkable. 50 liters before replacement." },
+  { name: "Radsuit Liner", category: "gear", subtype: "Survival", bonus: "Narrative", traits: "Radiation protection for 24hr continuous exposure in moderately contaminated zones. Single use." },
+  { name: "Thermal Weave Cloak", category: "gear", subtype: "Survival", bonus: "+1d6 Stealth", traits: "Masks heat signature. Confuses thermal scanning. Ineffective against direct visual contact." },
+  { name: "Sand Anchor", category: "gear", subtype: "Survival", bonus: "Narrative", traits: "Stakes and line system. Prevents displacement in high winds. Required for shelter setup on High Wastes Plateau." },
+  { name: "Atmospheric Stabilizer (Personal)", category: "gear", subtype: "Survival", bonus: "Narrative", traits: "Compact unit worn on back. Extends breathable air range at Northern High Desert and Margin regions by 6hr. 3 charges." },
+  { name: "Emergency Beacon", category: "gear", subtype: "Survival", bonus: "Narrative", traits: "Broadcasts location on Consensus Engine relay frequencies. Guarantees Engine awareness of position. High Heat cost in contested regions." },
+  // ---- Consumables ----
+  { name: "Stimulant Tab (Legal)", category: "gear", subtype: "Consumable", bonus: "+1d6 to one WIL-based roll", uses: "1", traits: "Side effects accumulate with repeated use at GM discretion." },
+  { name: "Combat Stimulant", category: "gear", subtype: "Consumable", bonus: "Delays Wound penalties one scene. Apply in full at scene end.", uses: "1", traits: "Dependency risk with regular use." },
+  { name: "Adrenaline Spike", category: "gear", subtype: "Consumable", bonus: "+1d6 all physical rolls for one scene. -1d6 WIL following scene.", uses: "1", traits: "Cannot be used on consecutive scenes." },
+  { name: "Trauma Stimulant", category: "gear", subtype: "Consumable", bonus: "Restore 1d6 Grit immediately. Cannot exceed current Wound ceiling.", uses: "1", traits: "Injectable. Does not treat the Wound itself." },
+  { name: "Adrenaline Flush", category: "gear", subtype: "Consumable", bonus: "Restore Grit to current Wound-adjusted maximum immediately.", uses: "1", traits: "Full reset to current ceiling. After scene ends: -1d6 WIL until rest." },
+  { name: "Field Coagulant Spray", category: "gear", subtype: "Consumable", bonus: "Restore 1 Grit. No roll required.", uses: "2 per canister", traits: "Fast apply. Common at most Oasis settlements." },
+  { name: "Coagulant Patch", category: "gear", subtype: "Consumable", bonus: "Prevents one Wound from advancing to next step. Apply on Wound.", uses: "1", traits: "Does not restore Grit. Does not remove Wound." },
+  { name: "Pain Suppressant", category: "gear", subtype: "Consumable", bonus: "Removes Wound penalties for one scene. Wound still counts.", uses: "1", traits: "GM may require WIL check to avoid masking a Mortal wound." },
+  { name: "Clarity Compound", category: "gear", subtype: "Consumable", bonus: "+1d6 INT-based rolls for one scene. Removes Disoriented immediately.", uses: "1", traits: "Legal. Common among Mechanic and Speaker archetypes." },
+  { name: "Anti-Toxin", category: "gear", subtype: "Consumable", bonus: "Negates one poison or contamination effect.", uses: "1", traits: "Requires correct compound for toxin. Generic variant halves severity instead." },
+  { name: "Ration Pack (Standard)", category: "gear", subtype: "Consumable", bonus: "Sustains one person one day.", uses: "3 per unit", traits: "Tasteless. Calorie-sufficient." },
+  { name: "Ration Pack (Extended)", category: "gear", subtype: "Consumable", bonus: "Sustains one person three days.", uses: "1 per unit", traits: "Wanderer and field-operation standard." },
+  { name: "Filtered Water Canteen", category: "gear", subtype: "Consumable", bonus: "2 liters clean water. Refillable with filtration.", uses: "Refillable", traits: "Essential on The Dry." },
+  // ---- Black Market and Illegal Gear (generate Heat on acquisition, possession, and use) ----
+  { name: "Ghost Kit", category: "gear", subtype: "Black Market", bonus: "+2d6 Stealth / Infiltration", acqHeat: "+1", traits: "Full signal-suppression suit. Defeats standard scanners. Detected by military-grade or Conclave monitoring." },
+  { name: "Hollow Credentials", category: "gear", subtype: "Black Market", bonus: "+2d6 Deception", acqHeat: "+1", traits: "Multi-identity forged documentation. Survives formal verification once before burning." },
+  { name: "Scrambler Round (Ammo)", category: "gear", subtype: "Black Market", bonus: "Weapon +1d6 vs electronic targets", acqHeat: "+1 per use", traits: "Disables cybernetics and electronic systems on hit. Illegal on all Spine Run settlements." },
+  { name: "Dead Drop Cache", category: "gear", subtype: "Black Market", bonus: "Narrative", acqHeat: "+0", traits: "Pre-placed supply cache at agreed location. Contents negotiated separately with contact." },
+  { name: "Black Market Medkit", category: "gear", subtype: "Black Market", bonus: "+2d6 Medicine", acqHeat: "+1", traits: "1 use. Military-grade stabilization. Treats W3 Mortal. Unlicensed. Flagged on any medical scan afterward." },
+  { name: "Untraceable Sidearm", category: "weapon", subtype: "Black Market", bonus: "+1d6 Firearms", acqHeat: "+1", traits: "No serial data. No manufacture signature. Cannot be linked to owner." },
+  { name: "Signal Ghost Device", category: "gear", subtype: "Black Market", bonus: "Narrative", acqHeat: "+2 per scene active", traits: "Feeds false location data to Engine monitoring. Detected on prolonged use. Single charge per day." },
+  { name: "Inhibitor Patch", category: "gear", subtype: "Black Market", bonus: "Delays Spliced maintenance dependency 48hr", acqHeat: "+1", traits: "Allows Augmented characters to delay post-Wound repair requirement. Black market pharmaceutical." },
+  { name: "CIA Intercept Decoder", category: "gear", subtype: "Black Market", bonus: "+2d6 Computers vs communications", acqHeat: "+2", traits: "Decodes CIA advisory traffic. Possession is grounds for immediate escalation in monitored regions." },
+  { name: "Enforcement Override Chip", category: "gear", subtype: "Black Market", bonus: "+2d6 Infiltration vs regulated systems", acqHeat: "+2", traits: "Bypasses Regulated-tier security. Single use. Burns on detection. Conclave-origin." },
 ];
 
-export const GEAR_SUBTYPES: GearSubtype[] = ["Sidearm", "Long Arm", "Heavy", "Melee", "Armor", "Tool", "Gear"];
+/** Posse-level vehicles and mounts. Tracked at the Posse with their own
+ * Condition track; damage requires Engineering rather than Repair. */
+export interface VehicleItem {
+  name: string;
+  capacity: string;
+  speed: string;
+  bonus: string;
+  traits: string;
+}
+export const VEHICLES: VehicleItem[] = [
+  { name: "Sand Runner (Light)", capacity: "2 crew", speed: "Fast", bonus: "+1d6 Drive", traits: "Open frame. No cover. Agile in open terrain. -1d6 Drive in urban or confined spaces." },
+  { name: "Caravan Hauler", capacity: "8 crew + cargo", speed: "Slow", bonus: "+0 Drive", traits: "Enclosed cab provides cover. -2d6 Drive in pursuit or evasion. Full Posse cargo capacity." },
+  { name: "Armored Transit Crawler", capacity: "6 crew", speed: "Slow", bonus: "+0 Drive", traits: "Full cover for passengers. -1d6 on incoming ranged vs occupants. Generates Heat in civilian zones." },
+  { name: "Stripped Dirt Runner", capacity: "1-2 crew", speed: "Very Fast", bonus: "+2d6 Drive", traits: "No cargo. No cover. Built for speed and terrain. Worn typical. Breaks on a Catastrophic Failure Drive roll." },
+  { name: "Salvage Rig", capacity: "4 crew + crane", speed: "Very Slow", bonus: "+1d6 Engineering / Scavenge", traits: "Mobile workshop with basic tool facilities. Cannot evade or pursue." },
+  { name: "Draft Beast (Standard)", capacity: "1 rider + light load", speed: "Moderate", bonus: "+0 Wrangle / Ride", traits: "Common on The Dry. Low Heat profile. Cannot operate in extreme heat without Survival support." },
+  { name: "Trained War Mount", capacity: "1 rider", speed: "Fast", bonus: "+1d6 Wrangle / Ride", traits: "Trained for combat noise. Rider gains +1d6 to mounted Melee. Rare and expensive." },
+  { name: "Pack Animal", capacity: "Cargo only", speed: "Slow", bonus: "+0", traits: "4x carrying capacity of a single character. No rider." },
+];
+
+export const GEAR_SUBTYPES: GearSubtype[] = ["Sidearm", "Long Arm", "Heavy", "Melee", "Armor", "Tool", "Gear", "Survival", "Consumable", "Black Market"];
 
 function gearId(): string {
   if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
@@ -96,7 +154,9 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
     ? (item.protection ?? "")
     : item.range
       ? `${item.range}${item.capacity ? ` · ${item.capacity}` : ""}`
-      : item.subtype;
+      : item.uses
+        ? `${item.uses} use`
+        : item.subtype;
   return {
     id: gearId(),
     name: item.name,

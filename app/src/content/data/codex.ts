@@ -1,9 +1,10 @@
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
-import { GEAR_CATALOG, type GearSubtype } from "./gear";
+import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
 
-const gearRows = (sub: GearSubtype, cols: ("bonus" | "range" | "capacity" | "protection" | "traits")[]) =>
-  GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => [g.name, ...cols.map((c) => (c === "range" ? g.range : c === "capacity" ? g.capacity : c === "protection" ? g.protection : c === "bonus" ? g.bonus : g.traits) ?? "")]);
+type GearCol = "bonus" | "range" | "capacity" | "protection" | "uses" | "acqHeat" | "traits";
+const gearRows = (sub: GearSubtype, cols: GearCol[]) =>
+  GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => [g.name, ...cols.map((c) => g[c] ?? "")]);
 
 /**
  * The Field Codex, distilled from the V2 manuscript (Dead Orbit Decay, V2
@@ -411,6 +412,14 @@ const raw: Codex = {
         { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Tool", ["bonus", "traits"]) },
         { type: "p", text: "Gear and Equipment." },
         { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Gear", ["bonus", "traits"]) },
+        { type: "p", text: "Environmental Survival Gear." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Survival", ["bonus", "traits"]) },
+        { type: "p", text: "Consumables. Most are single-use; track charges yourself." },
+        { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
+        { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
+        { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
+        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
+        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
       ],
     },
   ],
