@@ -96,7 +96,7 @@ export function SheetPage() {
   };
 
   // Which skills are eligible to receive earned skill points: proficient,
-  // already-trained, or adjacent to a skill that has reached 6+.
+  // already-invested, or adjacent to a skill that has reached 6+.
   const unlockedAdjacent = new Set<string>();
   for (const s of SKILLS) {
     if ((pc.skillPoints[s.name] ?? 0) >= POINTS_PER_DIE) for (const a of s.adjacent ?? []) unlockedAdjacent.add(a);
@@ -108,6 +108,14 @@ export function SheetPage() {
   const spendSkill = (name: string) => {
     if (pool <= 0) return;
     patch({ skillPoints: { ...pc.skillPoints, [name]: (pc.skillPoints[name] ?? 0) + 1 }, skillPointPool: pool - 1 });
+  };
+
+  const refundSkill = (name: string) => {
+    const pts = pc.skillPoints[name] ?? 0;
+    if (pts <= 0) return;
+    const skillPoints = { ...pc.skillPoints, [name]: pts - 1 };
+    if (skillPoints[name] <= 0) delete skillPoints[name];
+    patch({ skillPoints, skillPointPool: pool + 1 });
   };
 
   const addBubble = (role: string, delta: number) => {
@@ -177,11 +185,13 @@ export function SheetPage() {
                         points={pts}
                         dice={dice}
                         proficient={prof}
-                        untrained={pts === 0}
+                        untrained={skillDice(pts) === 0}
                         description={s.description}
                         canInvest={pool > 0 && investable(s.name)}
+                        canRefund={pts > 0}
                         onInvest={() => spendSkill(s.name)}
-                        onRoll={() => doRoll(`${s.name} (${abbr})`, dice, pts === 0)}
+                        onRefund={() => refundSkill(s.name)}
+                        onRoll={() => doRoll(`${s.name} (${abbr})`, dice, skillDice(pts) === 0)}
                       />
                     );
                   })}
@@ -189,7 +199,7 @@ export function SheetPage() {
               ))}
             </div>
             <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
-              Untrained skills (0 pts) roll the Characteristic pool at disadvantage. Every {POINTS_PER_DIE} points is +1d6.
+              Skills with fewer than {POINTS_PER_DIE} points are untrained and roll the Characteristic pool at disadvantage. Every {POINTS_PER_DIE} points is +1d6.
             </div>
           </Panel>
 
@@ -385,9 +395,9 @@ function GritDots({ filled, total }: { filled: number; total: number }) {
   );
 }
 
-function SkillRow({ skill, points, dice, proficient, untrained, description, canInvest, onInvest, onRoll }: {
+function SkillRow({ skill, points, dice, proficient, untrained, description, canInvest, canRefund, onInvest, onRefund, onRoll }: {
   skill: string; points: number; dice: number; proficient: boolean; untrained: boolean;
-  description?: string; canInvest: boolean; onInvest: () => void; onRoll: () => void;
+  description?: string; canInvest: boolean; canRefund: boolean; onInvest: () => void; onRefund: () => void; onRoll: () => void;
 }) {
   const [hover, setHover] = React.useState(false);
   return (
@@ -400,6 +410,7 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
       <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-faint)" }}>{points}p</span>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-caption)", color: hover ? "var(--signal-amber)" : "var(--bone-300)", minWidth: 30, textAlign: "right" }}>{dice}d6{untrained ? "*" : ""}</span>
+        {canRefund && <Micro onClick={onRefund}>−</Micro>}
         {canInvest && <Micro onClick={onInvest}>+</Micro>}
       </span>
     </div>
