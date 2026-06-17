@@ -82,8 +82,8 @@ function PosseLedger() {
       <span className="dod-label">{label}</span>
       <span style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color, minWidth: 22, textAlign: "center" }}>{value}</span>
-        <Button size="sm" variant="secondary" onClick={onMinus}>−</Button>
-        <Button size="sm" variant="secondary" onClick={onPlus}>+</Button>
+        <Button size="sm" variant="secondary" aria-label={`Decrease ${label}`} onClick={onMinus}>−</Button>
+        <Button size="sm" variant="secondary" aria-label={`Increase ${label}`} onClick={onPlus}>+</Button>
       </span>
     </div>
   );
@@ -133,7 +133,7 @@ function TokenControls() {
         {Object.values(tokens).map((t) => (
           <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", borderBottom: "1px solid var(--ink-800)" }}>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{t.label}</span>
-            <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>✕</Button>
+            <Button size="sm" variant="ghost" aria-label={`Remove token ${t.label}`} onClick={() => remove(t.id)}>✕</Button>
           </div>
         ))}
       </div>

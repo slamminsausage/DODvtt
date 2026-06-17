@@ -222,8 +222,8 @@ export function SheetPage() {
                     <BubbleTrack value={n} />
                     <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
                       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 34, textAlign: "right" }}>{n}/{ROLE_BUBBLE_CAP}</span>
-                      <Micro onClick={() => addBubble(r, -1)}>−</Micro>
-                      <Micro onClick={() => addBubble(r, +1)}>+</Micro>
+                      <Micro label={`Remove ${r} bubble`} onClick={() => addBubble(r, -1)}>−</Micro>
+                      <Micro label={`Add ${r} bubble`} onClick={() => addBubble(r, +1)}>+</Micro>
                     </span>
                   </div>
                 );
@@ -318,8 +318,8 @@ export function SheetPage() {
                   <span className="dod-label">Grit · (STR + WIL) ÷ 3</span>
                   <span style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-200)" }}>{pc.grit}/{woundCeiling}{pc.wounds > 0 ? ` (base ${gritMax})` : ""}</span>
-                    <Micro onClick={() => patch({ grit: Math.max(0, pc.grit - 1) })}>−</Micro>
-                    <Micro onClick={() => patch({ grit: Math.min(woundCeiling, pc.grit + 1) })}>+</Micro>
+                    <Micro label="Spend 1 Grit" onClick={() => patch({ grit: Math.max(0, pc.grit - 1) })}>−</Micro>
+                    <Micro label="Restore 1 Grit" onClick={() => patch({ grit: Math.min(woundCeiling, pc.grit + 1) })}>+</Micro>
                   </span>
                 </div>
                 <GritDots filled={Math.min(pc.grit, woundCeiling)} total={Math.max(woundCeiling, pc.grit)} />
@@ -348,8 +348,8 @@ export function SheetPage() {
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
                   <span className="dod-label">Scene Heat · scratch</span>
                   <span style={{ display: "flex", gap: "var(--space-2)" }}>
-                    <Micro onClick={() => setHeat((h) => Math.max(0, h - 1))}>−</Micro>
-                    <Micro onClick={() => setHeat((h) => Math.min(HEAT_CAP, h + 1))}>+</Micro>
+                    <Micro label="Lower Scene Heat" onClick={() => setHeat((h) => Math.max(0, h - 1))}>−</Micro>
+                    <Micro label="Raise Scene Heat" onClick={() => setHeat((h) => Math.min(HEAT_CAP, h + 1))}>+</Micro>
                   </span>
                 </div>
                 <HeatGauge value={heat} region="Current Region" />
@@ -410,8 +410,8 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
       <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "9px", color: "var(--text-faint)" }}>{points}p</span>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-caption)", color: hover ? "var(--signal-amber)" : "var(--bone-300)", minWidth: 30, textAlign: "right" }}>{dice}d6{untrained ? "*" : ""}</span>
-        {canRefund && <Micro onClick={onRefund}>−</Micro>}
-        {canInvest && <Micro onClick={onInvest}>+</Micro>}
+        {canRefund && <Micro label={`Refund a point from ${skill}`} onClick={onRefund}>−</Micro>}
+        {canInvest && <Micro label={`Invest a point in ${skill}`} onClick={onInvest}>+</Micro>}
       </span>
     </div>
   );
@@ -423,15 +423,15 @@ function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; a
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "0.06em" }}>{label}</span>
       <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color, minWidth: 52, textAlign: "right" }}>{value} {abbr}</span>
-        <Micro onClick={() => onChange(-1)}>−</Micro>
-        <Micro onClick={() => onChange(+1)}>+</Micro>
+        <Micro label={`Spend 1 ${abbr}`} onClick={() => onChange(-1)}>−</Micro>
+        <Micro label={`Gain 1 ${abbr}`} onClick={() => onChange(+1)}>+</Micro>
       </span>
     </div>
   );
 }
 
-function Micro({ children, onClick }: { children: React.ReactNode; onClick: () => void }) {
+function Micro({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label?: string }) {
   return (
-    <button onClick={onClick} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
+    <button onClick={onClick} aria-label={label} title={label} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
   );
 }

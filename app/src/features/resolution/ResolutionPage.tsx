@@ -130,7 +130,7 @@ export function ResolutionPage() {
               </Row>
               {untrained && <Tag variant="warn" size="sm" dot>Untrained · rolls at disadvantage (roll twice, keep worse)</Tag>}
               <Row label="Modifier dice">
-                <Stepperish value={mods} onChange={setMods} min={-5} max={6} />
+                <Stepperish value={mods} onChange={setMods} min={-5} max={6} label="modifier dice" />
               </Row>
               <Divider label="Opposition · System Pool" tone="accent" />
               <Row label="Complexity">
@@ -139,7 +139,7 @@ export function ResolutionPage() {
                 </select>
               </Row>
               <Row label="Opposition mod dice (Heat, Pressure)">
-                <Stepperish value={oppMods} onChange={setOppMods} min={0} max={8} />
+                <Stepperish value={oppMods} onChange={setOppMods} min={0} max={8} label="opposition mod dice" />
               </Row>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)" }}>POOL vs OPPOSITION</span>
@@ -259,12 +259,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Stepperish({ value, onChange, min, max }: { value: number; onChange: (v: number) => void; min: number; max: number }) {
+function Stepperish({ value, onChange, min, max, label }: { value: number; onChange: (v: number) => void; min: number; max: number; label?: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-      <Button size="sm" variant="secondary" onClick={() => onChange(Math.max(min, value - 1))}>−</Button>
+      <Button size="sm" variant="secondary" aria-label={label ? `Decrease ${label}` : "Decrease"} onClick={() => onChange(Math.max(min, value - 1))}>−</Button>
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-title)", color: "var(--bone-50)", minWidth: 32, textAlign: "center" }}>{value > 0 ? `+${value}` : value}</span>
-      <Button size="sm" variant="secondary" onClick={() => onChange(Math.min(max, value + 1))}>+</Button>
+      <Button size="sm" variant="secondary" aria-label={label ? `Increase ${label}` : "Increase"} onClick={() => onChange(Math.min(max, value + 1))}>+</Button>
     </div>
   );
 }

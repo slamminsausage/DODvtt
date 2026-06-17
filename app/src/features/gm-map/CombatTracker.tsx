@@ -89,7 +89,7 @@ export function CombatTracker() {
                       <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, c.hits)}>Wound</Button>
                       <Button size="sm" variant="engine" onClick={() => shockCheck(c.id)}>Shock</Button>
                       <Button size="sm" variant="secondary" onClick={() => heal(c.id, 1)}>+1 Grit</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setList(list.filter((x) => x.id !== c.id))}>✕</Button>
+                      <Button size="sm" variant="ghost" aria-label={`Remove ${c.name} from the encounter`} onClick={() => setList(list.filter((x) => x.id !== c.id))}>✕</Button>
                     </div>
                   </div>
                 </div>
