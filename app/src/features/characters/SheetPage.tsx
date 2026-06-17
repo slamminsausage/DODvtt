@@ -149,7 +149,7 @@ export function SheetPage() {
         <Button size="sm" variant="secondary" onClick={() => navigate(`/characters/${pc.id}/edit`)}>Edit</Button>
       </div>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
         {/* MAIN */}
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
           <div>

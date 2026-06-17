@@ -137,7 +137,7 @@ export function BuilderPage() {
         {id ? "Edit Gunslinger" : "Build a Gunslinger"}
       </h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
           {/* Identity */}
           <Panel tone="dark" title="Identity" label="Required">

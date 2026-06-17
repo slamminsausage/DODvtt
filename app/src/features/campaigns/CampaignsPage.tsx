@@ -67,7 +67,7 @@ export function CampaignsPage() {
       <Stamp color="engine" size="sm">Multiplayer</Stamp>
       <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-6)" }}>Campaigns</h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-5)", marginBottom: "var(--space-7)" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-5)", marginBottom: "var(--space-7)" }}>
         <Panel tone="dark" title="New Campaign" label="GM">
           <form onSubmit={onCreate} style={{ display: "flex", gap: "var(--space-3)" }}>
             <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Campaign name" style={inputStyle} />

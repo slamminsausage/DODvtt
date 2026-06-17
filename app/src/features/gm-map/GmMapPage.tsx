@@ -46,7 +46,7 @@ export function GmMapPage() {
       </div>
 
       {tab === "region" ? (
-        <div style={{ display: "grid", gridTemplateColumns: "300px 1fr 360px", gap: "var(--space-5)", alignItems: "start" }}>
+        <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "300px 1fr 360px", gap: "var(--space-5)", alignItems: "start" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
             <Panel tone="dark" title="Regions" label="Derived Heat">
               <RegionLedger />
@@ -57,9 +57,11 @@ export function GmMapPage() {
           </div>
 
           <Panel tone="void" bodyStyle={{ padding: "var(--space-4)" }}>
-            <MapDisc heat={heat} selected={selected} onSelect={select} size={620}>
-              <TokenLayer />
-            </MapDisc>
+            <div className="dod-scroll-x">
+              <MapDisc heat={heat} selected={selected} onSelect={select} size={620}>
+                <TokenLayer />
+              </MapDisc>
+            </div>
             <div className="dod-scanlines" style={{ marginTop: "var(--space-4)", padding: "var(--space-4)", background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)" }}>
               <div style={{ position: "relative", zIndex: 2 }}><Telemetry /></div>
             </div>

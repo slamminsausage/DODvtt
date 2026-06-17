@@ -83,7 +83,7 @@ export function AppLayout() {
         </div>
       </header>
 
-      <main style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
+      <main className="dod-main" style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
         <ErrorBoundary resetKey={pathname} surface="surface">
           <Suspense fallback={<span className="dod-label">Loading…</span>}>
             <Outlet />

@@ -92,7 +92,7 @@ export function ResolutionPage() {
       <Stamp color="rust" size="sm">Resolution</Stamp>
       <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-6)" }}>The Golden Loop</h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: "var(--space-6)", alignItems: "start" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: "var(--space-6)", alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
           {/* 1, Declare Intent */}
           <Panel tone="dark" title="Declare Intent" label="Step 1">

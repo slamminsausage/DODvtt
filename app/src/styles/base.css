@@ -73,6 +73,28 @@ code, kbd, samp { font-family: var(--font-mono); }
   }
 }
 
+/* ---- Responsive: collapse dashboard grids on narrow viewports ----
+   The page layouts set grid-template-columns inline; these media rules win
+   via !important so multi-column surfaces stack to a single column on small
+   screens without rewriting every inline style. */
+@media (max-width: 900px) {
+  .dod-responsive-grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .dod-main {
+    padding: var(--space-4) !important;
+  }
+}
+
+/* Keep wide, fixed-size surfaces (e.g. the map disc) from forcing the whole
+   page to scroll sideways, contain the overflow to that panel instead. */
+.dod-scroll-x {
+  overflow-x: auto;
+}
+
 /* App-wide film grain overlay, the world is never clean. */
 #root { min-height: 100vh; }
 body::after {

@@ -57,7 +57,7 @@ export function CombatTracker() {
   const ordered = [...list].sort((a, b) => b.initiative - a.initiative);
 
   return (
-    <div style={{ maxWidth: "var(--w-content)", display: "grid", gridTemplateColumns: "1fr 320px", gap: "var(--space-6)", alignItems: "start" }}>
+    <div className="dod-responsive-grid" style={{ maxWidth: "var(--w-content)", display: "grid", gridTemplateColumns: "1fr 320px", gap: "var(--space-6)", alignItems: "start" }}>
       <Panel tone="dark" title="Initiative Order" label={`Round ${round}`}>
         {ordered.length === 0 ? (
           <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>

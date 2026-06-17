@@ -59,7 +59,7 @@ export function Battlemap() {
     : 0;
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: "var(--space-5)", alignItems: "start" }}>
+    <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "300px 1fr", gap: "var(--space-5)", alignItems: "start" }}>
       {/* ---- controls ---- */}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
         <Panel tone="dark" title="Battlemap" label="Tactical grid">
