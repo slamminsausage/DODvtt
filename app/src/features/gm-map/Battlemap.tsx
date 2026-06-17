@@ -69,7 +69,7 @@ export function Battlemap() {
     // Shared: upload to Storage so every player loads the same image.
     setUploading(true);
     try {
-      const url = await uploadBattlemapImage(campaignId, file);
+      const url = await uploadBattlemapImage(campaignId, file, image);
       const { w, h } = await measureImage(url);
       setImage(url, w, h);
     } catch (err) {
