@@ -88,7 +88,7 @@ export function SheetPage() {
   const proficient = ROLE_PACKAGE_BY_NAME[pc.role ?? ""]?.skills ?? [];
 
   /** Use a consumable: apply its effect, consume single-use items. */
-  const useConsumable = (g: Character["gear"][number]) => {
+  const applyGearConsumable = (g: Character["gear"][number]) => {
     const r = applyConsumable(g.name, { grit: Math.min(pc.grit, woundCeiling), ceiling: woundCeiling });
     setUseMsg(r.message);
     const gear = g.uses === "1" ? pc.gear.filter((x) => x.id !== g.id) : pc.gear;
@@ -255,7 +255,7 @@ export function SheetPage() {
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
                           {g.subtype === "Consumable"
-                            ? <Button size="sm" variant="engine" onClick={() => useConsumable(g)}>Use</Button>
+                            ? <Button size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
                             : <span />}
                           <button onClick={() => cycleGear(g.id)} style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}>
                             <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
