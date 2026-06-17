@@ -359,11 +359,21 @@ const raw: z.input<typeof codexSchema> = {
         { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
           ["The Watching Plain", "Empty terrain where travelers feel watched from all sides and Heat never rises. Even witnessed violence triggers no response. Used to move things through unlogged ground, for a price."],
           ["Stone Cross", "Abandoned religious settlement turned neutral ground. Violence here spikes Heat catastrophically, so no one fights; they talk, agree, or leave. The Crosskeeper families sell food, shelter, and discretion."],
+          ["Kestrel Oasis", "The Dry's major oasis city, called Kestrel, The Hold, or Last Shade. Built around an early terraforming core, it matters because it learned how to stop growing before the Engine stopped trusting it."],
           ["Tithe", "An oasis that survives by taxing caravans at a steep, transparent, publicly posted rate. Refusal means exile. The Route Accounting Body enforces it by majority vote with no appeal."],
           ["Nine Palms", "Agricultural outpost around nine engineered palms long past their lifespan that keep producing. No one knows who maintains them, and they never fail while the Palm Watch is watching."],
           ["Harrow's Well", "A vertical settlement carved down a deep borehole. Falling is the leading cause of death and considered normal. Water-secure and defensible, but slow to enter or leave."],
           ["Low Sun", "A crater oasis in permanent twilight, known for mediators rather than lawmen. The Mediation House settles disputes for free but takes no sides and enforces nothing."],
           ["Redwater Reach", "An oasis on a failing desalination tower, water rationed by the hour. The tower reportedly runs better after executions, now timed to processing failures. The Water Council holds the schedule."],
+        ] },
+        { type: "callout", tone: "rust", label: "Kestrel Oasis, The City That Holds", text: "Kestrel is not prosperous. It is stable, and on The Dry that is enough to matter. Roughly forty thousand residents live inside concentric survival layers: the guarded Core Ring, the repaired Inner City, the caravan Fringe, and the Line where atmospheric stability visibly ends." },
+        { type: "p", text: "Kestrel has no mayor. The Maintenance Conclave keeps the oasis alive, the Caravan Compact keeps routes moving, and the Sheriff keeps violence from becoming Heat. None rule alone. Each can collapse the city by overreaching." },
+        { type: "p", text: "The Sheriff of Kestrel is a Gunslinger who stayed. Their mandate is simple: prevent escalation, contain violence, and protect infrastructure above all else. They are not elected. They are tolerated. If the Sheriff dies, Kestrel enters crisis within days." },
+        { type: "table", widths: "160px 1fr", cols: ["Kestrel pressure", "How it appears in play"], rows: [
+          ["Law and violence", "Duels are tolerated outside the Inner City. Killings near infrastructure bring severe retaliation. Justice is situational because survival is situational."],
+          ["Economy", "Kestrel survives on caravan taxation, spare-part refurbishment, water and air contracts, and information brokerage. Its greatest export is reliability."],
+          ["Engine attention", "The Engine still allocates maintenance windows and limited transit priority, but refuses expansion permissions. A spike in instability would throttle the city fast."],
+          ["Open hooks", "The Sheriff may leave, a maintenance failure is being deprioritized, a caravan dispute threatens trade, and old records imply Kestrel was once marked for expansion."],
         ] },
 
         { type: "callout", tone: "rust", label: "Central Aeolian Belt, Old Spine", text: "Abandoned optimization. The wind here is leftover correction force from systems never properly decommissioned. The old route serves caravans bypassing something on the New Spine." },
