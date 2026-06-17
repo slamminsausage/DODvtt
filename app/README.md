@@ -98,3 +98,12 @@ Two load-bearing decisions:
   `0002` adds the join code, broadens RLS from owner to campaign member, and
   enables Realtime on the shared tables (`roll_log` included); `0003` adds the
   shared `combat_state`.
+- **Phase 5.2, Shared tactical battlemap** ✅ a Battlemap tab on the GM console:
+  upload a map image, set an adjustable grid, drag tokens that snap to cell
+  centres, and measure distance in cells / feet. Multiplayer: grid settings and
+  tokens sync via `battlemap_state` (one jsonb row per campaign, last-write-wins;
+  token drags write through once, on drop). The map image is too large for a
+  realtime row, so it lives in a public `battlemaps` Storage bucket keyed by
+  campaign id, with member-scoped write policies; the row carries only its URL.
+  Migration `0004` adds the table, the bucket, and the Storage RLS. Local Mode
+  keeps the map as a browser-local data URL.

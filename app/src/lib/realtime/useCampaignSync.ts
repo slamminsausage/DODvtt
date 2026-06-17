@@ -6,6 +6,7 @@ import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore, type MapToken } from "@/lib/stores/tokensStore";
 import { useRollLog, type RollEntry } from "@/lib/stores/rollLog";
 import { useCombatStore, type Encounter } from "@/lib/stores/combatStore";
+import { useBattlemapStore, type BattlemapSnapshot, type BattleToken } from "@/lib/stores/battlemapStore";
 import type { OutcomeBand } from "@/game/dice";
 
 export interface PresenceMember { userId: string; email?: string }
@@ -32,6 +33,19 @@ function mapRollRow(r: any): RollEntry {
   };
 }
 
+/** battlemap_state row -> snapshot. */
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+function mapBattlemapRow(r: any): BattlemapSnapshot {
+  return {
+    image: r.image_url ?? null,
+    imageW: r.image_w ?? 1200,
+    imageH: r.image_h ?? 800,
+    gridSize: r.grid_size ?? 64,
+    showGrid: r.show_grid ?? true,
+    tokens: (r.tokens ?? {}) as Record<string, BattleToken>,
+  };
+}
+
 /**
  * useCampaignSync, binds the region / tokens / roll / combat stores to a
  * campaign's Supabase rows and Realtime channel. Loads initial state,
@@ -50,12 +64,14 @@ export function useCampaignSync(campaignId: string | null) {
     const tokens = useTokensStore.getState();
     const rolls = useRollLog.getState();
     const combat = useCombatStore.getState();
+    const bmap = useBattlemapStore.getState();
 
     if (!supabase || !campaignId) {
       region.setRemote(null);
       tokens.setRemote(null);
       rolls.setRemote(null);
       combat.setRemote(null);
+      bmap.setRemote(null);
       setStatus("idle");
       return;
     }
@@ -100,16 +116,31 @@ export function useCampaignSync(campaignId: string | null) {
         void db.from("combat_state").upsert({ campaign_id: campaignId, encounter, updated_at: updatedAt });
       },
     });
+    bmap.setRemote({
+      push: (snap, updatedAt) => {
+        void db.from("battlemap_state").upsert({
+          campaign_id: campaignId,
+          image_url: snap.image,
+          image_w: snap.imageW,
+          image_h: snap.imageH,
+          grid_size: snap.gridSize,
+          show_grid: snap.showGrid,
+          tokens: snap.tokens,
+          updated_at: updatedAt,
+        });
+      },
+    });
 
     // Pull authoritative state into the stores. Run on first join and again on
     // every reconnect, so changes missed while offline are caught up.
     const hydrate = async () => {
-      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }, { data: combatRow }] = await Promise.all([
+      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }, { data: combatRow }, { data: bmapRow }] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
         db.from("roll_log").select("*").eq("campaign_id", campaignId).order("created_at", { ascending: false }).limit(50),
         db.from("combat_state").select("encounter,updated_at").eq("campaign_id", campaignId).maybeSingle(),
+        db.from("battlemap_state").select("*").eq("campaign_id", campaignId).maybeSingle(),
       ]);
       if (cancelled) return;
       useRegionStore.getState().hydrate(
@@ -121,6 +152,9 @@ export function useCampaignSync(campaignId: string | null) {
       useRollLog.getState().hydrate((rollRows ?? []).map(mapRollRow));
       if (combatRow?.encounter) {
         useCombatStore.getState().hydrate(combatRow.encounter as Encounter, combatRow.updated_at ?? "");
+      }
+      if (bmapRow) {
+        useBattlemapStore.getState().hydrate(mapBattlemapRow(bmapRow), bmapRow.updated_at ?? "");
       }
     };
 
@@ -159,6 +193,11 @@ export function useCampaignSync(campaignId: string | null) {
         const r = p.new as any;
         if (r?.encounter) useCombatStore.getState().applyRemote(r.encounter as Encounter, r.updated_at ?? "");
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "battlemap_state", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const r = p.new as any;
+        if (r?.campaign_id) useBattlemapStore.getState().applyRemote(mapBattlemapRow(r), r.updated_at ?? "");
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -182,6 +221,7 @@ export function useCampaignSync(campaignId: string | null) {
       useTokensStore.getState().setRemote(null);
       useRollLog.getState().setRemote(null);
       useCombatStore.getState().setRemote(null);
+      useBattlemapStore.getState().setRemote(null);
       void db.removeChannel(channel);
     };
   }, [campaignId, user?.id, user?.email]);

@@ -1,7 +1,9 @@
 import React from "react";
-import { Panel, Button, Divider } from "@/ui";
+import { Panel, Button, Divider, Tag } from "@/ui";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
+import { useActiveCampaign } from "@/lib/campaigns/hooks";
+import { uploadBattlemapImage } from "@/lib/realtime/battlemapImage";
 import {
   useBattlemapStore,
   snapToCell,
@@ -23,13 +25,16 @@ interface Point { x: number; y: number }
 export function Battlemap() {
   const { data: characters = [] } = useCharacters();
   const { image, imageW, imageH, gridSize, showGrid, tokens } = useBattlemapStore();
-  const { setImage, setGridSize, toggleGrid, addToken, moveToken, removeToken, clearTokens, reset } = useBattlemapStore();
+  const { setImage, setGridSize, toggleGrid, addToken, moveToken, commitTokens, removeToken, clearTokens, reset } = useBattlemapStore();
+  const { campaignId } = useActiveCampaign();
 
   const stageRef = React.useRef<HTMLDivElement>(null);
   const [dragId, setDragId] = React.useState<string | null>(null);
   const [measuring, setMeasuring] = React.useState(false);
   const [measure, setMeasure] = React.useState<{ from: Point; to: Point } | null>(null);
   const [label, setLabel] = React.useState("");
+  const [uploading, setUploading] = React.useState(false);
+  const [uploadError, setUploadError] = React.useState<string | null>(null);
 
   // Pointer position in the stage's own pixel coordinate space.
   const toStage = (e: React.PointerEvent): Point => {
@@ -39,15 +44,39 @@ export function Battlemap() {
     return { x, y };
   };
 
-  const onUpload = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const url = reader.result as string;
+  // Measure an image's natural dimensions from any source URL.
+  const measureImage = (url: string) =>
+    new Promise<{ w: number; h: number }>((resolve) => {
       const img = new Image();
-      img.onload = () => setImage(url, img.naturalWidth, img.naturalHeight);
+      img.onload = () => resolve({ w: img.naturalWidth, h: img.naturalHeight });
+      img.onerror = () => resolve({ w: imageW, h: imageH });
       img.src = url;
-    };
-    reader.readAsDataURL(file);
+    });
+
+  const onUpload = async (file: File) => {
+    setUploadError(null);
+    // Local Mode: keep the map as a data URL in this browser only.
+    if (!campaignId) {
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const url = reader.result as string;
+        const { w, h } = await measureImage(url);
+        setImage(url, w, h);
+      };
+      reader.readAsDataURL(file);
+      return;
+    }
+    // Shared: upload to Storage so every player loads the same image.
+    setUploading(true);
+    try {
+      const url = await uploadBattlemapImage(campaignId, file);
+      const { w, h } = await measureImage(url);
+      setImage(url, w, h);
+    } catch (err) {
+      setUploadError(err instanceof Error ? err.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+    }
   };
 
   const placeToken = (t: Omit<BattleToken, "x" | "y">) =>
@@ -63,14 +92,24 @@ export function Battlemap() {
       {/* ---- controls ---- */}
       <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
         <Panel tone="dark" title="Battlemap" label="Tactical grid">
+          <div style={{ marginBottom: "var(--space-3)" }}>
+            {campaignId ? (
+              <Tag variant="engine" dot size="sm">Shared map</Tag>
+            ) : (
+              <Tag variant="warn" size="sm">Solo · local</Tag>
+            )}
+          </div>
           <label style={{ display: "block", marginBottom: "var(--space-3)" }}>
             <span className="dod-label" style={{ display: "block", marginBottom: "var(--space-2)" }}>Map image</span>
             <input
               type="file"
               accept="image/*"
-              onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f); e.target.value = ""; }}
+              disabled={uploading}
+              onChange={(e) => { const f = e.target.files?.[0]; if (f) void onUpload(f); e.target.value = ""; }}
               style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)", width: "100%" }}
             />
+            {uploading && <span style={{ display: "block", marginTop: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)" }}>Uploading map…</span>}
+            {uploadError && <span style={{ display: "block", marginTop: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--heat-400)" }}>{uploadError}</span>}
           </label>
 
           <div style={{ marginBottom: "var(--space-3)" }}>
@@ -236,6 +275,7 @@ export function Battlemap() {
                     if (dragId === t.id) {
                       const p = toStage(e);
                       moveToken(t.id, snapToCell(p.x, gridSize), snapToCell(p.y, gridSize));
+                      commitTokens(); // write-through the final position once, on drop
                     }
                     setDragId(null);
                   }}
