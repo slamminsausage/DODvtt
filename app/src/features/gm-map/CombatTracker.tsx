@@ -4,25 +4,16 @@ import { rollDie, rollPool, scoreSuccesses } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { diceFor } from "@/game/characteristics";
 import { useCharacters } from "@/lib/characters/hooks";
+import { useCombatStore, type Combatant } from "@/lib/stores/combatStore";
 
 /**
  * Encounter tracker, initiative order plus Grit/Wounds per the combat rules:
  * damage ≥ current Grit inflicts a Wound; each Wound drops the Grit ceiling
  * 25%; out at 3 Wounds (W3 mortal). A Wound triggers a Shock Check (WIL vs the
- * attack's net successes). Pull in saved Gunslingers or add quick NPCs.
+ * attack's net successes). Pull in saved Gunslingers or add quick NPCs. State
+ * lives in the combat store, so it survives tab switches and syncs live across
+ * a campaign (last-write-wins on the shared encounter).
  */
-interface Combatant {
-  id: string;
-  name: string;
-  baseMax: number;
-  hits: number;
-  wounds: number;
-  wil: number;
-  initiative: number;
-  isPC: boolean;
-  shock?: { sux: number };
-}
-
 function ceiling(baseMax: number, wounds: number): number {
   return Math.max(1, Math.floor(baseMax * (1 - 0.25 * wounds)));
 }
@@ -33,13 +24,15 @@ function makeCombatant(name: string, baseMax: number, isPC: boolean, wil = 12): 
 
 export function CombatTracker() {
   const { data: characters = [] } = useCharacters();
-  const [list, setList] = React.useState<Combatant[]>([]);
+  const list = useCombatStore((s) => s.combatants);
+  const round = useCombatStore((s) => s.round);
+  const setEncounter = useCombatStore((s) => s.setEncounter);
   const [npcName, setNpcName] = React.useState("");
   const [npcHits, setNpcHits] = React.useState(8);
-  const [round, setRound] = React.useState(1);
 
+  const setList = (next: Combatant[]) => setEncounter({ combatants: next });
   const update = (id: string, fn: (c: Combatant) => Combatant) =>
-    setList((l) => l.map((c) => (c.id === id ? fn(c) : c)));
+    setList(list.map((c) => (c.id === id ? fn(c) : c)));
 
   const applyDamage = (id: string, amount: number) =>
     update(id, (c) => {
@@ -59,7 +52,7 @@ export function CombatTracker() {
     update(id, (c) => ({ ...c, shock: { sux: scoreSuccesses(rollPool(Math.max(1, diceFor(c.wil)))) } }));
 
   const rollInitiative = () =>
-    setList((l) => [...l].map((c) => ({ ...c, initiative: rollDie() + rollDie() })).sort((a, b) => b.initiative - a.initiative));
+    setList([...list].map((c) => ({ ...c, initiative: rollDie() + rollDie() })));
 
   const ordered = [...list].sort((a, b) => b.initiative - a.initiative);
 
@@ -96,7 +89,7 @@ export function CombatTracker() {
                       <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, c.hits)}>Wound</Button>
                       <Button size="sm" variant="engine" onClick={() => shockCheck(c.id)}>Shock</Button>
                       <Button size="sm" variant="secondary" onClick={() => heal(c.id, 1)}>+1 Grit</Button>
-                      <Button size="sm" variant="ghost" onClick={() => setList((l) => l.filter((x) => x.id !== c.id))}>✕</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setList(list.filter((x) => x.id !== c.id))}>✕</Button>
                     </div>
                   </div>
                 </div>
@@ -107,8 +100,8 @@ export function CombatTracker() {
         {ordered.length > 0 && (
           <div style={{ display: "flex", gap: "var(--space-3)", marginTop: "var(--space-5)", flexWrap: "wrap", alignItems: "center" }}>
             <Button onClick={rollInitiative}>Roll Initiative</Button>
-            <Button variant="secondary" onClick={() => setRound((r) => r + 1)}>Next Round</Button>
-            <Button variant="ghost" onClick={() => { setList([]); setRound(1); }}>Clear</Button>
+            <Button variant="secondary" onClick={() => setEncounter({ round: round + 1 })}>Next Round</Button>
+            <Button variant="ghost" onClick={() => setEncounter({ combatants: [], round: 1 })}>Clear</Button>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>Shock: WIL successes ≥ attack net = stands; fail by 3+ = Dropped.</span>
           </div>
         )}
@@ -121,7 +114,7 @@ export function CombatTracker() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
               {characters.map((pc) => (
-                <Button key={pc.id} size="sm" variant="secondary" onClick={() => setList((l) => [...l, makeCombatant(pc.name, hitsCapacity(pc.characteristics), true, pc.characteristics.WIL)])}>
+                <Button key={pc.id} size="sm" variant="secondary" onClick={() => setList([...list, makeCombatant(pc.name, hitsCapacity(pc.characteristics), true, pc.characteristics.WIL)])}>
                   + {pc.name}
                 </Button>
               ))}
@@ -134,7 +127,7 @@ export function CombatTracker() {
               Grit
               <input type="number" min={1} value={npcHits} onChange={(e) => setNpcHits(Math.max(1, Number(e.target.value)))} style={{ ...inputStyle, width: 70 }} />
             </label>
-            <Button size="sm" disabled={!npcName.trim()} onClick={() => { setList((l) => [...l, makeCombatant(npcName.trim(), npcHits, false)]); setNpcName(""); }}>
+            <Button size="sm" disabled={!npcName.trim()} onClick={() => { setList([...list, makeCombatant(npcName.trim(), npcHits, false)]); setNpcName(""); }}>
               Add NPC
             </Button>
           </div>

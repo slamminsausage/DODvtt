@@ -5,6 +5,7 @@ import { useAuth } from "@/lib/auth";
 import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore, type MapToken } from "@/lib/stores/tokensStore";
 import { useRollLog, type RollEntry } from "@/lib/stores/rollLog";
+import { useCombatStore, type Encounter } from "@/lib/stores/combatStore";
 import type { OutcomeBand } from "@/game/dice";
 
 export interface PresenceMember { userId: string; email?: string }
@@ -43,11 +44,13 @@ export function useCampaignSync(campaignId: string | null) {
     const region = useRegionStore.getState();
     const tokens = useTokensStore.getState();
     const rolls = useRollLog.getState();
+    const combat = useCombatStore.getState();
 
     if (!supabase || !campaignId) {
       region.setRemote(null);
       tokens.setRemote(null);
       rolls.setRemote(null);
+      combat.setRemote(null);
       return;
     }
     const db = supabase;
@@ -85,14 +88,20 @@ export function useCampaignSync(campaignId: string | null) {
         });
       },
     });
+    combat.setRemote({
+      push: (encounter, updatedAt) => {
+        void db.from("combat_state").upsert({ campaign_id: campaignId, encounter, updated_at: updatedAt });
+      },
+    });
 
     // ---- initial hydrate ----
     (async () => {
-      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }] = await Promise.all([
+      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }, { data: combatRow }] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
         db.from("roll_log").select("*").eq("campaign_id", campaignId).order("created_at", { ascending: false }).limit(50),
+        db.from("combat_state").select("encounter,updated_at").eq("campaign_id", campaignId).maybeSingle(),
       ]);
       if (cancelled) return;
       useRegionStore.getState().hydrate(
@@ -102,6 +111,9 @@ export function useCampaignSync(campaignId: string | null) {
       /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
       useTokensStore.getState().hydrate((tokenRows ?? []).map((r: any) => ({ id: r.id, label: r.label, x: r.x, y: r.y, characterId: r.character_id } as MapToken)));
       useRollLog.getState().hydrate((rollRows ?? []).map(mapRollRow));
+      if (combatRow?.encounter) {
+        useCombatStore.getState().hydrate(combatRow.encounter as Encounter, combatRow.updated_at ?? "");
+      }
     })();
 
     // ---- realtime channel: postgres changes + presence ----
@@ -134,6 +146,11 @@ export function useCampaignSync(campaignId: string | null) {
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "roll_log", filter }, (p) => {
         useRollLog.getState().applyRemoteAdd(mapRollRow(p.new));
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "combat_state", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const r = p.new as any;
+        if (r?.encounter) useCombatStore.getState().applyRemote(r.encounter as Encounter, r.updated_at ?? "");
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -148,6 +165,7 @@ export function useCampaignSync(campaignId: string | null) {
       useRegionStore.getState().setRemote(null);
       useTokensStore.getState().setRemote(null);
       useRollLog.getState().setRemote(null);
+      useCombatStore.getState().setRemote(null);
       void db.removeChannel(channel);
     };
   }, [campaignId, user?.id, user?.email]);
