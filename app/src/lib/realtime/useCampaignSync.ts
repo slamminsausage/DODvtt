@@ -10,6 +10,9 @@ import type { OutcomeBand } from "@/game/dice";
 
 export interface PresenceMember { userId: string; email?: string }
 
+/** Connection state of the campaign's realtime channel. */
+export type SyncStatus = "idle" | "connecting" | "live" | "reconnecting";
+
 /** roll_log row -> RollEntry. The structured pool/outcome meta rides in `pool` jsonb. */
 /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
 function mapRollRow(r: any): RollEntry {
@@ -30,15 +33,17 @@ function mapRollRow(r: any): RollEntry {
 }
 
 /**
- * useCampaignSync, binds the region + tokens stores to a campaign's Supabase
- * rows and Realtime channel. Loads initial state, write-throughs local edits,
- * applies incoming postgres_changes, and tracks Presence. A no-op (returns
- * empty presence) when cloud is disabled or no campaign is active, so Local
- * Mode keeps working untouched.
+ * useCampaignSync, binds the region / tokens / roll / combat stores to a
+ * campaign's Supabase rows and Realtime channel. Loads initial state,
+ * write-throughs local edits, applies incoming postgres_changes, tracks
+ * Presence, and re-hydrates on every reconnect so nothing is lost across a
+ * dropped socket. Returns the presence roster + a connection `status`. A no-op
+ * when cloud is disabled or no campaign is active, so Local Mode is untouched.
  */
 export function useCampaignSync(campaignId: string | null) {
   const { user } = useAuth();
   const [online, setOnline] = React.useState<PresenceMember[]>([]);
+  const [status, setStatus] = React.useState<SyncStatus>("idle");
 
   React.useEffect(() => {
     const region = useRegionStore.getState();
@@ -51,8 +56,10 @@ export function useCampaignSync(campaignId: string | null) {
       tokens.setRemote(null);
       rolls.setRemote(null);
       combat.setRemote(null);
+      setStatus("idle");
       return;
     }
+    setStatus("connecting");
     const db = supabase;
     let cancelled = false;
 
@@ -94,8 +101,9 @@ export function useCampaignSync(campaignId: string | null) {
       },
     });
 
-    // ---- initial hydrate ----
-    (async () => {
+    // Pull authoritative state into the stores. Run on first join and again on
+    // every reconnect, so changes missed while offline are caught up.
+    const hydrate = async () => {
       const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }, { data: combatRow }] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
@@ -114,7 +122,7 @@ export function useCampaignSync(campaignId: string | null) {
       if (combatRow?.encounter) {
         useCombatStore.getState().hydrate(combatRow.encounter as Encounter, combatRow.updated_at ?? "");
       }
-    })();
+    };
 
     // ---- realtime channel: postgres changes + presence ----
     const channel: RealtimeChannel = db.channel(`campaign:${campaignId}`, {
@@ -156,8 +164,16 @@ export function useCampaignSync(campaignId: string | null) {
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
         setOnline(members);
       })
-      .subscribe((status) => {
-        if (status === "SUBSCRIBED") void channel.track({ email: user?.email });
+      .subscribe((channelStatus) => {
+        if (cancelled) return;
+        if (channelStatus === "SUBSCRIBED") {
+          setStatus("live");
+          void channel.track({ email: user?.email });
+          void hydrate(); // (re)catch-up on join and after any reconnect
+        } else if (channelStatus === "CHANNEL_ERROR" || channelStatus === "TIMED_OUT" || channelStatus === "CLOSED") {
+          // The socket auto-reconnects; reflect that we're between joins.
+          setStatus("reconnecting");
+        }
       });
 
     return () => {
@@ -170,5 +186,5 @@ export function useCampaignSync(campaignId: string | null) {
     };
   }, [campaignId, user?.id, user?.email]);
 
-  return { online };
+  return { online, status };
 }

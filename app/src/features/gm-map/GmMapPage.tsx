@@ -19,7 +19,7 @@ export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
   const { heat, selected, select, reset } = useRegionStore();
   const { campaignId } = useActiveCampaign();
-  const { online } = useCampaignSync(campaignId);
+  const { online, status } = useCampaignSync(campaignId);
 
   return (
     <div style={{ maxWidth: "var(--w-wide)" }}>
@@ -30,7 +30,11 @@ export function GmMapPage() {
         </div>
         <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
           {campaignId ? (
-            <Tag variant="engine" dot size="sm">Live · {online.length || 1} online</Tag>
+            status === "live" ? (
+              <Tag variant="engine" dot size="sm">Live · {online.length || 1} online</Tag>
+            ) : (
+              <Tag variant="warn" dot size="sm">{status === "reconnecting" ? "Reconnecting…" : "Connecting…"}</Tag>
+            )
           ) : (
             <Tag variant="warn" size="sm">Solo · local</Tag>
           )}

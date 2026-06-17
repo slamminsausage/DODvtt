@@ -30,7 +30,7 @@ export function ResolutionPage() {
   const region = useRegionStore();
   const log = useRollLog();
   const { campaignId } = useActiveCampaign();
-  const { online } = useCampaignSync(campaignId);
+  const { online, status } = useCampaignSync(campaignId);
 
   // Attribute a roll to its operator when shared; own / local rolls stay unlabelled.
   const actorLabel = (id?: string) => {
@@ -202,7 +202,11 @@ export function ResolutionPage() {
           <Panel tone="dark" title="Roll Log" label={`${log.entries.length}`}>
             <div style={{ marginBottom: "var(--space-3)" }}>
               {campaignId ? (
-                <Tag variant="engine" dot size="sm">Shared · {online.length || 1} online</Tag>
+                status === "live" ? (
+                  <Tag variant="engine" dot size="sm">Shared · {online.length || 1} online</Tag>
+                ) : (
+                  <Tag variant="warn" dot size="sm">{status === "reconnecting" ? "Reconnecting…" : "Connecting…"}</Tag>
+                )
               ) : (
                 <Tag variant="warn" size="sm">Solo · local</Tag>
               )}

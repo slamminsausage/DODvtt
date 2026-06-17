@@ -1,7 +1,8 @@
 import { Suspense } from "react";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "@/lib/auth";
 import { BrandMark, Tag } from "@/ui";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 const NAV = [
   { to: "/", label: "Quickstart", end: true },
@@ -16,6 +17,7 @@ const NAV = [
 /** AppLayout, the persistent shell: brand bar, primary nav, content outlet. */
 export function AppLayout() {
   const { user, localOnly, signOut } = useAuth();
+  const { pathname } = useLocation();
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
@@ -82,9 +84,11 @@ export function AppLayout() {
       </header>
 
       <main style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
-        <Suspense fallback={<span className="dod-label">Loading…</span>}>
-          <Outlet />
-        </Suspense>
+        <ErrorBoundary resetKey={pathname} surface="surface">
+          <Suspense fallback={<span className="dod-label">Loading…</span>}>
+            <Outlet />
+          </Suspense>
+        </ErrorBoundary>
       </main>
     </div>
   );
