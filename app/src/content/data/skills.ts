@@ -3,8 +3,8 @@ import { z } from "zod";
 
 /**
  * The skill list, grouped by governing Characteristic (from the Quickstart
- * sheet's SKILL_CHAR map). Each skill rolls its Characteristic's dice + 1d6
- * when trained.
+ * sheet's SKILL_CHAR map). Each skill rolls its Characteristic's dice plus
+ * skill dice at each full 6-point threshold.
  */
 const raw: Omit<Skill, "id">[] = [
   // INT, analysis and planning. High INT skill use marks you as someone who sees structure, and structure-aware individuals are logged.
