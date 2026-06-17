@@ -4,8 +4,29 @@ import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
 import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore, type MapToken } from "@/lib/stores/tokensStore";
+import { useRollLog, type RollEntry } from "@/lib/stores/rollLog";
+import type { OutcomeBand } from "@/game/dice";
 
 export interface PresenceMember { userId: string; email?: string }
+
+/** roll_log row -> RollEntry. The structured pool/outcome meta rides in `pool` jsonb. */
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+function mapRollRow(r: any): RollEntry {
+  const meta = (r.pool ?? {}) as { pool?: number; difficulty?: number; band?: OutcomeBand; bandLabel?: string };
+  return {
+    id: r.id,
+    intent: r.intent ?? "",
+    pool: meta.pool ?? (r.results?.length ?? 0),
+    values: r.results ?? [],
+    successes: r.successes ?? 0,
+    difficulty: meta.difficulty ?? 0,
+    net: r.net_band ?? 0,
+    band: meta.band ?? "success",
+    bandLabel: meta.bandLabel ?? "",
+    actorId: r.actor_id ?? undefined,
+    createdAt: r.created_at ?? new Date().toISOString(),
+  };
+}
 
 /**
  * useCampaignSync, binds the region + tokens stores to a campaign's Supabase
@@ -21,10 +42,12 @@ export function useCampaignSync(campaignId: string | null) {
   React.useEffect(() => {
     const region = useRegionStore.getState();
     const tokens = useTokensStore.getState();
+    const rolls = useRollLog.getState();
 
     if (!supabase || !campaignId) {
       region.setRemote(null);
       tokens.setRemote(null);
+      rolls.setRemote(null);
       return;
     }
     const db = supabase;
@@ -47,13 +70,29 @@ export function useCampaignSync(campaignId: string | null) {
         void db.from("tokens").delete().eq("id", id);
       },
     });
+    rolls.setRemote({
+      add: (e) => {
+        void db.from("roll_log").insert({
+          id: e.id,
+          campaign_id: campaignId,
+          actor_id: user?.id ?? null,
+          intent: e.intent,
+          pool: { pool: e.pool, difficulty: e.difficulty, band: e.band, bandLabel: e.bandLabel },
+          results: e.values,
+          successes: e.successes,
+          net_band: e.net,
+          created_at: e.createdAt,
+        });
+      },
+    });
 
     // ---- initial hydrate ----
     (async () => {
-      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }] = await Promise.all([
+      const [{ data: heatRows }, { data: pressRows }, { data: tokenRows }, { data: rollRows }] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
+        db.from("roll_log").select("*").eq("campaign_id", campaignId).order("created_at", { ascending: false }).limit(50),
       ]);
       if (cancelled) return;
       useRegionStore.getState().hydrate(
@@ -62,6 +101,7 @@ export function useCampaignSync(campaignId: string | null) {
       );
       /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
       useTokensStore.getState().hydrate((tokenRows ?? []).map((r: any) => ({ id: r.id, label: r.label, x: r.x, y: r.y, characterId: r.character_id } as MapToken)));
+      useRollLog.getState().hydrate((rollRows ?? []).map(mapRollRow));
     })();
 
     // ---- realtime channel: postgres changes + presence ----
@@ -91,6 +131,9 @@ export function useCampaignSync(campaignId: string | null) {
           useTokensStore.getState().applyRemoteUpsert({ id: r.id, label: r.label, x: r.x, y: r.y, characterId: r.character_id });
         }
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "roll_log", filter }, (p) => {
+        useRollLog.getState().applyRemoteAdd(mapRollRow(p.new));
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -104,6 +147,7 @@ export function useCampaignSync(campaignId: string | null) {
       cancelled = true;
       useRegionStore.getState().setRemote(null);
       useTokensStore.getState().setRemote(null);
+      useRollLog.getState().setRemote(null);
       void db.removeChannel(channel);
     };
   }, [campaignId, user?.id, user?.email]);

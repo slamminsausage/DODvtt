@@ -8,6 +8,8 @@ import { useCharacters } from "@/lib/characters/hooks";
 import { useRegionStore, locationHeat } from "@/lib/stores/regionStore";
 import { LOCATIONS_BY_ID } from "@/content/data/regions";
 import { useRollLog } from "@/lib/stores/rollLog";
+import { useActiveCampaign } from "@/lib/campaigns/hooks";
+import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 
 /** System Complexity Tiers (core rules): the opposition's base dice pool. */
 const SYSTEM_TIERS = [
@@ -27,6 +29,15 @@ export function ResolutionPage() {
   const { data: characters = [] } = useCharacters();
   const region = useRegionStore();
   const log = useRollLog();
+  const { campaignId } = useActiveCampaign();
+  const { online } = useCampaignSync(campaignId);
+
+  // Attribute a roll to its operator when shared; own / local rolls stay unlabelled.
+  const actorLabel = (id?: string) => {
+    if (!id) return null;
+    const member = online.find((o) => o.userId === id);
+    return member?.email?.split("@")[0] ?? "operator";
+  };
 
   const [intent, setIntent] = React.useState("");
   const [charId, setCharId] = React.useState("");
@@ -189,21 +200,32 @@ export function ResolutionPage() {
         {/* Roll log */}
         <div style={{ position: "sticky", top: "var(--space-7)" }}>
           <Panel tone="dark" title="Roll Log" label={`${log.entries.length}`}>
+            <div style={{ marginBottom: "var(--space-3)" }}>
+              {campaignId ? (
+                <Tag variant="engine" dot size="sm">Shared · {online.length || 1} online</Tag>
+              ) : (
+                <Tag variant="warn" size="sm">Solo · local</Tag>
+              )}
+            </div>
             {log.entries.length === 0 ? (
               <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No rolls yet.</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", maxHeight: 520, overflowY: "auto" }}>
-                {log.entries.map((e) => (
-                  <div key={e.id} style={{ borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-3)" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                      <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{e.intent}</span>
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: e.net >= 0 ? "var(--status-ok)" : "var(--heat-400)", whiteSpace: "nowrap" }}>{e.net >= 0 ? `+${e.net}` : e.net}</span>
+                {log.entries.map((e) => {
+                  const who = actorLabel(e.actorId);
+                  return (
+                    <div key={e.id} style={{ borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-3)" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                        <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{e.intent}</span>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: e.net >= 0 ? "var(--status-ok)" : "var(--heat-400)", whiteSpace: "nowrap" }}>{e.net >= 0 ? `+${e.net}` : e.net}</span>
+                      </div>
+                      <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: 2 }}>
+                        {who && <span style={{ color: "var(--signal-amber)" }}>{who} · </span>}
+                        {e.pool}d6 → {e.successes} SUX vs {e.difficulty} · {e.bandLabel}
+                      </div>
                     </div>
-                    <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: 2 }}>
-                      {e.pool}d6 → {e.successes} SUX vs {e.difficulty} · {e.bandLabel}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
                 <Button size="sm" variant="ghost" onClick={log.clear}>Clear Log</Button>
               </div>
             )}

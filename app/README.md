@@ -86,9 +86,12 @@ Two load-bearing decisions:
   & Count → Resolve Outcome (bands via `outcomeBand`) → Move Systems (push Heat
   onto the selected map location) → World Responds, with a persisted roll log.
 - **Phase 5, Live multiplayer VTT** ✅ campaigns (create / join by code, member
-  roster), realtime sync of map Heat / Pressure / tokens via Supabase
-  postgres_changes, Presence ("N online"), and movable tokens you can drag on
-  the shared disc. Cloud-only: activates with a configured Supabase project +
-  the `0002_multiplayer.sql` migration; Local Mode shows a notice and stays
-  solo. Migration `0002` adds the join code, broadens RLS from owner to
-  campaign member, and enables Realtime on the shared tables.
+  roster), realtime sync of map Heat / Pressure / tokens **and the Golden Loop
+  roll feed** via Supabase postgres_changes, Presence ("N online"), and movable
+  tokens you can drag on the shared disc. Every roll from the Resolution page
+  write-throughs to the campaign's `roll_log` and lands in every player's feed,
+  attributed to the operator who made it (own / local rolls stay unlabelled).
+  Cloud-only: activates with a configured Supabase project + the
+  `0002_multiplayer.sql` migration; Local Mode shows a notice and stays solo.
+  Migration `0002` adds the join code, broadens RLS from owner to campaign
+  member, and enables Realtime on the shared tables (`roll_log` included).
