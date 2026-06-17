@@ -3,6 +3,7 @@ import { Panel, Button, Stamp, Tag } from "@/ui";
 import { MapDisc } from "./MapDisc";
 import { DetailPanel, RegionLedger, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
+import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
 import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore } from "@/lib/stores/tokensStore";
@@ -12,14 +13,14 @@ import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
-type Tab = "region" | "encounter";
+type Tab = "region" | "battlemap" | "encounter";
 
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
   const { heat, selected, select, reset } = useRegionStore();
   const { campaignId } = useActiveCampaign();
-  const { online } = useCampaignSync(campaignId);
+  const { online, status } = useCampaignSync(campaignId);
 
   return (
     <div style={{ maxWidth: "var(--w-wide)" }}>
@@ -30,17 +31,22 @@ export function GmMapPage() {
         </div>
         <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center" }}>
           {campaignId ? (
-            <Tag variant="engine" dot size="sm">Live · {online.length || 1} online</Tag>
+            status === "live" ? (
+              <Tag variant="engine" dot size="sm">Live · {online.length || 1} online</Tag>
+            ) : (
+              <Tag variant="warn" dot size="sm">{status === "reconnecting" ? "Reconnecting…" : "Connecting…"}</Tag>
+            )
           ) : (
             <Tag variant="warn" size="sm">Solo · local</Tag>
           )}
           <Button variant={tab === "region" ? "primary" : "secondary"} onClick={() => setTab("region")}>Region Map</Button>
+          <Button variant={tab === "battlemap" ? "primary" : "secondary"} onClick={() => setTab("battlemap")}>Battlemap</Button>
           <Button variant={tab === "encounter" ? "primary" : "secondary"} onClick={() => setTab("encounter")}>Encounter</Button>
         </div>
       </div>
 
       {tab === "region" ? (
-        <div style={{ display: "grid", gridTemplateColumns: "300px 1fr 360px", gap: "var(--space-5)", alignItems: "start" }}>
+        <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "300px 1fr 360px", gap: "var(--space-5)", alignItems: "start" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
             <Panel tone="dark" title="Regions" label="Derived Heat">
               <RegionLedger />
@@ -51,9 +57,11 @@ export function GmMapPage() {
           </div>
 
           <Panel tone="void" bodyStyle={{ padding: "var(--space-4)" }}>
-            <MapDisc heat={heat} selected={selected} onSelect={select} size={620}>
-              <TokenLayer />
-            </MapDisc>
+            <div className="dod-scroll-x">
+              <MapDisc heat={heat} selected={selected} onSelect={select} size={620}>
+                <TokenLayer />
+              </MapDisc>
+            </div>
             <div className="dod-scanlines" style={{ marginTop: "var(--space-4)", padding: "var(--space-4)", background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)" }}>
               <div style={{ position: "relative", zIndex: 2 }}><Telemetry /></div>
             </div>
@@ -63,6 +71,8 @@ export function GmMapPage() {
             <DetailPanel />
           </Panel>
         </div>
+      ) : tab === "battlemap" ? (
+        <Battlemap />
       ) : (
         <CombatTracker />
       )}
@@ -78,8 +88,8 @@ function PosseLedger() {
       <span className="dod-label">{label}</span>
       <span style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
         <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color, minWidth: 22, textAlign: "center" }}>{value}</span>
-        <Button size="sm" variant="secondary" onClick={onMinus}>−</Button>
-        <Button size="sm" variant="secondary" onClick={onPlus}>+</Button>
+        <Button size="sm" variant="secondary" aria-label={`Decrease ${label}`} onClick={onMinus}>−</Button>
+        <Button size="sm" variant="secondary" aria-label={`Increase ${label}`} onClick={onPlus}>+</Button>
       </span>
     </div>
   );
@@ -129,7 +139,7 @@ function TokenControls() {
         {Object.values(tokens).map((t) => (
           <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "4px 0", borderBottom: "1px solid var(--ink-800)" }}>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{t.label}</span>
-            <Button size="sm" variant="ghost" onClick={() => remove(t.id)}>✕</Button>
+            <Button size="sm" variant="ghost" aria-label={`Remove token ${t.label}`} onClick={() => remove(t.id)}>✕</Button>
           </div>
         ))}
       </div>

@@ -85,10 +85,10 @@ export function DetailPanel() {
         <HeatGauge value={v} region={loc.name} />
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
           <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", marginRight: "2px" })}>Adjust</span>
-          <Button size="sm" variant="secondary" onClick={() => bumpHeat(selected, -5)}>−5</Button>
-          <Button size="sm" variant="secondary" onClick={() => bumpHeat(selected, -1)}>−1</Button>
-          <Button size="sm" variant="danger" onClick={() => bumpHeat(selected, +1)}>+1</Button>
-          <Button size="sm" variant="danger" onClick={() => bumpHeat(selected, +5)}>+5</Button>
+          <Button size="sm" variant="secondary" aria-label={`Lower Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, -5)}>−5</Button>
+          <Button size="sm" variant="secondary" aria-label={`Lower Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, -1)}>−1</Button>
+          <Button size="sm" variant="danger" aria-label={`Raise Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, +1)}>+1</Button>
+          <Button size="sm" variant="danger" aria-label={`Raise Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, +5)}>+5</Button>
         </div>
       </div>
 
@@ -102,7 +102,7 @@ export function DetailPanel() {
               <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
                 <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
                 <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-                  <Button size="sm" variant="secondary" onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
+                  <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
                   <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
                   {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
                 </div>

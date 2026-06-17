@@ -8,6 +8,8 @@ import { useCharacters } from "@/lib/characters/hooks";
 import { useRegionStore, locationHeat } from "@/lib/stores/regionStore";
 import { LOCATIONS_BY_ID } from "@/content/data/regions";
 import { useRollLog } from "@/lib/stores/rollLog";
+import { useActiveCampaign } from "@/lib/campaigns/hooks";
+import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 
 /** System Complexity Tiers (core rules): the opposition's base dice pool. */
 const SYSTEM_TIERS = [
@@ -27,6 +29,15 @@ export function ResolutionPage() {
   const { data: characters = [] } = useCharacters();
   const region = useRegionStore();
   const log = useRollLog();
+  const { campaignId } = useActiveCampaign();
+  const { online, status } = useCampaignSync(campaignId);
+
+  // Attribute a roll to its operator when shared; own / local rolls stay unlabelled.
+  const actorLabel = (id?: string) => {
+    if (!id) return null;
+    const member = online.find((o) => o.userId === id);
+    return member?.email?.split("@")[0] ?? "operator";
+  };
 
   const [intent, setIntent] = React.useState("");
   const [charId, setCharId] = React.useState("");
@@ -81,7 +92,7 @@ export function ResolutionPage() {
       <Stamp color="rust" size="sm">Resolution</Stamp>
       <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-6)" }}>The Golden Loop</h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: "var(--space-6)", alignItems: "start" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1fr 360px", gap: "var(--space-6)", alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)" }}>
           {/* 1, Declare Intent */}
           <Panel tone="dark" title="Declare Intent" label="Step 1">
@@ -119,7 +130,7 @@ export function ResolutionPage() {
               </Row>
               {untrained && <Tag variant="warn" size="sm" dot>Untrained · rolls at disadvantage (roll twice, keep worse)</Tag>}
               <Row label="Modifier dice">
-                <Stepperish value={mods} onChange={setMods} min={-5} max={6} />
+                <Stepperish value={mods} onChange={setMods} min={-5} max={6} label="modifier dice" />
               </Row>
               <Divider label="Opposition · System Pool" tone="accent" />
               <Row label="Complexity">
@@ -128,7 +139,7 @@ export function ResolutionPage() {
                 </select>
               </Row>
               <Row label="Opposition mod dice (Heat, Pressure)">
-                <Stepperish value={oppMods} onChange={setOppMods} min={0} max={8} />
+                <Stepperish value={oppMods} onChange={setOppMods} min={0} max={8} label="opposition mod dice" />
               </Row>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)" }}>POOL vs OPPOSITION</span>
@@ -189,21 +200,36 @@ export function ResolutionPage() {
         {/* Roll log */}
         <div style={{ position: "sticky", top: "var(--space-7)" }}>
           <Panel tone="dark" title="Roll Log" label={`${log.entries.length}`}>
+            <div style={{ marginBottom: "var(--space-3)" }}>
+              {campaignId ? (
+                status === "live" ? (
+                  <Tag variant="engine" dot size="sm">Shared · {online.length || 1} online</Tag>
+                ) : (
+                  <Tag variant="warn" dot size="sm">{status === "reconnecting" ? "Reconnecting…" : "Connecting…"}</Tag>
+                )
+              ) : (
+                <Tag variant="warn" size="sm">Solo · local</Tag>
+              )}
+            </div>
             {log.entries.length === 0 ? (
               <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No rolls yet.</p>
             ) : (
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)", maxHeight: 520, overflowY: "auto" }}>
-                {log.entries.map((e) => (
-                  <div key={e.id} style={{ borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-3)" }}>
-                    <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                      <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{e.intent}</span>
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: e.net >= 0 ? "var(--status-ok)" : "var(--heat-400)", whiteSpace: "nowrap" }}>{e.net >= 0 ? `+${e.net}` : e.net}</span>
+                {log.entries.map((e) => {
+                  const who = actorLabel(e.actorId);
+                  return (
+                    <div key={e.id} style={{ borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-3)" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                        <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{e.intent}</span>
+                        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: e.net >= 0 ? "var(--status-ok)" : "var(--heat-400)", whiteSpace: "nowrap" }}>{e.net >= 0 ? `+${e.net}` : e.net}</span>
+                      </div>
+                      <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: 2 }}>
+                        {who && <span style={{ color: "var(--signal-amber)" }}>{who} · </span>}
+                        {e.pool}d6 → {e.successes} SUX vs {e.difficulty} · {e.bandLabel}
+                      </div>
                     </div>
-                    <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: 2 }}>
-                      {e.pool}d6 → {e.successes} SUX vs {e.difficulty} · {e.bandLabel}
-                    </div>
-                  </div>
-                ))}
+                  );
+                })}
                 <Button size="sm" variant="ghost" onClick={log.clear}>Clear Log</Button>
               </div>
             )}
@@ -233,12 +259,12 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
   );
 }
 
-function Stepperish({ value, onChange, min, max }: { value: number; onChange: (v: number) => void; min: number; max: number }) {
+function Stepperish({ value, onChange, min, max, label }: { value: number; onChange: (v: number) => void; min: number; max: number; label?: string }) {
   return (
     <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-      <Button size="sm" variant="secondary" onClick={() => onChange(Math.max(min, value - 1))}>−</Button>
+      <Button size="sm" variant="secondary" aria-label={label ? `Decrease ${label}` : "Decrease"} onClick={() => onChange(Math.max(min, value - 1))}>−</Button>
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-title)", color: "var(--bone-50)", minWidth: 32, textAlign: "center" }}>{value > 0 ? `+${value}` : value}</span>
-      <Button size="sm" variant="secondary" onClick={() => onChange(Math.min(max, value + 1))}>+</Button>
+      <Button size="sm" variant="secondary" aria-label={label ? `Increase ${label}` : "Increase"} onClick={() => onChange(Math.min(max, value + 1))}>+</Button>
     </div>
   );
 }

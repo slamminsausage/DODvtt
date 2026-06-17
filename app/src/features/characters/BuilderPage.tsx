@@ -137,7 +137,7 @@ export function BuilderPage() {
         {id ? "Edit Gunslinger" : "Build a Gunslinger"}
       </h1>
 
-      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
+      <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
           {/* Identity */}
           <Panel tone="dark" title="Identity" label="Required">
@@ -190,8 +190,8 @@ export function BuilderPage() {
                   <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-display-s)", color: "var(--bone-50)", lineHeight: 1 }}>{stats[c.abbr]}</span>
                   <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)" }}>{diceFor(stats[c.abbr])}d6</span>
                   <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
-                    <Stepper disabled={!canLower(stats, c.abbr)} onClick={() => setStat(c.abbr, -1)}>−</Stepper>
-                    <Stepper disabled={!canRaise(stats, c.abbr)} onClick={() => setStat(c.abbr, +1)}>+</Stepper>
+                    <Stepper label={`Lower ${c.name}`} disabled={!canLower(stats, c.abbr)} onClick={() => setStat(c.abbr, -1)}>−</Stepper>
+                    <Stepper label={`Raise ${c.name}`} disabled={!canRaise(stats, c.abbr)} onClick={() => setStat(c.abbr, +1)}>+</Stepper>
                   </div>
                 </div>
               ))}
@@ -233,8 +233,8 @@ export function BuilderPage() {
                     </span>
                     <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
                       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 58, textAlign: "right" }}>{pts}p · +{skillDice(pts)}d6</span>
-                      <Stepper disabled={pts <= floor} onClick={() => bumpSkill(s.name, -POINTS_PER_DIE)}>−</Stepper>
-                      <Stepper disabled={pts >= MAX_SKILL_POINTS_AT_CREATION || additionalRemaining < POINTS_PER_DIE} onClick={() => bumpSkill(s.name, +POINTS_PER_DIE)}>+</Stepper>
+                      <Stepper label={`Lower ${s.name}`} disabled={pts <= floor} onClick={() => bumpSkill(s.name, -POINTS_PER_DIE)}>−</Stepper>
+                      <Stepper label={`Raise ${s.name}`} disabled={pts >= MAX_SKILL_POINTS_AT_CREATION || additionalRemaining < POINTS_PER_DIE} onClick={() => bumpSkill(s.name, +POINTS_PER_DIE)}>+</Stepper>
                     </span>
                   </div>
                 );
@@ -294,7 +294,7 @@ export function BuilderPage() {
                     <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
-                    <Stepper onClick={() => removeGear(g.id)}>✕</Stepper>
+                    <Stepper label={`Remove ${g.name}`} onClick={() => removeGear(g.id)}>✕</Stepper>
                   </div>
                 ))}
               </div>
@@ -377,9 +377,9 @@ function Select({ value, options, labels, onChange }: { value: string; options: 
   );
 }
 
-function Stepper({ children, onClick, disabled }: { children: React.ReactNode; onClick: () => void; disabled?: boolean }) {
+function Stepper({ children, onClick, disabled, label }: { children: React.ReactNode; onClick: () => void; disabled?: boolean; label?: string }) {
   return (
-    <button onClick={onClick} disabled={disabled} style={{
+    <button onClick={onClick} disabled={disabled} aria-label={label} title={label} style={{
       width: 24, height: 24, display: "grid", placeItems: "center",
       background: disabled ? "var(--ink-900)" : "var(--ink-800)",
       border: "1px solid var(--ink-600)", color: disabled ? "var(--text-faint)" : "var(--bone-100)",

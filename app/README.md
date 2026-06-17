@@ -86,9 +86,24 @@ Two load-bearing decisions:
   & Count → Resolve Outcome (bands via `outcomeBand`) → Move Systems (push Heat
   onto the selected map location) → World Responds, with a persisted roll log.
 - **Phase 5, Live multiplayer VTT** ✅ campaigns (create / join by code, member
-  roster), realtime sync of map Heat / Pressure / tokens via Supabase
-  postgres_changes, Presence ("N online"), and movable tokens you can drag on
-  the shared disc. Cloud-only: activates with a configured Supabase project +
-  the `0002_multiplayer.sql` migration; Local Mode shows a notice and stays
-  solo. Migration `0002` adds the join code, broadens RLS from owner to
-  campaign member, and enables Realtime on the shared tables.
+  roster), realtime sync of map Heat / Pressure / tokens, **the Golden Loop roll
+  feed, and the encounter tracker** via Supabase postgres_changes, Presence ("N
+  online"), and movable tokens you can drag on the shared disc. Every roll from
+  the Resolution page write-throughs to the campaign's `roll_log` and lands in
+  every player's feed, attributed to the operator who made it (own / local rolls
+  stay unlabelled). The initiative order / Grit / Wounds tracker is shared GM
+  state (`combat_state`, one jsonb row per campaign, last-write-wins) that now
+  also survives tab switches. Cloud-only: activates with a configured Supabase
+  project + the migrations; Local Mode shows a notice and stays solo. Migration
+  `0002` adds the join code, broadens RLS from owner to campaign member, and
+  enables Realtime on the shared tables (`roll_log` included); `0003` adds the
+  shared `combat_state`.
+- **Phase 5.2, Shared tactical battlemap** ✅ a Battlemap tab on the GM console:
+  upload a map image, set an adjustable grid, drag tokens that snap to cell
+  centres, and measure distance in cells / feet. Multiplayer: grid settings and
+  tokens sync via `battlemap_state` (one jsonb row per campaign, last-write-wins;
+  token drags write through once, on drop). The map image is too large for a
+  realtime row, so it lives in a public `battlemaps` Storage bucket keyed by
+  campaign id, with member-scoped write policies; the row carries only its URL.
+  Migration `0004` adds the table, the bucket, and the Storage RLS. Local Mode
+  keeps the map as a browser-local data URL.
