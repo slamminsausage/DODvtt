@@ -3,6 +3,7 @@ import { Panel, Button, Stamp, Tag } from "@/ui";
 import { MapDisc } from "./MapDisc";
 import { DetailPanel, RegionLedger, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
+import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
 import { useRegionStore } from "@/lib/stores/regionStore";
 import { useTokensStore } from "@/lib/stores/tokensStore";
@@ -12,7 +13,7 @@ import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
-type Tab = "region" | "encounter";
+type Tab = "region" | "battlemap" | "encounter";
 
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
@@ -39,6 +40,7 @@ export function GmMapPage() {
             <Tag variant="warn" size="sm">Solo · local</Tag>
           )}
           <Button variant={tab === "region" ? "primary" : "secondary"} onClick={() => setTab("region")}>Region Map</Button>
+          <Button variant={tab === "battlemap" ? "primary" : "secondary"} onClick={() => setTab("battlemap")}>Battlemap</Button>
           <Button variant={tab === "encounter" ? "primary" : "secondary"} onClick={() => setTab("encounter")}>Encounter</Button>
         </div>
       </div>
@@ -67,6 +69,8 @@ export function GmMapPage() {
             <DetailPanel />
           </Panel>
         </div>
+      ) : tab === "battlemap" ? (
+        <Battlemap />
       ) : (
         <CombatTracker />
       )}
