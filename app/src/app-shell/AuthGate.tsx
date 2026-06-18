@@ -17,17 +17,45 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
+const inputStyle: React.CSSProperties = {
+  background: "var(--ink-void)",
+  border: "1px solid var(--ink-600)",
+  color: "var(--bone-50)",
+  padding: "var(--space-3) var(--space-4)",
+  fontFamily: "var(--font-mono)",
+  fontSize: "var(--fs-body-s)",
+};
+
 function SignIn() {
-  const { signInWithEmail } = useAuth();
+  const { signIn, signUp } = useAuth();
+  const [mode, setMode] = React.useState<"signin" | "signup">("signin");
   const [email, setEmail] = React.useState("");
-  const [sent, setSent] = React.useState(false);
+  const [password, setPassword] = React.useState("");
+  const [confirm, setConfirm] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
+  const [done, setDone] = React.useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const { error } = await signInWithEmail(email);
-    if (error) setError(error);
-    else setSent(true);
+    setError(null);
+    if (mode === "signup") {
+      if (password !== confirm) { setError("Passwords do not match."); return; }
+      if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
+      const { error } = await signUp(email, password);
+      if (error) setError(error);
+      else setDone(true);
+    } else {
+      const { error } = await signIn(email, password);
+      if (error) setError(error);
+    }
+  }
+
+  function switchMode(next: "signin" | "signup") {
+    setMode(next);
+    setError(null);
+    setDone(false);
+    setPassword("");
+    setConfirm("");
   }
 
   return (
@@ -35,10 +63,16 @@ function SignIn() {
       <div style={{ width: 380 }}>
         <Stamp color="rust" size="sm">Access Control</Stamp>
         <h1 style={{ fontSize: "var(--fs-display-s)", margin: "var(--space-4) 0 var(--space-5)" }}>Field Companion</h1>
-        <Panel tone="dark" label="Consensus Interface">
-          {sent ? (
+        <Panel tone="dark" label={mode === "signin" ? "Operator Sign-In" : "Create Account"}>
+          {done ? (
             <p style={{ fontFamily: "var(--font-body)", color: "var(--text-body)" }}>
-              A sign-in link has been dispatched to <strong>{email}</strong>. Check your inbox.
+              Account created. Check your inbox to confirm <strong>{email}</strong>, then{" "}
+              <button
+                onClick={() => switchMode("signin")}
+                style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit" }}
+              >
+                sign in
+              </button>.
             </p>
           ) : (
             <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -47,20 +81,53 @@ function SignIn() {
                 id="email"
                 type="email"
                 required
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="operator@the-dry"
-                style={{
-                  background: "var(--ink-void)",
-                  border: "1px solid var(--ink-600)",
-                  color: "var(--bone-50)",
-                  padding: "var(--space-3) var(--space-4)",
-                  fontFamily: "var(--font-mono)",
-                  fontSize: "var(--fs-body-s)",
-                }}
+                style={inputStyle}
               />
+              <label className="dod-label" htmlFor="password">Password</label>
+              <input
+                id="password"
+                type="password"
+                required
+                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                style={inputStyle}
+              />
+              {mode === "signup" && (
+                <>
+                  <label className="dod-label" htmlFor="confirm">Confirm Password</label>
+                  <input
+                    id="confirm"
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    value={confirm}
+                    onChange={(e) => setConfirm(e.target.value)}
+                    style={inputStyle}
+                  />
+                </>
+              )}
               {error && <span style={{ color: "var(--heat-400)", fontSize: "var(--fs-body-s)" }}>{error}</span>}
-              <Button type="submit">Request Link</Button>
+              <Button type="submit">{mode === "signin" ? "Sign In" : "Create Account"}</Button>
+              <p style={{ margin: 0, fontSize: "var(--fs-body-s)", fontFamily: "var(--font-body)", color: "var(--text-muted)", textAlign: "center" }}>
+                {mode === "signin" ? (
+                  <>No account?{" "}
+                    <button type="button" onClick={() => switchMode("signup")} style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>
+                      Create one
+                    </button>
+                  </>
+                ) : (
+                  <>Already have an account?{" "}
+                    <button type="button" onClick={() => switchMode("signin")} style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </p>
             </form>
           )}
         </Panel>

@@ -8,7 +8,8 @@ interface AuthState {
   loading: boolean;
   /** True when running without a backend, everything stays on this device. */
   localOnly: boolean;
-  signInWithEmail: (email: string) => Promise<{ error: string | null }>;
+  signIn: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string) => Promise<{ error: string | null }>;
   signOut: () => Promise<void>;
 }
 
@@ -41,12 +42,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     loading,
     localOnly: !isCloudEnabled,
-    async signInWithEmail(email: string) {
+    async signIn(email: string, password: string) {
       if (!supabase) return { error: null };
-      const { error } = await supabase.auth.signInWithOtp({
-        email,
-        options: { emailRedirectTo: window.location.origin },
-      });
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      return { error: error?.message ?? null };
+    },
+    async signUp(email: string, password: string) {
+      if (!supabase) return { error: null };
+      const { error } = await supabase.auth.signUp({ email, password });
       return { error: error?.message ?? null };
     },
     async signOut() {
