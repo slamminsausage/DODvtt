@@ -14,7 +14,7 @@ export function CodexPage() {
   const active = chapters.find((c) => c.id === chapterId) ?? chapters[0];
 
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: "var(--space-8)", alignItems: "start" }}>
+    <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: "var(--space-8)", alignItems: "start" }}>
       <nav style={{ position: "sticky", top: "var(--space-7)", display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
         <BrandMark size={76} opacity={0.28} style={{ marginBottom: "var(--space-3)" }} />
         <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>{CODEX.meta.code}</div>

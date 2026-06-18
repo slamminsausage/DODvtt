@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, StatBlock, DicePool, HeatGauge } from "@/ui";
 import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
-import { rollPool, scoreSuccesses } from "@/game/dice";
+import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { HEAT_CAP } from "@/game/heat";
 import { applyConsumable } from "@/game/consumables";
@@ -11,6 +11,9 @@ import {
 } from "@/game/progression";
 import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME } from "@/content/data";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
+import { useRollLog } from "@/lib/stores/rollLog";
+import { useTableStore } from "@/lib/stores/tableStore";
+import { toast } from "@/lib/stores/toastStore";
 import type { Character } from "@/lib/characters/schema";
 import type { GearCondition, GearCategory } from "@/content/schema/world";
 
@@ -39,10 +42,16 @@ export function SheetPage() {
   const navigate = useNavigate();
   const { data: pc, isLoading } = useCharacter(id);
   const save = useSaveCharacter();
+  const rollLog = useRollLog();
+  const { sceneHeat, bumpSceneHeat, setSceneHeat } = useTableStore();
 
   const [roll, setRoll] = React.useState<Roll | null>(null);
-  const [heat, setHeat] = React.useState(8);
   const [useMsg, setUseMsg] = React.useState<string | null>(null);
+
+  // Surface save errors as toasts rather than silently failing.
+  React.useEffect(() => {
+    if (save.isError) toast.error(`Save failed: ${save.error instanceof Error ? save.error.message : "unknown error"}`);
+  }, [save.isError, save.error]);
 
   if (isLoading) return <span className="dod-label">Loading sheet…</span>;
   if (!pc) {
@@ -54,21 +63,43 @@ export function SheetPage() {
     );
   }
 
-  const woundPenalty = pc.wounds >= 2 ? 1 : 0; // W2: −1d6 to all pools
+  const woundPenalty = pc.wounds >= 2 ? 1 : 0;
   const mortal = pc.wounds >= 3;
 
   /** Roll a pool; untrained skills roll the Characteristic pool at disadvantage. */
   const doRoll = (label: string, baseDice: number, disadv = false) => {
     const dice = Math.max(1, baseDice - woundPenalty);
-    const values = rollPool(dice);
+    let values: number[];
+    let sux: number;
+    let other: number[] | undefined;
+
     if (disadv) {
-      const other = rollPool(dice);
-      const a = scoreSuccesses(values), b = scoreSuccesses(other);
-      const worse = b < a ? other : values;
-      setRoll({ label, dice, values: worse, sux: scoreSuccesses(worse), disadv: true, other: worse === values ? other : values });
+      const poolA = rollPool(dice);
+      const poolB = rollPool(dice);
+      const suxA = scoreSuccesses(poolA), suxB = scoreSuccesses(poolB);
+      const worse = suxB < suxA ? poolB : poolA;
+      sux = scoreSuccesses(worse);
+      values = worse;
+      other = worse === poolA ? poolB : poolA;
     } else {
-      setRoll({ label, dice, values, sux: scoreSuccesses(values), disadv: false });
+      values = rollPool(dice);
+      sux = scoreSuccesses(values);
     }
+
+    setRoll({ label, dice, values, sux, disadv, other });
+
+    // Log to shared roll log so the table sees sheet rolls.
+    const outcome = outcomeBand(sux);
+    rollLog.add({
+      intent: label,
+      pool: dice,
+      values,
+      successes: sux,
+      difficulty: 0,
+      net: sux,
+      band: outcome.band,
+      bandLabel: outcome.label,
+    });
   };
 
   const patch = (changes: Partial<Character>) => save.mutate({ ...pc, ...changes });
@@ -83,11 +114,9 @@ export function SheetPage() {
     });
 
   const gritMax = hitsCapacity(pc.characteristics);
-  // Wound-adjusted ceiling (25% per Wound), the cap for Grit and restoration.
   const woundCeiling = Math.max(1, Math.floor(gritMax * (1 - 0.25 * pc.wounds)));
   const proficient = ROLE_PACKAGE_BY_NAME[pc.role ?? ""]?.skills ?? [];
 
-  /** Use a consumable: apply its effect, consume single-use items. */
   const applyGearConsumable = (g: Character["gear"][number]) => {
     const r = applyConsumable(g.name, { grit: Math.min(pc.grit, woundCeiling), ceiling: woundCeiling });
     setUseMsg(r.message);
@@ -95,8 +124,6 @@ export function SheetPage() {
     patch({ grit: r.grit, gear });
   };
 
-  // Which skills are eligible to receive earned skill points: proficient,
-  // already-invested, or adjacent to a skill that has reached 6+.
   const unlockedAdjacent = new Set<string>();
   for (const s of SKILLS) {
     if ((pc.skillPoints[s.name] ?? 0) >= POINTS_PER_DIE) for (const a of s.adjacent ?? []) unlockedAdjacent.add(a);
@@ -109,7 +136,6 @@ export function SheetPage() {
     if (pool <= 0) return;
     patch({ skillPoints: { ...pc.skillPoints, [name]: (pc.skillPoints[name] ?? 0) + 1 }, skillPointPool: pool - 1 });
   };
-
   const refundSkill = (name: string) => {
     const pts = pc.skillPoints[name] ?? 0;
     if (pts <= 0) return;
@@ -125,7 +151,6 @@ export function SheetPage() {
     patch({ bubbles: { ...pc.bubbles, [role]: next }, skillPointPool: Math.max(0, pool + (next - cur)) });
   };
 
-  // Primary / Secondary from bubble counts.
   const ranked = ROLES.map((r) => ({ role: r as string, n: pc.bubbles[r] ?? 0 })).sort((a, b) => b.n - a.n);
   const primaryRole = ranked[0]?.n > 0 ? ranked[0].role : pc.role;
   const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
@@ -156,9 +181,14 @@ export function SheetPage() {
             <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>Characteristics · click to roll</div>
             <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
               {CHARACTERISTICS.map((c) => (
-                <div key={c.abbr} onClick={() => doRoll(`${c.name} Check`, diceFor(pc.characteristics[c.abbr]))} style={{ cursor: "pointer" }}>
+                <button
+                  key={c.abbr}
+                  onClick={() => doRoll(`${c.name} Check`, diceFor(pc.characteristics[c.abbr]))}
+                  aria-label={`Roll ${c.name} (${pc.characteristics[c.abbr]})`}
+                  style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
+                >
                   <StatBlock abbr={c.abbr} value={pc.characteristics[c.abbr]} active={pc.characteristics[c.abbr] >= 16} />
-                </div>
+                </button>
               ))}
             </div>
             {woundPenalty > 0 && (
@@ -168,7 +198,7 @@ export function SheetPage() {
             )}
           </div>
 
-          {/* Skills, grouped by Characteristic */}
+          {/* Skills */}
           <Panel tone="dark" title="Skills" label={pool > 0 ? `${pool} SP to spend` : "Click to roll"}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 var(--space-6)" }}>
               {(["STR", "AGI", "INT", "WIL", "CHA", "TEC"] as CharAbbr[]).map((abbr) => (
@@ -257,7 +287,11 @@ export function SheetPage() {
                           {g.subtype === "Consumable"
                             ? <Button size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
                             : <span />}
-                          <button onClick={() => cycleGear(g.id)} style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}>
+                          <button
+                            onClick={() => cycleGear(g.id)}
+                            aria-label={`${g.name} condition: ${g.condition ?? g.durability}. Click to cycle.`}
+                            style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}
+                          >
                             <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
                           </button>
                         </React.Fragment>
@@ -301,7 +335,7 @@ export function SheetPage() {
                   </div>
                   <DicePool values={roll.values} size={32} />
                   <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>{outcomeText(roll.sux)}</div>
-                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { setHeat((h) => Math.min(HEAT_CAP, h + 2)); doRoll(roll.label, roll.dice + woundPenalty, roll.disadv); }}>Re-roll (+2 Heat)</Button>
+                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { bumpSceneHeat(2); doRoll(roll.label, roll.dice + woundPenalty, roll.disadv); }}>Re-roll (+2 Heat)</Button>
                 </div>
               ) : (
                 <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", padding: "var(--space-5) 0", textAlign: "center" }}>
@@ -331,12 +365,18 @@ export function SheetPage() {
                   {[1, 2, 3].map((w) => {
                     const filled = pc.wounds >= w;
                     const label = w === 1 ? "W1" : w === 2 ? "W2 · −1d6" : "W3 · MORTAL";
+                    const desc = w === 1 ? "Wound 1" : w === 2 ? "Wound 2 (−1d6 to all pools)" : "Wound 3 (Mortal — out of action)";
                     return (
-                      <button key={w} onClick={() => patch({ wounds: pc.wounds === w ? w - 1 : w })}
+                      <button
+                        key={w}
+                        onClick={() => patch({ wounds: pc.wounds === w ? w - 1 : w })}
+                        aria-label={`${desc}: ${filled ? "active, click to clear" : "inactive, click to set"}`}
+                        aria-pressed={filled}
                         style={{ flex: 1, padding: "var(--space-2)", textAlign: "center", cursor: "pointer",
                           background: filled ? (w === 3 ? "var(--heat-600, #7a2a1a)" : "rgba(181,71,31,0.25)") : "var(--ink-void)",
                           border: `1px solid ${filled ? "var(--heat-500)" : "var(--ink-600)"}`,
-                          color: filled ? "var(--bone-50)" : "var(--text-faint)", fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.08em" }}>
+                          color: filled ? "var(--bone-50)" : "var(--text-faint)", fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.08em" }}
+                      >
                         {label}
                       </button>
                     );
@@ -346,13 +386,14 @@ export function SheetPage() {
 
               <div>
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
-                  <span className="dod-label">Scene Heat · scratch</span>
+                  <span className="dod-label">Scene Heat</span>
                   <span style={{ display: "flex", gap: "var(--space-2)" }}>
-                    <Micro label="Lower Scene Heat" onClick={() => setHeat((h) => Math.max(0, h - 1))}>−</Micro>
-                    <Micro label="Raise Scene Heat" onClick={() => setHeat((h) => Math.min(HEAT_CAP, h + 1))}>+</Micro>
+                    <Micro label="Lower Scene Heat" onClick={() => bumpSceneHeat(-1)}>−</Micro>
+                    <Micro label="Raise Scene Heat" onClick={() => bumpSceneHeat(1)}>+</Micro>
+                    <Micro label="Reset Scene Heat to 8" onClick={() => setSceneHeat(8)}>↺</Micro>
                   </span>
                 </div>
-                <HeatGauge value={heat} region="Current Region" />
+                <HeatGauge value={sceneHeat} region="Current Region" />
               </div>
 
               <div>
@@ -373,7 +414,6 @@ export function SheetPage() {
 }
 
 function BubbleTrack({ value }: { value: number }) {
-  // Compact 30-bubble track in three bands of ten.
   return (
     <div style={{ display: "flex", gap: "2px", flexWrap: "wrap" }}>
       {Array.from({ length: ROLE_BUBBLE_CAP }).map((_, i) => {
@@ -401,9 +441,17 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
 }) {
   const [hover, setHover] = React.useState(false);
   return (
-    <div title={description} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: hover ? "var(--ink-800)" : "transparent", borderBottom: "1px solid var(--ink-800)", padding: "5px 6px", gap: "6px" }}
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}>
-      <button onClick={onRoll} style={{ display: "flex", alignItems: "center", gap: "7px", flex: 1, textAlign: "left", cursor: "pointer", background: "transparent", border: "none", padding: 0 }}>
+    <div
+      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: hover ? "var(--ink-800)" : "transparent", borderBottom: "1px solid var(--ink-800)", padding: "5px 6px", gap: "6px" }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+    >
+      <button
+        onClick={onRoll}
+        title={description}
+        aria-label={`Roll ${skill}: ${dice}d6${untrained ? " (untrained, disadvantage)" : ""}`}
+        style={{ display: "flex", alignItems: "center", gap: "7px", flex: 1, textAlign: "left", cursor: "pointer", background: "transparent", border: "none", padding: 0 }}
+      >
         <span style={{ width: 5, height: 5, background: proficient ? "var(--rust-500)" : points > 0 ? "var(--signal-amber-dim)" : "var(--ink-500)" }} />
         <span style={{ fontFamily: "var(--font-body)", fontWeight: proficient ? 600 : 400, fontSize: "var(--fs-body-s)", color: points > 0 ? "var(--bone-100)" : "var(--bone-400)" }}>{skill}</span>
       </button>

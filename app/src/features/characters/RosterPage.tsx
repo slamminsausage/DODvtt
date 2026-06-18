@@ -1,6 +1,8 @@
+import React from "react";
 import { useNavigate } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, Divider, StatBlock } from "@/ui";
 import { useCharacters, useSaveCharacter, useDeleteCharacter } from "@/lib/characters/hooks";
+import { toast } from "@/lib/stores/toastStore";
 import { PREGENS } from "@/content/data";
 import { CHAR_ABBRS } from "@/game/characteristics";
 import { hitsCapacity } from "@/game/pointbuy";
@@ -12,15 +14,50 @@ export function RosterPage() {
   const { data: characters = [], isLoading } = useCharacters();
   const save = useSaveCharacter();
   const del = useDeleteCharacter();
+  const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
 
   async function playPregen(p: Character) {
-    const copy: Character = { ...p, id: newId(), name: `${p.name}` };
-    const saved = await save.mutateAsync(copy);
-    navigate(`/characters/${saved.id}`);
+    try {
+      const copy: Character = { ...p, id: newId(), name: `${p.name}` };
+      const saved = await save.mutateAsync(copy);
+      navigate(`/characters/${saved.id}`);
+    } catch (err) {
+      toast.error(`Failed to copy pregen: ${err instanceof Error ? err.message : "unknown error"}`);
+    }
+  }
+
+  function requestDelete(id: string) {
+    setConfirmDeleteId(id);
+  }
+
+  function confirmDelete() {
+    if (!confirmDeleteId) return;
+    del.mutate(confirmDeleteId, {
+      onSuccess: () => toast.ok("Gunslinger removed."),
+      onError: (err) => toast.error(`Delete failed: ${err instanceof Error ? err.message : "unknown error"}`),
+    });
+    setConfirmDeleteId(null);
   }
 
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
+      {/* Delete confirmation dialog */}
+      {confirmDeleteId && (
+        <div role="dialog" aria-modal="true" aria-label="Confirm delete"
+          style={{ position: "fixed", inset: 0, zIndex: 8000, display: "grid", placeItems: "center", background: "rgba(0,0,0,0.7)", padding: "var(--space-7)" }}
+        >
+          <Panel tone="dark" label="Confirm">
+            <p style={{ fontFamily: "var(--font-body)", color: "var(--text-body)", marginBottom: "var(--space-5)" }}>
+              Remove this Gunslinger permanently? This cannot be undone.
+            </p>
+            <div style={{ display: "flex", gap: "var(--space-3)" }}>
+              <Button variant="danger" onClick={confirmDelete}>Delete</Button>
+              <Button variant="ghost" onClick={() => setConfirmDeleteId(null)}>Cancel</Button>
+            </div>
+          </Panel>
+        </div>
+      )}
+
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: "var(--space-6)", flexWrap: "wrap", gap: "var(--space-4)" }}>
         <div>
           <Stamp color="rust" size="sm">Roster</Stamp>
@@ -54,7 +91,7 @@ export function RosterPage() {
               <div style={{ display: "flex", gap: "var(--space-3)" }}>
                 <Button size="sm" onClick={() => navigate(`/characters/${c.id}`)}>Open Sheet</Button>
                 <Button size="sm" variant="secondary" onClick={() => navigate(`/characters/${c.id}/edit`)}>Edit</Button>
-                <Button size="sm" variant="ghost" onClick={() => del.mutate(c.id)}>Delete</Button>
+                <Button size="sm" variant="ghost" onClick={() => requestDelete(c.id)}>Delete</Button>
               </div>
             </Panel>
           ))}

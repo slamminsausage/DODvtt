@@ -81,6 +81,12 @@ code, kbd, samp { font-family: var(--font-mono); }
   .dod-responsive-grid {
     grid-template-columns: 1fr !important;
   }
+  .dod-hamburger {
+    display: flex !important;
+  }
+  .dod-desktop-nav {
+    display: none !important;
+  }
 }
 
 @media (max-width: 640px) {

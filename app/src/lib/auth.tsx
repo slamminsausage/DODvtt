@@ -9,7 +9,7 @@ interface AuthState {
   /** True when running without a backend, everything stays on this device. */
   localOnly: boolean;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
-  signUp: (email: string, password: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string) => Promise<{ error: string | null; needsConfirmation: boolean }>;
   signOut: () => Promise<void>;
 }
 
@@ -25,14 +25,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   React.useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setUser(data.session?.user ?? null);
-      setLoading(false);
-    });
+    // Use onAuthStateChange as the single source of truth. It fires INITIAL_SESSION
+    // on subscription so there is no separate getSession() race to worry about.
     const { data: sub } = supabase.auth.onAuthStateChange((_evt, s) => {
       setSession(s);
       setUser(s?.user ?? null);
+      setLoading(false);
     });
     return () => sub.subscription.unsubscribe();
   }, []);
@@ -42,15 +40,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     session,
     loading,
     localOnly: !isCloudEnabled,
-    async signIn(email: string, password: string) {
+    async signIn(email, password) {
       if (!supabase) return { error: null };
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       return { error: error?.message ?? null };
     },
-    async signUp(email: string, password: string) {
-      if (!supabase) return { error: null };
-      const { error } = await supabase.auth.signUp({ email, password });
-      return { error: error?.message ?? null };
+    async signUp(email, password) {
+      if (!supabase) return { error: null, needsConfirmation: false };
+      const { data, error } = await supabase.auth.signUp({ email, password });
+      if (error) return { error: error.message, needsConfirmation: false };
+      // If session is null, Supabase requires email confirmation before sign-in.
+      return { error: null, needsConfirmation: !data.session };
     },
     async signOut() {
       if (supabase) await supabase.auth.signOut();
