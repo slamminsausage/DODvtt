@@ -122,9 +122,18 @@ export function BuilderPage() {
   async function onSave() {
     if (!draft) return;
     const parsed = characterSchema.safeParse(draft);
-    if (!parsed.success) return;
-    const saved = await save.mutateAsync(parsed.data);
-    navigate(`/characters/${saved.id}`);
+    if (!parsed.success) {
+      // Validation errors are already shown in the preview panel.
+      return;
+    }
+    try {
+      const saved = await save.mutateAsync(parsed.data);
+      navigate(`/characters/${saved.id}`);
+    } catch (err) {
+      // Dynamic import avoids a hard dep cycle at module init time.
+      const { toast } = await import("@/lib/stores/toastStore");
+      toast.error(`Save failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    }
   }
 
   const nameError = draft.name.trim().length === 0;

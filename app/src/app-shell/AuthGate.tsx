@@ -3,7 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { Panel, Button, Stamp } from "@/ui";
 
 /**
- * AuthGate, requires a signed-in user before rendering children. In local-only
+ * AuthGate requires a signed-in user before rendering children. In local-only
  * mode (no Supabase env) a synthetic operator is always present, so the gate is
  * transparent.
  */
@@ -26,6 +26,16 @@ const inputStyle: React.CSSProperties = {
   fontSize: "var(--fs-body-s)",
 };
 
+const switchBtnStyle: React.CSSProperties = {
+  background: "none",
+  border: "none",
+  color: "var(--heat-400)",
+  cursor: "pointer",
+  padding: 0,
+  fontFamily: "inherit",
+  fontSize: "inherit",
+};
+
 function SignIn() {
   const { signIn, signUp } = useAuth();
   const [mode, setMode] = React.useState<"signin" | "signup">("signin");
@@ -33,7 +43,8 @@ function SignIn() {
   const [password, setPassword] = React.useState("");
   const [confirm, setConfirm] = React.useState("");
   const [error, setError] = React.useState<string | null>(null);
-  const [done, setDone] = React.useState(false);
+  const [submitting, setSubmitting] = React.useState(false);
+  const [needsConfirmation, setNeedsConfirmation] = React.useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -41,19 +52,28 @@ function SignIn() {
     if (mode === "signup") {
       if (password !== confirm) { setError("Passwords do not match."); return; }
       if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
-      const { error } = await signUp(email, password);
-      if (error) setError(error);
-      else setDone(true);
-    } else {
-      const { error } = await signIn(email, password);
-      if (error) setError(error);
+    }
+    setSubmitting(true);
+    try {
+      if (mode === "signup") {
+        const { error, needsConfirmation } = await signUp(email, password);
+        if (error) setError(error);
+        else if (needsConfirmation) setNeedsConfirmation(true);
+        // else: Supabase returned a session — AuthProvider picks it up and
+        // AuthGate re-renders automatically; no manual state needed.
+      } else {
+        const { error } = await signIn(email, password);
+        if (error) setError(error);
+      }
+    } finally {
+      setSubmitting(false);
     }
   }
 
   function switchMode(next: "signin" | "signup") {
     setMode(next);
     setError(null);
-    setDone(false);
+    setNeedsConfirmation(false);
     setPassword("");
     setConfirm("");
   }
@@ -64,15 +84,10 @@ function SignIn() {
         <Stamp color="rust" size="sm">Access Control</Stamp>
         <h1 style={{ fontSize: "var(--fs-display-s)", margin: "var(--space-4) 0 var(--space-5)" }}>Field Companion</h1>
         <Panel tone="dark" label={mode === "signin" ? "Operator Sign-In" : "Create Account"}>
-          {done ? (
+          {needsConfirmation ? (
             <p style={{ fontFamily: "var(--font-body)", color: "var(--text-body)" }}>
               Account created. Check your inbox to confirm <strong>{email}</strong>, then{" "}
-              <button
-                onClick={() => switchMode("signin")}
-                style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit" }}
-              >
-                sign in
-              </button>.
+              <button onClick={() => switchMode("signin")} style={switchBtnStyle}>sign in</button>.
             </p>
           ) : (
             <form onSubmit={submit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -111,21 +126,15 @@ function SignIn() {
                   />
                 </>
               )}
-              {error && <span style={{ color: "var(--heat-400)", fontSize: "var(--fs-body-s)" }}>{error}</span>}
-              <Button type="submit">{mode === "signin" ? "Sign In" : "Create Account"}</Button>
+              {error && <span role="alert" style={{ color: "var(--heat-400)", fontSize: "var(--fs-body-s)" }}>{error}</span>}
+              <Button type="submit" disabled={submitting}>
+                {submitting ? "Connecting…" : mode === "signin" ? "Sign In" : "Create Account"}
+              </Button>
               <p style={{ margin: 0, fontSize: "var(--fs-body-s)", fontFamily: "var(--font-body)", color: "var(--text-muted)", textAlign: "center" }}>
                 {mode === "signin" ? (
-                  <>No account?{" "}
-                    <button type="button" onClick={() => switchMode("signup")} style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>
-                      Create one
-                    </button>
-                  </>
+                  <>No account?{" "}<button type="button" onClick={() => switchMode("signup")} style={switchBtnStyle}>Create one</button></>
                 ) : (
-                  <>Already have an account?{" "}
-                    <button type="button" onClick={() => switchMode("signin")} style={{ background: "none", border: "none", color: "var(--heat-400)", cursor: "pointer", padding: 0, fontFamily: "inherit", fontSize: "inherit" }}>
-                      Sign in
-                    </button>
-                  </>
+                  <>Have an account?{" "}<button type="button" onClick={() => switchMode("signin")} style={switchBtnStyle}>Sign in</button></>
                 )}
               </p>
             </form>

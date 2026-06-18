@@ -33,16 +33,24 @@ const localRepo: CharacterRepository = {
     return all.find((c) => c.id === id) ?? null;
   },
   async save(character) {
-    const raw = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-    const next: Character = { ...character, updatedAt: new Date().toISOString() };
-    raw[next.id] = next;
-    localStorage.setItem(LS_KEY, JSON.stringify(raw));
-    return next;
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+      const next: Character = { ...character, updatedAt: new Date().toISOString() };
+      raw[next.id] = next;
+      localStorage.setItem(LS_KEY, JSON.stringify(raw));
+      return next;
+    } catch (err) {
+      throw new Error(`Failed to save character: ${err instanceof Error ? err.message : "storage unavailable or full"}`);
+    }
   },
   async remove(id) {
-    const raw = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
-    delete raw[id];
-    localStorage.setItem(LS_KEY, JSON.stringify(raw));
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_KEY) || "{}");
+      delete raw[id];
+      localStorage.setItem(LS_KEY, JSON.stringify(raw));
+    } catch (err) {
+      throw new Error(`Failed to remove character: ${err instanceof Error ? err.message : "storage unavailable"}`);
+    }
   },
 };
 

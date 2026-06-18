@@ -8,6 +8,7 @@ export interface MapToken {
   y: number;
   characterId?: string | null;
   color?: string;
+  updatedAt?: string;
 }
 
 export interface TokensRemote {
@@ -28,17 +29,22 @@ interface TokensState {
   clear: () => void;
 }
 
+function stamp(t: MapToken): MapToken {
+  return { ...t, updatedAt: new Date().toISOString() };
+}
+
 export const useTokensStore = create<TokensState>((set, get) => ({
   tokens: {},
   remote: null,
   add: (t) => {
-    set((s) => ({ tokens: { ...s.tokens, [t.id]: t } }));
-    get().remote?.upsert(t);
+    const next = stamp(t);
+    set((s) => ({ tokens: { ...s.tokens, [next.id]: next } }));
+    get().remote?.upsert(next);
   },
   move: (id, x, y) => {
     const cur = get().tokens[id];
     if (!cur) return;
-    const next = { ...cur, x, y };
+    const next = stamp({ ...cur, x, y });
     set((s) => ({ tokens: { ...s.tokens, [id]: next } }));
     get().remote?.upsert(next);
   },
@@ -52,7 +58,13 @@ export const useTokensStore = create<TokensState>((set, get) => ({
   },
   setRemote: (remote) => set({ remote }),
   hydrate: (tokens) => set({ tokens: Object.fromEntries(tokens.map((t) => [t.id, t])) }),
-  applyRemoteUpsert: (t) => set((s) => ({ tokens: { ...s.tokens, [t.id]: t } })),
+  // Last-writer-wins: ignore the remote echo if our local copy is newer.
+  applyRemoteUpsert: (t) =>
+    set((s) => {
+      const cur = s.tokens[t.id];
+      if (cur?.updatedAt && t.updatedAt && t.updatedAt <= cur.updatedAt) return s;
+      return { tokens: { ...s.tokens, [t.id]: t } };
+    }),
   applyRemoteRemove: (id) =>
     set((s) => {
       const tokens = { ...s.tokens };

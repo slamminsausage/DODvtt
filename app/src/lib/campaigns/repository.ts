@@ -17,6 +17,13 @@ function db() {
   return supabase;
 }
 
+async function currentUserId(): Promise<string> {
+  const { data } = await db().auth.getUser();
+  const id = data.user?.id;
+  if (!id) throw new Error("Not signed in.");
+  return id;
+}
+
 export const campaignRepo = {
   /** Campaigns the current user owns or is a member of. */
   async list(): Promise<Campaign[]> {
@@ -26,16 +33,23 @@ export const campaignRepo = {
   },
 
   async create(name: string): Promise<Campaign> {
-    const { data: auth } = await db().auth.getUser();
+    const userId = await currentUserId();
     const { data, error } = await db()
       .from("campaigns")
-      .insert({ name, owner_id: auth.user?.id })
+      .insert({ name, owner_id: userId })
       .select("*")
       .single();
     if (error) throw error;
     const campaign = rowToCampaign(data);
     // The owner is also a member (as GM), so member-scoped queries include them.
-    await db().from("campaign_members").upsert({ campaign_id: campaign.id, user_id: auth.user?.id, role: "gm" });
+    // If this second step fails, roll back the campaign row so it isn't orphaned.
+    const { error: memberError } = await db()
+      .from("campaign_members")
+      .upsert({ campaign_id: campaign.id, user_id: userId, role: "gm" });
+    if (memberError) {
+      await db().from("campaigns").delete().eq("id", campaign.id);
+      throw memberError;
+    }
     return campaign;
   },
 
@@ -53,8 +67,8 @@ export const campaignRepo = {
   },
 
   async leave(campaignId: string): Promise<void> {
-    const { data: auth } = await db().auth.getUser();
-    const { error } = await db().from("campaign_members").delete().eq("campaign_id", campaignId).eq("user_id", auth.user?.id);
+    const userId = await currentUserId();
+    const { error } = await db().from("campaign_members").delete().eq("campaign_id", campaignId).eq("user_id", userId);
     if (error) throw error;
   },
 };
