@@ -12,10 +12,26 @@ import type { MoralProfile } from "@/game/morality";
  * Supabase map_state/pressure_state later keeps this same interface, the GM
  * map components don't change.
  */
+
+/** A GM-created pressure track attached to a location. */
+export interface CustomTrack {
+  id: string;
+  locationId: string;
+  name: string;
+  total: 4 | 6 | 8 | 10;
+  caption?: string;
+}
+
 /** Write-through target for campaign-synced map state (set by useCampaignSync). */
 export interface RegionRemote {
   heat: (id: string, v: number) => void;
   pressure: (trackId: string, v: number) => void;
+}
+
+/** Write-through target for custom track CRUD (set by useCampaignSync). */
+export interface CustomTracksRemote {
+  add: (track: CustomTrack) => void;
+  remove: (id: string) => void;
 }
 
 interface RegionState {
@@ -24,6 +40,8 @@ interface RegionState {
   morality: Record<string, MoralProfile>;
   selected: string | null;
   remote: RegionRemote | null;
+  customTracks: CustomTrack[];
+  customTracksRemote: CustomTracksRemote | null;
   setMorality: (id: string, profile: MoralProfile) => void;
   select: (id: string | null) => void;
   setHeat: (id: string, v: number) => void;
@@ -31,6 +49,13 @@ interface RegionState {
   setPressure: (trackId: string, v: number, total: number) => void;
   bumpPressure: (trackId: string, d: number, total: number) => void;
   reset: () => void;
+  // ---- custom tracks ----
+  addCustomTrack: (track: CustomTrack) => void;
+  removeCustomTrack: (id: string) => void;
+  hydrateCustomTracks: (tracks: CustomTrack[]) => void;
+  applyRemoteAddCustomTrack: (track: CustomTrack) => void;
+  applyRemoteRemoveCustomTrack: (id: string) => void;
+  setCustomTracksRemote: (r: CustomTracksRemote | null) => void;
   // ---- campaign sync plumbing ----
   setRemote: (remote: RegionRemote | null) => void;
   hydrate: (heat: Record<string, number>, pressure: Record<string, number>) => void;
@@ -57,6 +82,8 @@ export const useRegionStore = create<RegionState>()(
     (set, get) => ({
       ...defaults(),
       remote: null,
+      customTracks: [],
+      customTracksRemote: null,
       setMorality: (id, profile) => set((s) => ({ morality: { ...s.morality, [id]: profile } })),
       select: (id) => set({ selected: id }),
       setHeat: (id, v) => {
@@ -72,6 +99,20 @@ export const useRegionStore = create<RegionState>()(
       },
       bumpPressure: (trackId, d, total) => get().setPressure(trackId, (get().pressure[trackId] ?? 0) + d, total),
       reset: () => set(defaults()),
+      addCustomTrack: (track) => {
+        set((s) => ({ customTracks: [...s.customTracks.filter((t) => t.id !== track.id), track] }));
+        get().customTracksRemote?.add(track);
+      },
+      removeCustomTrack: (id) => {
+        set((s) => ({ customTracks: s.customTracks.filter((t) => t.id !== id) }));
+        get().customTracksRemote?.remove(id);
+      },
+      hydrateCustomTracks: (tracks) => set({ customTracks: tracks }),
+      applyRemoteAddCustomTrack: (track) =>
+        set((s) => ({ customTracks: [...s.customTracks.filter((t) => t.id !== track.id), track] })),
+      applyRemoteRemoveCustomTrack: (id) =>
+        set((s) => ({ customTracks: s.customTracks.filter((t) => t.id !== id) })),
+      setCustomTracksRemote: (r) => set({ customTracksRemote: r }),
       setRemote: (remote) => set({ remote }),
       hydrate: (heat, pressure) => set((s) => ({ heat: { ...s.heat, ...heat }, pressure: { ...s.pressure, ...pressure } })),
       applyRemoteHeat: (id, v) => set((s) => ({ heat: { ...s.heat, [id]: v } })),
@@ -79,7 +120,7 @@ export const useRegionStore = create<RegionState>()(
     }),
     {
       name: "dod-region-map-v1",
-      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected }),
+      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, customTracks: s.customTracks }),
     },
   ),
 );

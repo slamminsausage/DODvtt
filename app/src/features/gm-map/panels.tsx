@@ -1,8 +1,9 @@
+import React from "react";
 import { Button, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
 import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES } from "@/content/data/regions";
 import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
 import { isTrackFull } from "@/game/pressure";
-import { useRegionStore, regionHeatFor, locationHeat } from "@/lib/stores/regionStore";
+import { useRegionStore, regionHeatFor, locationHeat, type CustomTrack } from "@/lib/stores/regionStore";
 import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
 
 const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
@@ -33,9 +34,53 @@ function DossierNote({ label, body, accent }: { label: string; body: string; acc
   );
 }
 
+/** Inline form to add a new custom pressure track. */
+function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: CustomTrack) => void }) {
+  const [open, setOpen] = React.useState(false);
+  const [name, setName] = React.useState("");
+  const [total, setTotal] = React.useState<4 | 6 | 8 | 10>(8);
+  const [caption, setCaption] = React.useState("");
+
+  const submit = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    onAdd({ id: `custom-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, locationId, name: trimmed, total, caption: caption.trim() || undefined });
+    setName(""); setCaption(""); setTotal(8); setOpen(false);
+  };
+
+  const inp = (extra?: React.CSSProperties): React.CSSProperties => ({
+    background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-100)",
+    fontFamily: "var(--font-mono)", fontSize: "11px", padding: "4px 6px", width: "100%", ...extra,
+  });
+
+  if (!open) {
+    return (
+      <Button size="sm" variant="secondary" onClick={() => setOpen(true)}>+ Add Track</Button>
+    );
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px", background: "var(--ink-900)", border: "1px solid var(--ink-700)" }}>
+      <span style={mono({ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--rust-400)" })}>New Pressure Track</span>
+      <input style={inp()} placeholder="Track name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+        <span style={mono({ fontSize: "10px", color: "var(--text-muted)", whiteSpace: "nowrap" })}>Segments</span>
+        <select value={total} onChange={(e) => setTotal(Number(e.target.value) as 4 | 6 | 8 | 10)} style={inp({ width: "auto" })}>
+          {([4, 6, 8, 10] as const).map((n) => <option key={n} value={n}>{n}</option>)}
+        </select>
+      </div>
+      <input style={inp()} placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
+      <div style={{ display: "flex", gap: "6px" }}>
+        <Button size="sm" onClick={submit} disabled={!name.trim()}>Add</Button>
+        <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
+      </div>
+    </div>
+  );
+}
+
 /** Heat adjust + Pressure controls + dossier for the selected location. */
 export function DetailPanel() {
-  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality } = useRegionStore();
+  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack } = useRegionStore();
 
   if (!selected) {
     return (
@@ -93,27 +138,52 @@ export function DetailPanel() {
       </div>
 
       <Divider label="Pressure" />
-      {loc.tracks.length ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
-          {loc.tracks.map((t) => {
-            const f = pressure[t.id] ?? t.filled;
-            const full = isTrackFull(f, t.total);
-            return (
-              <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
-                <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-                  <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
-                  <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
-                  {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
-                </div>
-                <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>
-              </div>
-            );
-          })}
-        </div>
-      ) : (
-        <p style={mono({ fontSize: "11px", color: "var(--text-faint)", margin: 0 })}>No active Pressure Tracks at this location.</p>
-      )}
+      {(() => {
+        const locCustomTracks = customTracks.filter((t) => t.locationId === selected);
+        const hasAny = loc.tracks.length > 0 || locCustomTracks.length > 0;
+        return (
+          <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+            {hasAny ? (
+              <>
+                {loc.tracks.map((t) => {
+                  const f = pressure[t.id] ?? t.filled;
+                  const full = isTrackFull(f, t.total);
+                  return (
+                    <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
+                      <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+                        <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
+                        <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
+                        {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
+                      </div>
+                      <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>
+                    </div>
+                  );
+                })}
+                {locCustomTracks.map((t) => {
+                  const f = pressure[t.id] ?? 0;
+                  const full = isTrackFull(f, t.total);
+                  return (
+                    <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                      <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
+                      <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+                        <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
+                        <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
+                        {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
+                        <Button size="sm" variant="danger" aria-label={`Delete ${t.name} track`} onClick={() => removeCustomTrack(t.id)}>Delete</Button>
+                      </div>
+                      {t.caption && <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>}
+                    </div>
+                  );
+                })}
+              </>
+            ) : (
+              <p style={mono({ fontSize: "11px", color: "var(--text-faint)", margin: 0 })}>No active Pressure Tracks at this location.</p>
+            )}
+            <AddTrackForm locationId={selected} onAdd={addCustomTrack} />
+          </div>
+        );
+      })()}
 
       {routes.length > 0 && (
         <>

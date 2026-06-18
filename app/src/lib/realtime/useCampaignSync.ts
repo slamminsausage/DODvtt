@@ -2,7 +2,7 @@ import React from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { useAuth } from "@/lib/auth";
-import { useRegionStore } from "@/lib/stores/regionStore";
+import { useRegionStore, type CustomTrack } from "@/lib/stores/regionStore";
 import { useTokensStore, type MapToken } from "@/lib/stores/tokensStore";
 import { useRollLog, type RollEntry } from "@/lib/stores/rollLog";
 import { useCombatStore, type Encounter } from "@/lib/stores/combatStore";
@@ -69,6 +69,7 @@ export function useCampaignSync(campaignId: string | null) {
 
     if (!supabase || !campaignId) {
       region.setRemote(null);
+      region.setCustomTracksRemote(null);
       tokens.setRemote(null);
       rolls.setRemote(null);
       combat.setRemote(null);
@@ -140,18 +141,35 @@ export function useCampaignSync(campaignId: string | null) {
         }).then(({ error }) => { if (error) toast.error(`Battlemap sync failed: ${error.message}`); });
       },
     });
+    region.setCustomTracksRemote({
+      add: (track) => {
+        db.from("custom_tracks").upsert({
+          id: track.id,
+          campaign_id: campaignId,
+          location_id: track.locationId,
+          name: track.name,
+          total: track.total,
+          caption: track.caption ?? null,
+        }).then(({ error }) => { if (error) toast.error(`Custom track sync failed: ${error.message}`); });
+      },
+      remove: (id) => {
+        db.from("custom_tracks").delete().eq("id", id).eq("campaign_id", campaignId)
+          .then(({ error }) => { if (error) toast.error(`Custom track remove failed: ${error.message}`); });
+      },
+    });
 
     // Pull authoritative state into the stores. Run on first join and again on
     // every reconnect so changes missed while offline are caught up. Each table
     // is applied independently — a single failed query won't blank other stores.
     const hydrate = async () => {
-      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes] = await Promise.all([
+      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
         db.from("roll_log").select("*").eq("campaign_id", campaignId).order("created_at", { ascending: false }).limit(50),
         db.from("combat_state").select("encounter,updated_at").eq("campaign_id", campaignId).maybeSingle(),
         db.from("battlemap_state").select("*").eq("campaign_id", campaignId).maybeSingle(),
+        db.from("custom_tracks").select("*").eq("campaign_id", campaignId),
       ]);
       if (cancelled) return;
 
@@ -176,6 +194,16 @@ export function useCampaignSync(campaignId: string | null) {
       }
       if (!bmapRes.error && bmapRes.data) {
         useBattlemapStore.getState().hydrate(mapBattlemapRow(bmapRes.data), bmapRes.data.updated_at ?? "");
+      }
+      if (!customTrackRes.error) {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        useRegionStore.getState().hydrateCustomTracks((customTrackRes.data ?? []).map((r: any): CustomTrack => ({
+          id: r.id,
+          locationId: r.location_id,
+          name: r.name,
+          total: r.total as 4 | 6 | 8 | 10,
+          caption: r.caption ?? undefined,
+        })));
       }
     };
 
@@ -221,6 +249,18 @@ export function useCampaignSync(campaignId: string | null) {
         const r = p.new as any;
         if (r?.campaign_id) useBattlemapStore.getState().applyRemote(mapBattlemapRow(r), r.updated_at ?? "");
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "custom_tracks", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const r = p.new as any;
+        if (r?.id) useRegionStore.getState().applyRemoteAddCustomTrack({
+          id: r.id, locationId: r.location_id, name: r.name, total: r.total, caption: r.caption ?? undefined,
+        });
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "custom_tracks", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const id = (p.old as any)?.id;
+        if (id) useRegionStore.getState().applyRemoteRemoveCustomTrack(id);
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -240,6 +280,7 @@ export function useCampaignSync(campaignId: string | null) {
     return () => {
       cancelled = true;
       useRegionStore.getState().setRemote(null);
+      useRegionStore.getState().setCustomTracksRemote(null);
       useTokensStore.getState().setRemote(null);
       useRollLog.getState().setRemote(null);
       useCombatStore.getState().setRemote(null);
