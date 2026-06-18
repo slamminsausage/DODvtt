@@ -40,7 +40,7 @@ export function AppLayout() {
         }}
       >
         <NavLink to="/" style={{ textDecoration: "none", display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-          <img src="/dod-logo.svg" alt="Dead Orbit Decay" style={{ height: 44, width: "auto", display: "block" }} />
+          <img src="/dod-mark-rust.svg" alt="Dead Orbit Decay" style={{ height: 44, width: "auto", display: "block" }} />
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", letterSpacing: "var(--ls-label)", color: "var(--rust-400)" }}>V2</span>
         </NavLink>
 
