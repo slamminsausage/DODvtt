@@ -1,0 +1,13 @@
+# Netlify config for Dead Orbit Decay.
+# The Vite app lives in app/, not the repo root, so point Netlify there.
+[build]
+  base = "app"
+  command = "npm run build"
+  publish = "dist"
+
+# React Router is a single-page app: every path must serve index.html so the
+# client router can handle it. Without this, deep links and refreshes 404.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
