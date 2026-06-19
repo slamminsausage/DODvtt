@@ -155,17 +155,17 @@ export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue 
           ))}
         </g>
 
-        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-dust)" opacity={0.06} style={{ mixBlendMode: "overlay" }} />
-        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-grain)" opacity={0.05} style={{ mixBlendMode: "overlay" }} />
-        <circle cx="500" cy="500" r="460" fill="url(#rmd-vignette)" />
-        <ellipse cx="380" cy="300" rx="150" ry="90" fill="#f0e4c6" opacity="0.10" />
+        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-dust)" opacity={0.06} style={{ mixBlendMode: "overlay", pointerEvents: "none" }} />
+        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-grain)" opacity={0.05} style={{ mixBlendMode: "overlay", pointerEvents: "none" }} />
+        <circle cx="500" cy="500" r="460" fill="url(#rmd-vignette)" style={{ pointerEvents: "none" }} />
+        <ellipse cx="380" cy="300" rx="150" ry="90" fill="#f0e4c6" opacity="0.10" style={{ pointerEvents: "none" }} />
       </g>
 
-      <polyline points={routePts(ROUTES[1].via)} fill="none" stroke={ROUTES[1].color} strokeWidth="2" strokeDasharray="6 6" opacity="0.85" />
-      <polyline points={routePts(ROUTES[0].via)} fill="none" stroke={ROUTES[0].color} strokeWidth="2.6" opacity="0.95" strokeLinejoin="round" strokeLinecap="round" />
+      <polyline points={routePts(ROUTES[1].via)} fill="none" stroke={ROUTES[1].color} strokeWidth="2" strokeDasharray="6 6" opacity="0.85" style={{ pointerEvents: "none" }} />
+      <polyline points={routePts(ROUTES[0].via)} fill="none" stroke={ROUTES[0].color} strokeWidth="2.6" opacity="0.95" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
 
-      <circle cx="500" cy="500" r="460" fill="none" stroke="#2a1d11" strokeWidth="3" />
-      <circle cx="500" cy="500" r="460" fill="none" stroke="#caa86e" strokeWidth="1" opacity="0.4" />
+      <circle cx="500" cy="500" r="460" fill="none" stroke="#2a1d11" strokeWidth="3" style={{ pointerEvents: "none" }} />
+      <circle cx="500" cy="500" r="460" fill="none" stroke="#caa86e" strokeWidth="1" opacity="0.4" style={{ pointerEvents: "none" }} />
 
       {LOCATIONS.map((loc) => (
         <Node key={loc.id} loc={loc} heat={heat[loc.id] ?? loc.heat} selected={selected} hovered={hovered} showLabel onSelect={onSelect} onHover={setHovered} />
