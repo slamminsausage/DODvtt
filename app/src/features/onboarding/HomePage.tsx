@@ -32,7 +32,7 @@ export function HomePage() {
           matter on the terms you chose.
         </p>
           <div style={{ display: "flex", gap: "var(--space-4)", marginTop: "var(--space-6)", flexWrap: "wrap" }}>
-            <Button size="lg" onClick={() => navigate("/codex/premise")}>Start the Quickstart</Button>
+            <Button size="lg" onClick={() => navigate("/codex/premise")}>Learn More About DoD</Button>
             <Button size="lg" variant="secondary" onClick={() => navigate("/characters")}>Build a Gunslinger</Button>
           </div>
         </div>
