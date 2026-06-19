@@ -3,7 +3,8 @@ import { Button, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
 import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES } from "@/content/data/regions";
 import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
 import { isTrackFull } from "@/game/pressure";
-import { useRegionStore, regionHeatFor, locationHeat, type CustomTrack } from "@/lib/stores/regionStore";
+import { useRegionStore, regionHeatFor, regionPressureFor, locationHeat, type CustomTrack } from "@/lib/stores/regionStore";
+import { PRESSURE_REGION_CAP } from "@/game/region";
 import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
 
 const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
@@ -80,7 +81,7 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
 
 /** Heat adjust + Pressure controls + dossier for the selected location. */
 export function DetailPanel() {
-  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack } = useRegionStore();
+  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack, hiddenTracks, hideTrack, restoreTrack } = useRegionStore();
 
   if (!selected) {
     return (
@@ -140,12 +141,14 @@ export function DetailPanel() {
       <Divider label="Pressure" />
       {(() => {
         const locCustomTracks = customTracks.filter((t) => t.locationId === selected);
-        const hasAny = loc.tracks.length > 0 || locCustomTracks.length > 0;
+        const seededTracks = loc.tracks.filter((t) => !hiddenTracks.includes(t.id));
+        const hiddenSeeded = loc.tracks.filter((t) => hiddenTracks.includes(t.id));
+        const hasAny = seededTracks.length > 0 || locCustomTracks.length > 0;
         return (
           <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
             {hasAny ? (
               <>
-                {loc.tracks.map((t) => {
+                {seededTracks.map((t) => {
                   const f = pressure[t.id] ?? t.filled;
                   const full = isTrackFull(f, t.total);
                   return (
@@ -155,6 +158,7 @@ export function DetailPanel() {
                         <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
                         <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
                         {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
+                        <Button size="sm" variant="danger" aria-label={`Delete ${t.name} track`} onClick={() => hideTrack(t.id)}>Delete</Button>
                       </div>
                       <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>
                     </div>
@@ -181,6 +185,17 @@ export function DetailPanel() {
               <p style={mono({ fontSize: "11px", color: "var(--text-faint)", margin: 0 })}>No active Pressure Tracks at this location.</p>
             )}
             <AddTrackForm locationId={selected} onAdd={addCustomTrack} />
+            {hiddenSeeded.length > 0 && (
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px", paddingTop: "4px", borderTop: "1px solid var(--ink-800)" }}>
+                <span style={mono({ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-muted)" })}>Deleted Tracks</span>
+                {hiddenSeeded.map((t) => (
+                  <div key={t.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                    <span style={mono({ fontSize: "11px", color: "var(--text-faint)" })}>{t.name}</span>
+                    <Button size="sm" variant="secondary" aria-label={`Restore ${t.name} track`} onClick={() => restoreTrack(t.id)}>Restore</Button>
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
         );
       })()}
@@ -226,21 +241,18 @@ function MoralityEditor({ profile, onChange }: { profile?: MoralProfile; onChang
   );
 }
 
-/** Region ledger with derived regional Heat; click a region to jump to its hottest node. */
+/** Region ledger with derived regional Heat; click a region to open its file. */
 export function RegionLedger() {
-  const { heat, select } = useRegionStore();
-  const hottest = (regionId: string) => {
-    const locs = LOCATIONS.filter((l) => l.region === regionId);
-    return locs.reduce((a, b) => (locationHeat(heat, b.id) > locationHeat(heat, a.id) ? b : a), locs[0]);
-  };
+  const { heat, selectRegion, selectedRegion } = useRegionStore();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
       {REGION_BANDS.map((r) => {
         const rh = regionHeatFor(r.id, heat);
         const st = heatState(rh);
         const count = LOCATIONS.filter((l) => l.region === r.id).length;
+        const active = selectedRegion === r.id;
         return (
-          <button key={r.id} onClick={() => select(hottest(r.id).id)} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 10px", alignItems: "center", padding: "9px 8px", borderBottom: "1px solid var(--ink-700)" }}>
+          <button key={r.id} onClick={() => selectRegion(r.id)} style={{ all: "unset", cursor: "pointer", display: "grid", gridTemplateColumns: "1fr auto", gap: "4px 10px", alignItems: "center", padding: "9px 8px", borderBottom: "1px solid var(--ink-700)", background: active ? "var(--ink-800)" : "transparent" }}>
             <span style={{ fontFamily: "var(--font-display)", fontSize: "14px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-100)", lineHeight: 1 }}>{r.name}</span>
             <span style={mono({ fontSize: "11px", letterSpacing: "0.1em", color: st.colorVar, textAlign: "right" })}>{rh} · {st.name.toUpperCase()}</span>
             <div style={{ gridColumn: "1 / -1", display: "flex", gap: "8px", alignItems: "center" }}>
@@ -250,6 +262,51 @@ export function RegionLedger() {
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Region dossier: derived Heat, cumulative Pressure, and a roster of its nodes. */
+export function RegionPanel() {
+  const { selectedRegion, heat, pressure, customTracks, hiddenTracks, select } = useRegionStore();
+
+  if (!selectedRegion) return null;
+  const region = REGIONS_BY_ID[selectedRegion];
+  const locs = LOCATIONS.filter((l) => l.region === selectedRegion);
+  const rh = regionHeatFor(selectedRegion, heat);
+  const rp = regionPressureFor(selectedRegion, pressure, customTracks, hiddenTracks);
+  const full = rp >= PRESSURE_REGION_CAP;
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <span style={mono({ fontSize: "10px", letterSpacing: "0.2em", color: "var(--rust-400)" })}>REGION</span>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.01em", lineHeight: 0.95, fontSize: "30px", color: "var(--bone-50)" }}>{region.name}</h2>
+        <span style={mono({ fontSize: "11px", letterSpacing: "0.16em", textTransform: "uppercase", color: "var(--text-muted)" })}>{locs.length} Nodes</span>
+      </div>
+
+      <Divider />
+      <HeatGauge value={rh} region={region.name} />
+
+      <Divider label="Cumulative Pressure" />
+      <PressureTrack label="Regional Pressure" filled={rp} total={PRESSURE_REGION_CAP} variant={full ? "heat" : "pressure"} size="sm" />
+      <p style={mono({ fontSize: "10px", color: "var(--text-faint)", margin: 0 })}>
+        Derived from the fill of every Pressure Track across the region&apos;s nodes.
+      </p>
+
+      <Divider label="Nodes" />
+      <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
+        {locs.map((l) => {
+          const lv = locationHeat(heat, l.id);
+          const st = heatState(lv);
+          return (
+            <button key={l.id} onClick={() => select(l.id)} style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "10px", padding: "8px", borderBottom: "1px solid var(--ink-800)" }}>
+              <span style={{ fontFamily: "var(--font-display)", fontSize: "13px", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-100)" }}>{l.name}</span>
+              <span style={mono({ fontSize: "11px", letterSpacing: "0.1em", color: st.colorVar })}>{lv} · {st.name.toUpperCase()}</span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

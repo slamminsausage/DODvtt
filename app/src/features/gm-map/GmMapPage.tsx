@@ -1,7 +1,7 @@
 import React from "react";
 import { Panel, Button, Stamp, Tag } from "@/ui";
 import { MapDisc } from "./MapDisc";
-import { DetailPanel, RegionLedger, Telemetry } from "./panels";
+import { DetailPanel, RegionLedger, RegionPanel, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
@@ -18,7 +18,7 @@ type Tab = "region" | "battlemap" | "encounter";
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
-  const { heat, selected, select, reset } = useRegionStore();
+  const { heat, selected, selectedRegion, select, reset } = useRegionStore();
   const { campaignId } = useActiveCampaign();
   const { online, status } = useCampaignSync(campaignId);
 
@@ -67,8 +67,8 @@ export function GmMapPage() {
             </div>
           </Panel>
 
-          <Panel tone="dark" title="Location File" label="Dossier">
-            <DetailPanel />
+          <Panel tone="dark" title={selectedRegion ? "Region File" : "Location File"} label="Dossier">
+            {selectedRegion ? <RegionPanel /> : <DetailPanel />}
           </Panel>
         </div>
       ) : tab === "battlemap" ? (

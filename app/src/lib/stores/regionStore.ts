@@ -3,7 +3,7 @@ import { persist } from "zustand/middleware";
 import { LOCATIONS, LOCATIONS_BY_ID } from "@/content/data/regions";
 import { clampHeat } from "@/game/heat";
 import { clampFill } from "@/game/pressure";
-import { regionHeat as deriveRegionHeat } from "@/game/region";
+import { regionHeat as deriveRegionHeat, regionPressure as deriveRegionPressure } from "@/game/region";
 import type { MoralProfile } from "@/game/morality";
 
 /**
@@ -34,16 +34,26 @@ export interface CustomTracksRemote {
   remove: (id: string) => void;
 }
 
+/** Write-through target for hidden (deleted) seeded-track ids (set by useCampaignSync). */
+export interface HiddenTracksRemote {
+  add: (id: string) => void;
+  remove: (id: string) => void;
+}
+
 interface RegionState {
   heat: Record<string, number>;
   pressure: Record<string, number>;
   morality: Record<string, MoralProfile>;
   selected: string | null;
+  selectedRegion: string | null;
   remote: RegionRemote | null;
   customTracks: CustomTrack[];
   customTracksRemote: CustomTracksRemote | null;
+  hiddenTracks: string[];
+  hiddenTracksRemote: HiddenTracksRemote | null;
   setMorality: (id: string, profile: MoralProfile) => void;
   select: (id: string | null) => void;
+  selectRegion: (id: string | null) => void;
   setHeat: (id: string, v: number) => void;
   bumpHeat: (id: string, d: number) => void;
   setPressure: (trackId: string, v: number, total: number) => void;
@@ -56,6 +66,13 @@ interface RegionState {
   applyRemoteAddCustomTrack: (track: CustomTrack) => void;
   applyRemoteRemoveCustomTrack: (id: string) => void;
   setCustomTracksRemote: (r: CustomTracksRemote | null) => void;
+  // ---- hidden seeded tracks ----
+  hideTrack: (id: string) => void;
+  restoreTrack: (id: string) => void;
+  hydrateHiddenTracks: (ids: string[]) => void;
+  applyRemoteHideTrack: (id: string) => void;
+  applyRemoteRestoreTrack: (id: string) => void;
+  setHiddenTracksRemote: (r: HiddenTracksRemote | null) => void;
   // ---- campaign sync plumbing ----
   setRemote: (remote: RegionRemote | null) => void;
   hydrate: (heat: Record<string, number>, pressure: Record<string, number>) => void;
@@ -74,7 +91,7 @@ function defaults() {
   const morality: Record<string, MoralProfile> = {
     kestrel: { dominant: "Pragmatic", tolerated: "Pacifist", rejected: "Apex" },
   };
-  return { heat, pressure, morality, selected: "kestrel" as string | null };
+  return { heat, pressure, morality, selected: "kestrel" as string | null, selectedRegion: null as string | null };
 }
 
 export const useRegionStore = create<RegionState>()(
@@ -84,8 +101,11 @@ export const useRegionStore = create<RegionState>()(
       remote: null,
       customTracks: [],
       customTracksRemote: null,
+      hiddenTracks: [],
+      hiddenTracksRemote: null,
       setMorality: (id, profile) => set((s) => ({ morality: { ...s.morality, [id]: profile } })),
-      select: (id) => set({ selected: id }),
+      select: (id) => set({ selected: id, selectedRegion: null }),
+      selectRegion: (id) => set({ selectedRegion: id, selected: null }),
       setHeat: (id, v) => {
         const nv = clampHeat(v);
         set((s) => ({ heat: { ...s.heat, [id]: nv } }));
@@ -113,6 +133,20 @@ export const useRegionStore = create<RegionState>()(
       applyRemoteRemoveCustomTrack: (id) =>
         set((s) => ({ customTracks: s.customTracks.filter((t) => t.id !== id) })),
       setCustomTracksRemote: (r) => set({ customTracksRemote: r }),
+      hideTrack: (id) => {
+        set((s) => (s.hiddenTracks.includes(id) ? s : { hiddenTracks: [...s.hiddenTracks, id] }));
+        get().hiddenTracksRemote?.add(id);
+      },
+      restoreTrack: (id) => {
+        set((s) => ({ hiddenTracks: s.hiddenTracks.filter((t) => t !== id) }));
+        get().hiddenTracksRemote?.remove(id);
+      },
+      hydrateHiddenTracks: (ids) => set({ hiddenTracks: ids }),
+      applyRemoteHideTrack: (id) =>
+        set((s) => (s.hiddenTracks.includes(id) ? s : { hiddenTracks: [...s.hiddenTracks, id] })),
+      applyRemoteRestoreTrack: (id) =>
+        set((s) => ({ hiddenTracks: s.hiddenTracks.filter((t) => t !== id) })),
+      setHiddenTracksRemote: (r) => set({ hiddenTracksRemote: r }),
       setRemote: (remote) => set({ remote }),
       hydrate: (heat, pressure) => set((s) => ({ heat: { ...s.heat, ...heat }, pressure: { ...s.pressure, ...pressure } })),
       applyRemoteHeat: (id, v) => set((s) => ({ heat: { ...s.heat, [id]: v } })),
@@ -120,7 +154,7 @@ export const useRegionStore = create<RegionState>()(
     }),
     {
       name: "dod-region-map-v1",
-      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, customTracks: s.customTracks }),
+      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, customTracks: s.customTracks, hiddenTracks: s.hiddenTracks }),
     },
   ),
 );
@@ -134,4 +168,31 @@ export function locationHeat(heat: Record<string, number>, id: string): number {
 export function regionHeatFor(regionId: string, heat: Record<string, number>): number {
   const vals = LOCATIONS.filter((l) => l.region === regionId).map((l) => locationHeat(heat, l.id));
   return deriveRegionHeat(vals);
+}
+
+/**
+ * Derived regional Pressure (0–20) cumulative of the region's location tracks.
+ * Includes both seeded and custom tracks, skipping any hidden (deleted) ones.
+ */
+export function regionPressureFor(
+  regionId: string,
+  pressure: Record<string, number>,
+  customTracks: CustomTrack[],
+  hiddenTracks: string[],
+): number {
+  const hidden = new Set(hiddenTracks);
+  const tracks: { filled: number; total: number }[] = [];
+  for (const l of LOCATIONS) {
+    if (l.region !== regionId) continue;
+    for (const t of l.tracks) {
+      if (hidden.has(t.id)) continue;
+      tracks.push({ filled: pressure[t.id] ?? t.filled, total: t.total });
+    }
+  }
+  for (const t of customTracks) {
+    if (hidden.has(t.id)) continue;
+    if (LOCATIONS_BY_ID[t.locationId]?.region !== regionId) continue;
+    tracks.push({ filled: pressure[t.id] ?? 0, total: t.total });
+  }
+  return deriveRegionPressure(tracks);
 }
