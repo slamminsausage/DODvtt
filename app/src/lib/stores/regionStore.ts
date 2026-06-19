@@ -118,7 +118,7 @@ export const useRegionStore = create<RegionState>()(
         get().remote?.pressure(trackId, nv);
       },
       bumpPressure: (trackId, d, total) => get().setPressure(trackId, (get().pressure[trackId] ?? 0) + d, total),
-      reset: () => set(defaults()),
+      reset: () => set({ ...defaults(), customTracks: [], hiddenTracks: [] }),
       addCustomTrack: (track) => {
         set((s) => ({ customTracks: [...s.customTracks.filter((t) => t.id !== track.id), track] }));
         get().customTracksRemote?.add(track);
@@ -154,7 +154,7 @@ export const useRegionStore = create<RegionState>()(
     }),
     {
       name: "dod-region-map-v1",
-      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, customTracks: s.customTracks, hiddenTracks: s.hiddenTracks }),
+      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, selectedRegion: s.selectedRegion, customTracks: s.customTracks, hiddenTracks: s.hiddenTracks }),
     },
   ),
 );
