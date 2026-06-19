@@ -40,20 +40,35 @@ export interface HiddenTracksRemote {
   remove: (id: string) => void;
 }
 
+/** Write-through target for per-entity map notes (set by useCampaignSync). */
+export interface NotesRemote {
+  set: (entityId: string, body: string) => void;
+}
+
 interface RegionState {
   heat: Record<string, number>;
   pressure: Record<string, number>;
   morality: Record<string, MoralProfile>;
+  /** Free-text notes keyed by entity id (location or intrigue-area id). */
+  notes: Record<string, string>;
   selected: string | null;
   selectedRegion: string | null;
+  selectedIntrigue: string | null;
   remote: RegionRemote | null;
   customTracks: CustomTrack[];
   customTracksRemote: CustomTracksRemote | null;
   hiddenTracks: string[];
   hiddenTracksRemote: HiddenTracksRemote | null;
+  notesRemote: NotesRemote | null;
   setMorality: (id: string, profile: MoralProfile) => void;
   select: (id: string | null) => void;
   selectRegion: (id: string | null) => void;
+  selectIntrigue: (id: string | null) => void;
+  // ---- map notes ----
+  setNote: (entityId: string, body: string) => void;
+  hydrateNotes: (notes: Record<string, string>) => void;
+  applyRemoteNote: (entityId: string, body: string) => void;
+  setNotesRemote: (r: NotesRemote | null) => void;
   setHeat: (id: string, v: number) => void;
   bumpHeat: (id: string, d: number) => void;
   setPressure: (trackId: string, v: number, total: number) => void;
@@ -91,21 +106,31 @@ function defaults() {
   const morality: Record<string, MoralProfile> = {
     kestrel: { dominant: "Pragmatic", tolerated: "Pacifist", rejected: "Apex" },
   };
-  return { heat, pressure, morality, selected: "kestrel" as string | null, selectedRegion: null as string | null };
+  return { heat, pressure, morality, selected: "kestrel" as string | null, selectedRegion: null as string | null, selectedIntrigue: null as string | null };
 }
 
 export const useRegionStore = create<RegionState>()(
   persist(
     (set, get) => ({
       ...defaults(),
+      notes: {},
       remote: null,
       customTracks: [],
       customTracksRemote: null,
       hiddenTracks: [],
       hiddenTracksRemote: null,
+      notesRemote: null,
       setMorality: (id, profile) => set((s) => ({ morality: { ...s.morality, [id]: profile } })),
-      select: (id) => set({ selected: id, selectedRegion: null }),
-      selectRegion: (id) => set({ selectedRegion: id, selected: null }),
+      select: (id) => set({ selected: id, selectedRegion: null, selectedIntrigue: null }),
+      selectRegion: (id) => set({ selectedRegion: id, selected: null, selectedIntrigue: null }),
+      selectIntrigue: (id) => set({ selectedIntrigue: id, selected: null, selectedRegion: null }),
+      setNote: (entityId, body) => {
+        set((s) => ({ notes: { ...s.notes, [entityId]: body } }));
+        get().notesRemote?.set(entityId, body);
+      },
+      hydrateNotes: (notes) => set((s) => ({ notes: { ...s.notes, ...notes } })),
+      applyRemoteNote: (entityId, body) => set((s) => ({ notes: { ...s.notes, [entityId]: body } })),
+      setNotesRemote: (r) => set({ notesRemote: r }),
       setHeat: (id, v) => {
         const nv = clampHeat(v);
         set((s) => ({ heat: { ...s.heat, [id]: nv } }));
@@ -154,7 +179,7 @@ export const useRegionStore = create<RegionState>()(
     }),
     {
       name: "dod-region-map-v1",
-      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, selected: s.selected, selectedRegion: s.selectedRegion, customTracks: s.customTracks, hiddenTracks: s.hiddenTracks }),
+      partialize: (s) => ({ heat: s.heat, pressure: s.pressure, morality: s.morality, notes: s.notes, selected: s.selected, selectedRegion: s.selectedRegion, selectedIntrigue: s.selectedIntrigue, customTracks: s.customTracks, hiddenTracks: s.hiddenTracks }),
     },
   ),
 );

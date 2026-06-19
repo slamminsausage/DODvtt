@@ -71,6 +71,7 @@ export function useCampaignSync(campaignId: string | null) {
       region.setRemote(null);
       region.setCustomTracksRemote(null);
       region.setHiddenTracksRemote(null);
+      region.setNotesRemote(null);
       tokens.setRemote(null);
       rolls.setRemote(null);
       combat.setRemote(null);
@@ -168,12 +169,19 @@ export function useCampaignSync(campaignId: string | null) {
           .then(({ error }) => { if (error) toast.error(`Track restore sync failed: ${error.message}`); });
       },
     });
+    region.setNotesRemote({
+      set: (entity_id, body) => {
+        db.from("map_notes")
+          .upsert({ campaign_id: campaignId, entity_id, body, updated_at: new Date().toISOString() })
+          .then(({ error }) => { if (error) toast.error(`Notes sync failed: ${error.message}`); });
+      },
+    });
 
     // Pull authoritative state into the stores. Run on first join and again on
     // every reconnect so changes missed while offline are caught up. Each table
     // is applied independently — a single failed query won't blank other stores.
     const hydrate = async () => {
-      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes, hiddenTrackRes] = await Promise.all([
+      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes, hiddenTrackRes, notesRes] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
@@ -182,6 +190,7 @@ export function useCampaignSync(campaignId: string | null) {
         db.from("battlemap_state").select("*").eq("campaign_id", campaignId).maybeSingle(),
         db.from("custom_tracks").select("*").eq("campaign_id", campaignId),
         db.from("hidden_tracks").select("track_id").eq("campaign_id", campaignId),
+        db.from("map_notes").select("entity_id,body").eq("campaign_id", campaignId),
       ]);
       if (cancelled) return;
 
@@ -220,6 +229,10 @@ export function useCampaignSync(campaignId: string | null) {
       if (!hiddenTrackRes.error) {
         /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
         useRegionStore.getState().hydrateHiddenTracks((hiddenTrackRes.data ?? []).map((r: any) => r.track_id as string));
+      }
+      if (!notesRes.error) {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        useRegionStore.getState().hydrateNotes(Object.fromEntries((notesRes.data ?? []).map((r: any) => [r.entity_id as string, (r.body ?? "") as string])));
       }
     };
 
@@ -287,6 +300,11 @@ export function useCampaignSync(campaignId: string | null) {
         const id = (p.old as any)?.track_id;
         if (id) useRegionStore.getState().applyRemoteRestoreTrack(id);
       })
+      .on("postgres_changes", { event: "*", schema: "public", table: "map_notes", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const r = p.new as any;
+        if (r?.entity_id != null) useRegionStore.getState().applyRemoteNote(r.entity_id, r.body ?? "");
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -308,6 +326,7 @@ export function useCampaignSync(campaignId: string | null) {
       useRegionStore.getState().setRemote(null);
       useRegionStore.getState().setCustomTracksRemote(null);
       useRegionStore.getState().setHiddenTracksRemote(null);
+      useRegionStore.getState().setNotesRemote(null);
       useTokensStore.getState().setRemote(null);
       useRollLog.getState().setRemote(null);
       useCombatStore.getState().setRemote(null);

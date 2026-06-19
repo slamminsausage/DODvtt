@@ -1,7 +1,7 @@
 import React from "react";
 import { Panel, Button, Stamp, Tag } from "@/ui";
 import { MapDisc } from "./MapDisc";
-import { DetailPanel, RegionLedger, RegionPanel, Telemetry } from "./panels";
+import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
@@ -18,7 +18,7 @@ type Tab = "region" | "battlemap" | "encounter";
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
-  const { heat, selected, selectedRegion, select, reset } = useRegionStore();
+  const { heat, selected, selectedRegion, selectedIntrigue, select, selectIntrigue, reset } = useRegionStore();
   const { campaignId } = useActiveCampaign();
   const { online, status } = useCampaignSync(campaignId);
 
@@ -58,7 +58,7 @@ export function GmMapPage() {
 
           <Panel tone="void" bodyStyle={{ padding: "var(--space-4)" }}>
             <div className="dod-scroll-x">
-              <MapDisc heat={heat} selected={selected} onSelect={select} size={620}>
+              <MapDisc heat={heat} selected={selected} onSelect={select} selectedIntrigue={selectedIntrigue} onSelectIntrigue={selectIntrigue} size={620}>
                 <TokenLayer />
               </MapDisc>
             </div>
@@ -67,8 +67,8 @@ export function GmMapPage() {
             </div>
           </Panel>
 
-          <Panel tone="dark" title={selectedRegion ? "Region File" : "Location File"} label="Dossier">
-            {selectedRegion ? <RegionPanel /> : <DetailPanel />}
+          <Panel tone="dark" title={selectedIntrigue ? "Intrigue File" : selectedRegion ? "Region File" : "Location File"} label="Dossier">
+            {selectedIntrigue ? <IntriguePanel /> : selectedRegion ? <RegionPanel /> : <DetailPanel />}
           </Panel>
         </div>
       ) : tab === "battlemap" ? (
