@@ -14,6 +14,21 @@ import {
 
 const TOKEN_COLORS = ["var(--rust-500)", "var(--signal-amber)", "var(--char-int)", "var(--char-tec)", "var(--char-wil)"];
 
+/**
+ * Only render a map image if it is a plain http(s) URL. The value is synced
+ * from other clients, so this guards against a malicious/garbage `image_url`
+ * being dropped into a CSS `url(...)` (e.g. `javascript:`/`data:` schemes).
+ */
+function safeImageUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  try {
+    const u = new URL(url, window.location.origin);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
 interface Point { x: number; y: number }
 
 /**
@@ -188,7 +203,7 @@ export function Battlemap() {
               position: "relative",
               width: imageW,
               height: imageH,
-              backgroundImage: image ? `url(${image})` : undefined,
+              backgroundImage: safeImageUrl(image) ? `url("${safeImageUrl(image)}")` : undefined,
               backgroundSize: "100% 100%",
               backgroundColor: image ? undefined : "var(--ink-900)",
               cursor: measuring ? "crosshair" : "default",

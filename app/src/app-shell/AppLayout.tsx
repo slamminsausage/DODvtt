@@ -11,7 +11,6 @@ const NAV = [
   { to: "/map", label: "The Dry" },
   { to: "/resolution", label: "Resolution" },
   { to: "/campaigns", label: "Campaigns" },
-  { to: "/styleguide", label: "Styleguide" },
 ];
 
 /** AppLayout, the persistent shell: brand bar, primary nav, content outlet. */

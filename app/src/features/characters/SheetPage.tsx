@@ -4,7 +4,6 @@ import { Panel, Button, Tag, Stamp, StatBlock, DicePool, HeatGauge } from "@/ui"
 import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
-import { HEAT_CAP } from "@/game/heat";
 import { applyConsumable } from "@/game/consumables";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,

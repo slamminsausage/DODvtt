@@ -3,6 +3,19 @@ import { supabase } from "@/lib/supabase";
 const BUCKET = "battlemaps";
 const PUBLIC_MARKER = `/storage/v1/object/public/${BUCKET}/`;
 
+/** Max upload size for a battlemap image. */
+const MAX_BYTES = 15 * 1024 * 1024;
+/** Allowed raster image types → canonical file extension. SVG is excluded on
+ *  purpose: the bucket is public-read, and an SVG opened directly from the
+ *  Storage origin can execute embedded scripts (stored XSS). */
+const ALLOWED_TYPES: Record<string, string> = {
+  "image/png": "png",
+  "image/jpeg": "jpg",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif",
+};
+
 /** Extract the in-bucket object path from a battlemaps public URL, if it is one. */
 function pathFromPublicUrl(url: string | null | undefined): string | null {
   if (!url) return null;
@@ -19,7 +32,12 @@ function pathFromPublicUrl(url: string | null | undefined): string | null {
  */
 export async function uploadBattlemapImage(campaignId: string, file: File, previousUrl?: string | null): Promise<string> {
   if (!supabase) throw new Error("Cloud sync is not configured.");
-  const ext = file.name.split(".").pop()?.toLowerCase() || "png";
+  // Validate type and size before touching Storage. The <input accept> is only
+  // a UI hint, so this is the real gate — never trust the client-supplied type
+  // blindly, and never serve attacker-chosen extensions/content-types.
+  const ext = ALLOWED_TYPES[file.type];
+  if (!ext) throw new Error("Unsupported image type. Use PNG, JPEG, WebP, GIF, or AVIF.");
+  if (file.size > MAX_BYTES) throw new Error(`Image is too large (max ${MAX_BYTES / (1024 * 1024)}MB).`);
   const path = `${campaignId}/${Date.now()}.${ext}`;
   const { error } = await supabase.storage
     .from(BUCKET)

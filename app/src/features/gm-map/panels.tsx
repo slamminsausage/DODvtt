@@ -83,7 +83,9 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
 export function DetailPanel() {
   const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack, hiddenTracks, hideTrack, restoreTrack } = useRegionStore();
 
-  if (!selected) {
+  // Guard against a stale persisted id pointing at a location that no longer
+  // exists in the seed data — otherwise the deref below white-screens the tab.
+  if (!selected || !LOCATIONS_BY_ID[selected]) {
     return (
       <div style={{ padding: "28px 18px", textAlign: "center" }}>
         <p style={mono({ fontSize: "11px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--text-muted)" })}>No node selected</p>

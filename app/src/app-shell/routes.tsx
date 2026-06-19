@@ -7,7 +7,6 @@ import { AuthGate } from "./AuthGate";
 // The Suspense boundary lives in AppLayout around the <Outlet />.
 const HomePage = lazy(() => import("@/features/onboarding/HomePage").then((m) => ({ default: m.HomePage })));
 const CodexPage = lazy(() => import("@/features/codex/CodexPage").then((m) => ({ default: m.CodexPage })));
-const StyleguidePage = lazy(() => import("@/features/styleguide/StyleguidePage").then((m) => ({ default: m.StyleguidePage })));
 const RosterPage = lazy(() => import("@/features/characters/RosterPage").then((m) => ({ default: m.RosterPage })));
 const BuilderPage = lazy(() => import("@/features/characters/BuilderPage").then((m) => ({ default: m.BuilderPage })));
 const SheetPage = lazy(() => import("@/features/characters/SheetPage").then((m) => ({ default: m.SheetPage })));
@@ -26,7 +25,6 @@ export const router = createBrowserRouter([
       { index: true, element: <HomePage /> },
       { path: "codex", element: <CodexPage /> },
       { path: "codex/:chapterId", element: <CodexPage /> },
-      { path: "styleguide", element: <StyleguidePage /> },
       { path: "characters", element: <RosterPage /> },
       { path: "characters/new", element: <BuilderPage /> },
       { path: "characters/:id", element: <SheetPage /> },
