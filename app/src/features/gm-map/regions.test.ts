@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { LOCATIONS, REGIONS, toXY } from "@/content/data/regions";
 import { regionHeatFor, locationHeat } from "@/lib/stores/regionStore";
+import { regionPressure, PRESSURE_REGION_CAP } from "@/game/region";
 
 describe("region map data", () => {
   it("loads all 30 locations across 7 regions", () => {
@@ -34,5 +35,18 @@ describe("region map data", () => {
   it("locationHeat falls back to the seeded value", () => {
     expect(locationHeat({}, "kestrel")).toBe(11);
     expect(locationHeat({ kestrel: 3 }, "kestrel")).toBe(3);
+  });
+
+  it("derives regional Pressure proportional to track fill, capped at 20", () => {
+    // No tracks -> 0.
+    expect(regionPressure([])).toBe(0);
+    // Zero capacity guard.
+    expect(regionPressure([{ filled: 0, total: 0 }])).toBe(0);
+    // Everything full -> the cap.
+    expect(regionPressure([{ filled: 8, total: 8 }, { filled: 10, total: 10 }])).toBe(PRESSURE_REGION_CAP);
+    // Half full -> round(20 * 0.5).
+    expect(regionPressure([{ filled: 5, total: 10 }, { filled: 5, total: 10 }])).toBe(10);
+    // Over-fill is clamped per track, not double-counted.
+    expect(regionPressure([{ filled: 99, total: 8 }])).toBe(PRESSURE_REGION_CAP);
   });
 });

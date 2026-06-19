@@ -70,6 +70,7 @@ export function useCampaignSync(campaignId: string | null) {
     if (!supabase || !campaignId) {
       region.setRemote(null);
       region.setCustomTracksRemote(null);
+      region.setHiddenTracksRemote(null);
       tokens.setRemote(null);
       rolls.setRemote(null);
       combat.setRemote(null);
@@ -157,12 +158,22 @@ export function useCampaignSync(campaignId: string | null) {
           .then(({ error }) => { if (error) toast.error(`Custom track remove failed: ${error.message}`); });
       },
     });
+    region.setHiddenTracksRemote({
+      add: (track_id) => {
+        db.from("hidden_tracks").upsert({ campaign_id: campaignId, track_id })
+          .then(({ error }) => { if (error) toast.error(`Track delete sync failed: ${error.message}`); });
+      },
+      remove: (track_id) => {
+        db.from("hidden_tracks").delete().eq("track_id", track_id).eq("campaign_id", campaignId)
+          .then(({ error }) => { if (error) toast.error(`Track restore sync failed: ${error.message}`); });
+      },
+    });
 
     // Pull authoritative state into the stores. Run on first join and again on
     // every reconnect so changes missed while offline are caught up. Each table
     // is applied independently — a single failed query won't blank other stores.
     const hydrate = async () => {
-      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes] = await Promise.all([
+      const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes, hiddenTrackRes] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),
         db.from("pressure_state").select("track_id,filled").eq("campaign_id", campaignId),
         db.from("tokens").select("*").eq("campaign_id", campaignId),
@@ -170,6 +181,7 @@ export function useCampaignSync(campaignId: string | null) {
         db.from("combat_state").select("encounter,updated_at").eq("campaign_id", campaignId).maybeSingle(),
         db.from("battlemap_state").select("*").eq("campaign_id", campaignId).maybeSingle(),
         db.from("custom_tracks").select("*").eq("campaign_id", campaignId),
+        db.from("hidden_tracks").select("track_id").eq("campaign_id", campaignId),
       ]);
       if (cancelled) return;
 
@@ -204,6 +216,10 @@ export function useCampaignSync(campaignId: string | null) {
           total: r.total as 4 | 6 | 8 | 10,
           caption: r.caption ?? undefined,
         })));
+      }
+      if (!hiddenTrackRes.error) {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        useRegionStore.getState().hydrateHiddenTracks((hiddenTrackRes.data ?? []).map((r: any) => r.track_id as string));
       }
     };
 
@@ -261,6 +277,16 @@ export function useCampaignSync(campaignId: string | null) {
         const id = (p.old as any)?.id;
         if (id) useRegionStore.getState().applyRemoteRemoveCustomTrack(id);
       })
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "hidden_tracks", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const id = (p.new as any)?.track_id;
+        if (id) useRegionStore.getState().applyRemoteHideTrack(id);
+      })
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "hidden_tracks", filter }, (p) => {
+        /* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+        const id = (p.old as any)?.track_id;
+        if (id) useRegionStore.getState().applyRemoteRestoreTrack(id);
+      })
       .on("presence", { event: "sync" }, () => {
         const state = channel.presenceState<{ email?: string }>();
         const members: PresenceMember[] = Object.entries(state).map(([userId, metas]) => ({ userId, email: metas[0]?.email }));
@@ -281,6 +307,7 @@ export function useCampaignSync(campaignId: string | null) {
       cancelled = true;
       useRegionStore.getState().setRemote(null);
       useRegionStore.getState().setCustomTracksRemote(null);
+      useRegionStore.getState().setHiddenTracksRemote(null);
       useTokensStore.getState().setRemote(null);
       useRollLog.getState().setRemote(null);
       useCombatStore.getState().setRemote(null);

@@ -21,3 +21,21 @@ export function regionHeat(locationHeats: number[]): number {
   const crit = locationHeats.filter((v) => v >= 15).length;
   return clampHeat(Math.min(mean + 2 * hot + 3.5 * crit, HEAT_CAP));
 }
+
+/** A region's cumulative Pressure ceiling. */
+export const PRESSURE_REGION_CAP = 20;
+
+/**
+ * Derive a region's cumulative Pressure (0–PRESSURE_REGION_CAP) from the fill of
+ * all its location tracks. Proportional: each filled segment is worth its share
+ * of the cap relative to the region's total track capacity.
+ *   regionPressure = round(PRESSURE_REGION_CAP × totalFilled / totalCapacity)
+ * For a typical region (~40 total capacity) this is ~2 filled pressure per
+ * region point.
+ */
+export function regionPressure(tracks: { filled: number; total: number }[]): number {
+  const totalCapacity = tracks.reduce((a, t) => a + t.total, 0);
+  if (totalCapacity === 0) return 0;
+  const totalFilled = tracks.reduce((a, t) => a + Math.max(0, Math.min(t.filled, t.total)), 0);
+  return Math.max(0, Math.min(Math.round((PRESSURE_REGION_CAP * totalFilled) / totalCapacity), PRESSURE_REGION_CAP));
+}
