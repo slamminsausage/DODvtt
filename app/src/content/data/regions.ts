@@ -37,11 +37,11 @@ export const REGION_SHAPES: RegionShape[] = [
 /** Region name labels, positioned in native SVG coords. */
 export interface RegionLabel { text: string; line2?: string; x: number; y: number }
 export const REGION_LABELS: RegionLabel[] = [
-  { text: "NORTHERN HIGH DESERT", x: 152, y: 62 },
+  { text: "NORTHERN HIGH DESERT", x: 168, y: 150 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
   { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
-  { text: "CENTRAL AOLIAN", line2: "BELT", x: 591.25, y: 337.26 },
-  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 251.98, y: 405.03 },
+  { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
+  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 162, y: 462 },
   { text: "SOUTHERN DESERT", line2: "FLATS", x: 562.97, y: 528.06 },
   { text: "SOUTHERN", line2: "DEEP DESERT", x: 457.44, y: 659.16 },
 ];
@@ -76,13 +76,15 @@ export type TerrainShape =
   | { kind: "ellipse"; cx: number; cy: number; rx: number; ry: number }
   | { kind: "circle"; cx: number; cy: number; r: number }
   | { kind: "rect"; x: number; y: number; w: number; h: number; transform: string };
-export interface TerrainDef { name: string; shape: TerrainShape; label: { x: number; y: number; rot?: number } }
+export interface TerrainDef { id: string; name: string; info: string; shape: TerrainShape; label: { x: number; y: number; rot?: number } }
+/** Large "areas of intrigue" — selectable like locations, but information-only
+ * (no Heat or Pressure). Descriptions distilled from the Codex world entries. */
 export const TERRAIN: TerrainDef[] = [
-  { name: "The Watching Plain", shape: { kind: "rect", x: 532.8, y: 186.31, w: 54.66, h: 29.53, transform: "translate(18.75 -46.09) rotate(4.79)" }, label: { x: 552.58, y: 191.76, rot: 4.83 } },
-  { name: "The Whisper Dunes", shape: { kind: "path", d: "M436.66,330.22c-2.57-1.17-5.21-2.4-7.1-4.5s-2.84-5.31-1.5-7.8c8.44.29,16.96-1.81,24.3-6,1.64-.94,3.25-1.99,5.07-2.51,1.98-.57,4.09-.48,6.13-.22,9.41,1.19,18.32,5.99,24.49,13.2,1.66,1.94,3.19,4.21,3.27,6.77s-1.83,5.31-4.38,5.26c7.35.22,14.71.43,22.06.65,3.08.09,6.2.19,9.14,1.09,3.42,1.05,6.45,3.13,9.88,4.18,5.29,1.62,11,.61,16.5,1.2,6.41.68,12.37,3.5,18.18,6.28,5.13,2.45,10.89,5.69,11.88,11.29.86,4.89-2.61,9.76-7.08,11.91s-9.68,2.1-14.6,1.48c-16.79-2.11-33.14-10.24-49.88-7.75-4.08.61-8.08,1.84-12.2,2.08s-8.59-.69-11.39-3.72c-2.65-2.86-3.78-7.46-7.47-8.73-5.52-1.91-10.37,5.5-16.2,5.24-.85-5.73-.31-16.63-3.61-21.43-2.84-4.14-11.14-5.78-15.48-7.95Z" }, label: { x: 459.27, y: 345.71, rot: -0.06 } },
-  { name: "The Breather", shape: { kind: "rect", x: 173.45, y: 308.76, w: 112.04, h: 54.74, transform: "translate(-138.69 162.64) rotate(-30.45)" }, label: { x: 202.11, y: 359.56, rot: -38.7 } },
-  { name: "The Mirror Flats", shape: { kind: "ellipse", cx: 438.74, cy: 513.92, rx: 132.55, ry: 46.23 }, label: { x: 402.41, y: 519.58 } },
-  { name: "Ash Spiral", shape: { kind: "circle", cx: 359.7, cy: 623.14, r: 27.89 }, label: { x: 336.57, y: 625.66 } },
+  { id: "watching-plain", name: "The Watching Plain", info: "Empty terrain where travelers feel watched from all sides and Heat never rises. Even witnessed violence triggers no response. Used to move things through unlogged ground, for a price.", shape: { kind: "rect", x: 532.8, y: 186.31, w: 54.66, h: 29.53, transform: "translate(18.75 -46.09) rotate(4.79)" }, label: { x: 552.58, y: 191.76, rot: 4.83 } },
+  { id: "whisper-dunes", name: "The Whisper Dunes", info: "Sand formations that emit low-frequency vibration and, over days, produce shared dreams with consistent elements. Tracked by an academic network that never meets in person.", shape: { kind: "path", d: "M436.66,330.22c-2.57-1.17-5.21-2.4-7.1-4.5s-2.84-5.31-1.5-7.8c8.44.29,16.96-1.81,24.3-6,1.64-.94,3.25-1.99,5.07-2.51,1.98-.57,4.09-.48,6.13-.22,9.41,1.19,18.32,5.99,24.49,13.2,1.66,1.94,3.19,4.21,3.27,6.77s-1.83,5.31-4.38,5.26c7.35.22,14.71.43,22.06.65,3.08.09,6.2.19,9.14,1.09,3.42,1.05,6.45,3.13,9.88,4.18,5.29,1.62,11,.61,16.5,1.2,6.41.68,12.37,3.5,18.18,6.28,5.13,2.45,10.89,5.69,11.88,11.29.86,4.89-2.61,9.76-7.08,11.91s-9.68,2.1-14.6,1.48c-16.79-2.11-33.14-10.24-49.88-7.75-4.08.61-8.08,1.84-12.2,2.08s-8.59-.69-11.39-3.72c-2.65-2.86-3.78-7.46-7.47-8.73-5.52-1.91-10.37,5.5-16.2,5.24-.85-5.73-.31-16.63-3.61-21.43-2.84-4.14-11.14-5.78-15.48-7.95Z" }, label: { x: 459.27, y: 345.71, rot: -0.06 } },
+  { id: "the-breather", name: "The Breather", info: "Wind stops for hours or days, then returns harder, on no predictable schedule. Locals sell crossing-timing estimates and accept no responsibility for bad ones.", shape: { kind: "rect", x: 173.45, y: 308.76, w: 112.04, h: 54.74, transform: "translate(-138.69 162.64) rotate(-30.45)" }, label: { x: 202.11, y: 359.56, rot: -38.7 } },
+  { id: "mirror-flats", name: "The Mirror Flats", info: "A salt desert that breaks compasses and depth perception past about thirty meters. Guides keep separate routes as advantage; one has been removing competitors' markers for years.", shape: { kind: "ellipse", cx: 438.74, cy: 513.92, rx: 132.55, ry: 46.23 }, label: { x: 402.41, y: 519.58 } },
+  { id: "ash-spiral", name: "Ash Spiral", info: "A rotating column of ash about forty meters across with no measurable cause. Scavengers work its perimeter for materials deposited from elsewhere, tolerating the disorienting low hum.", shape: { kind: "circle", cx: 359.7, cy: 623.14, r: 27.89 }, label: { x: 336.57, y: 625.66 } },
 ];
 
 export interface RouteDef { id: string; label: string; kind: "solid" | "dashed"; color: string; via: string[] }
@@ -270,3 +272,4 @@ export const REGIONS = z.array(regionSchema).parse(
 
 export const LOCATIONS_BY_ID: Record<string, Location> = Object.fromEntries(LOCATIONS.map((l) => [l.id, l]));
 export const REGIONS_BY_ID: Record<string, { id: string; name: string }> = Object.fromEntries(REGIONS.map((r) => [r.id, r]));
+export const INTRIGUE_BY_ID: Record<string, TerrainDef> = Object.fromEntries(TERRAIN.map((t) => [t.id, t]));

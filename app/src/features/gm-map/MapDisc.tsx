@@ -67,19 +67,31 @@ function Node({ loc, heat, selected, hovered, showLabel, onSelect, onHover }: {
   );
 }
 
-/** Terrain feature (native SVG coords; rendered inside the SVG_TO_VB group). */
-function TerrainFeature({ t }: { t: (typeof TERRAIN)[number] }) {
+/** Area of intrigue (native SVG coords; rendered inside the SVG_TO_VB group).
+ * Selectable like a location, but information-only — no Heat or Pressure. */
+function TerrainFeature({ t, active, onSelect, onHover }: {
+  t: (typeof TERRAIN)[number]; active: boolean;
+  onSelect: (id: string | null) => void; onHover: (id: string | null) => void;
+}) {
   const fill = t.name === "The Breather" ? "#c8843a" : "#bf9a55";
+  const sh = {
+    fill, fillOpacity: active ? 0.62 : 0.42,
+    stroke: active ? "#f4efe4" : "#7a5424", strokeWidth: active ? 2.4 : 1.4,
+    strokeDasharray: active ? undefined : "5 4", strokeLinejoin: "round" as const,
+    vectorEffect: "non-scaling-stroke" as const,
+  };
   let shape: React.ReactNode;
-  if (t.shape.kind === "path") shape = <path d={t.shape.d} fill={fill} opacity={0.34} />;
-  else if (t.shape.kind === "ellipse") shape = <ellipse cx={t.shape.cx} cy={t.shape.cy} rx={t.shape.rx} ry={t.shape.ry} fill={fill} opacity={0.34} />;
-  else if (t.shape.kind === "circle") shape = <circle cx={t.shape.cx} cy={t.shape.cy} r={t.shape.r} fill={fill} opacity={0.34} />;
-  else shape = <rect x={t.shape.x} y={t.shape.y} width={t.shape.w} height={t.shape.h} transform={t.shape.transform} fill={fill} opacity={0.34} />;
+  if (t.shape.kind === "path") shape = <path d={t.shape.d} {...sh} />;
+  else if (t.shape.kind === "ellipse") shape = <ellipse cx={t.shape.cx} cy={t.shape.cy} rx={t.shape.rx} ry={t.shape.ry} {...sh} />;
+  else if (t.shape.kind === "circle") shape = <circle cx={t.shape.cx} cy={t.shape.cy} r={t.shape.r} {...sh} />;
+  else shape = <rect x={t.shape.x} y={t.shape.y} width={t.shape.w} height={t.shape.h} transform={t.shape.transform} {...sh} />;
   return (
-    <g>
+    <g style={{ cursor: "pointer" }}
+       onClick={(e) => { e.stopPropagation(); onSelect(t.id); }}
+       onMouseEnter={() => onHover(t.id)} onMouseLeave={() => onHover(null)}>
       {shape}
       <text x={t.label.x} y={t.label.y} transform={t.label.rot ? `rotate(${t.label.rot} ${t.label.x} ${t.label.y})` : undefined}
-        style={{ fontFamily: "var(--font-mono)", fontStyle: "italic", fontSize: 8, letterSpacing: "0.04em", fill: "#3a2c1c", opacity: 0.85 }}>
+        style={{ fontFamily: "var(--font-mono)", fontStyle: "italic", fontSize: 9, fontWeight: 700, letterSpacing: "0.05em", paintOrder: "stroke", stroke: "#0a0908", strokeWidth: 2.6, strokeLinejoin: "round", fill: active ? "#f4efe4" : "#ecdfc4", opacity: active ? 1 : 0.92 }}>
         {t.name}
       </text>
     </g>
@@ -90,6 +102,9 @@ export interface MapDiscProps {
   heat: Record<string, number>;
   selected: string | null;
   onSelect?: (id: string | null) => void;
+  /** Currently selected area of intrigue (terrain feature) id. */
+  selectedIntrigue?: string | null;
+  onSelectIntrigue?: (id: string | null) => void;
   size?: number;
   /** Overlay rendered inside the SVG above the nodes (e.g. movable tokens). */
   children?: React.ReactNode;
@@ -97,12 +112,13 @@ export interface MapDiscProps {
 
 /** The surveyed disc of The Dry, geometry from uploads/the-dry-world-map.svg,
  * recolored to the desert palette. */
-export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, children }: MapDiscProps) {
+export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue = null, onSelectIntrigue = () => {}, size = 560, children }: MapDiscProps) {
   const [hovered, setHovered] = React.useState<string | null>(null);
+  const [hoveredIntrigue, setHoveredIntrigue] = React.useState<string | null>(null);
   const routePts = (via: string[]) => via.map((id) => `${LOCATIONS_BY_ID[id].x},${LOCATIONS_BY_ID[id].y}`).join(" ");
 
   return (
-    <svg viewBox="0 0 1000 1000" width={size} height={size} style={{ display: "block", maxWidth: "100%", height: "auto", overflow: "visible" }} onClick={() => onSelect(null)}>
+    <svg viewBox="0 0 1000 1000" width={size} height={size} style={{ display: "block", maxWidth: "100%", height: "auto", overflow: "visible" }} onClick={() => { onSelect(null); onSelectIntrigue(null); }}>
       <defs>
         <radialGradient id="rmd-desert" cx="42%" cy="36%" r="72%">
           <stop offset="0%" stopColor="#dcc9a3" /><stop offset="42%" stopColor="#c6a878" />
@@ -125,10 +141,14 @@ export function MapDisc({ heat, selected, onSelect = () => {}, size = 560, child
           {REGION_SHAPES.map((r) => (
             <path key={r.id} d={r.d} fill={r.tint} opacity={0.5} stroke="#5a4326" strokeWidth={1} strokeOpacity={0.32} strokeLinejoin="round" />
           ))}
-          {TERRAIN.map((t) => <TerrainFeature key={t.name} t={t} />)}
+          {TERRAIN.map((t) => (
+            <TerrainFeature key={t.id} t={t}
+              active={selectedIntrigue === t.id || hoveredIntrigue === t.id}
+              onSelect={onSelectIntrigue} onHover={setHoveredIntrigue} />
+          ))}
           {REGION_LABELS.map((r) => (
             <text key={r.text} x={r.x} y={r.y}
-              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", fill: "#4a3622", opacity: 0.5 }}>
+              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", fill: "#43301d", opacity: 0.66, paintOrder: "stroke", stroke: "#e7d4af", strokeWidth: 2.6, strokeOpacity: 0.55, strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" }}>
               <tspan x={r.x} y={r.y}>{r.text}</tspan>
               {r.line2 && <tspan x={r.x} y={r.y + 15}>{r.line2}</tspan>}
             </text>

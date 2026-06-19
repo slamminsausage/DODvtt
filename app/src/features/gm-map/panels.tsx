@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
-import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES } from "@/content/data/regions";
+import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES, INTRIGUE_BY_ID } from "@/content/data/regions";
 import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
 import { isTrackFull } from "@/game/pressure";
 import { useRegionStore, regionHeatFor, regionPressureFor, locationHeat, type CustomTrack } from "@/lib/stores/regionStore";
@@ -213,6 +213,59 @@ export function DetailPanel() {
 
       <Divider label="Regional Morality" />
       <MoralityEditor profile={morality[selected]} onChange={(p) => setMorality(selected, p)} />
+
+      <Divider label="Notes" />
+      <NotesEditor key={selected} entityId={selected} />
+    </div>
+  );
+}
+
+/** Synced free-text notes for a map entity (a location or an area of intrigue).
+ * Debounced write-through so the campaign isn't synced on every keystroke. */
+function NotesEditor({ entityId }: { entityId: string }) {
+  const note = useRegionStore((s) => s.notes[entityId] ?? "");
+  const setNote = useRegionStore((s) => s.setNote);
+  const [draft, setDraft] = React.useState(note);
+  const editing = React.useRef(false);
+
+  // Adopt remote/hydrated changes only while we're not actively editing.
+  React.useEffect(() => { if (!editing.current) setDraft(note); }, [note]);
+
+  // Debounce the write-through so typing doesn't spam the sync layer.
+  React.useEffect(() => {
+    if (draft === note) return;
+    const id = setTimeout(() => setNote(entityId, draft), 500);
+    return () => clearTimeout(id);
+  }, [draft, note, entityId, setNote]);
+
+  return (
+    <textarea
+      value={draft}
+      rows={5}
+      aria-label="Notes"
+      placeholder="Track what happens here — events, deals, deaths, leads…"
+      onFocus={() => { editing.current = true; }}
+      onBlur={() => { editing.current = false; setNote(entityId, draft); }}
+      onChange={(e) => setDraft(e.target.value)}
+      style={{ width: "100%", resize: "vertical", boxSizing: "border-box", background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-100)", fontFamily: "var(--font-body)", fontSize: "12.5px", lineHeight: 1.5, padding: "8px 10px" }}
+    />
+  );
+}
+
+/** Information-only dossier for an area of intrigue (no Heat or Pressure). */
+export function IntriguePanel() {
+  const selectedIntrigue = useRegionStore((s) => s.selectedIntrigue);
+  if (!selectedIntrigue || !INTRIGUE_BY_ID[selectedIntrigue]) return null;
+  const area = INTRIGUE_BY_ID[selectedIntrigue];
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+        <span style={mono({ fontSize: "10px", letterSpacing: "0.2em", color: "var(--rust-400)" })}>AREA OF INTRIGUE</span>
+        <h2 style={{ margin: 0, fontFamily: "var(--font-display)", fontWeight: 900, textTransform: "uppercase", letterSpacing: "0.01em", lineHeight: 0.95, fontSize: "30px", color: "var(--bone-50)" }}>{area.name}</h2>
+      </div>
+      <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "13.5px", lineHeight: 1.6, color: "var(--text-body)" }}>{area.info}</p>
+      <Divider label="Notes" />
+      <NotesEditor key={area.id} entityId={area.id} />
     </div>
   );
 }
