@@ -32,16 +32,23 @@ export const REGION_SHAPES: RegionShape[] = [
   { id: "cab", tint: "#b89a72", d: "M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z" },
   { id: "sdf", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
   { id: "sdd", tint: "#ad8f60", d: "M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z" },
+  // The Western Escarpments: a thin crescent along the western rim, from the
+  // Southern Deep Desert corner up to the west edge of the Central Interior
+  // Flats. No band exists for it in the source poster, so the arc is built from
+  // the disc geometry (center 385.78,396 r360). Drawn last so it reads on top.
+  { id: "wes", tint: "#9aa37c", d: "M110,352 L108,430 L115,520 L118,590 L98.3,612.6 L74,576 L47.5,519 L31.3,458.5 L25.78,396 L28.8,350 Z" },
 ];
 
 /** Region name labels, positioned in native SVG coords. */
 export interface RegionLabel { text: string; line2?: string; x: number; y: number }
 export const REGION_LABELS: RegionLabel[] = [
   { text: "NORTHERN HIGH DESERT", x: 168, y: 150 },
+  { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 512, y: 148 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
   { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
   { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
   { text: "SOUTHERN AOLIAN", line2: "BELT", x: 162, y: 462 },
+  { text: "EASTERN", line2: "BADLANDS", x: 625, y: 420 },
   { text: "SOUTHERN DESERT", line2: "FLATS", x: 562.97, y: 528.06 },
   { text: "SOUTHERN", line2: "DEEP DESERT", x: 457.44, y: 659.16 },
 ];
@@ -61,9 +68,11 @@ export const LOCATION_TYPES: Record<LocationType, LocationTypeMeta> = {
 export interface RegionBandDef { id: string; name: string; band: [number, number] | null; wedge?: boolean; tint: string }
 export const REGION_BANDS: RegionBandDef[] = [
   { id: "nhd", name: "Northern High Desert", band: [0, 0.235], tint: "#cdb079" },
+  { id: "ntm", name: "Northern Terraform Margin", band: null, tint: "#c8b58a" },
   { id: "cif", name: "Central Interior Flats", band: [0.235, 0.41], tint: "#8fa59c" },
   { id: "cab", name: "Central Aolian Belt", band: [0.41, 0.565], tint: "#c49682" },
   { id: "sab", name: "Southern Aolian Belt", band: [0.565, 0.655], tint: "#a394a1" },
+  { id: "ebd", name: "Eastern Badlands", band: null, tint: "#b59a86" },
   { id: "sdf", name: "Southern Desert Flats", band: [0.655, 0.8], tint: "#c4a675" },
   { id: "sdd", name: "Southern Deep Desert", band: [0.8, 1.0], tint: "#94a3ad" },
   { id: "wes", name: "The Western Escarpments", band: null, wedge: true, tint: "#9aa37c" },
@@ -96,11 +105,12 @@ export const ROUTES: RouteDef[] = [
 type Raw = [id: string, name: string, type: LocationType, region: string, px: number, py: number, heat: number, blurb: string, tracks?: Location["tracks"]];
 // px,py are native coordinates read directly off the source survey SVG.
 const RAW: Raw[] = [
-  ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A fault in the high desert that travelers report walking around for hours and never crossing. The Engine logs no terrain here."],
-  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "A salt-bleached relay town. Half its population are listeners for caravans that never arrive."],
-  ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "Northern checkpoint on the Spine Run. Tariffs the Engine permits; everything else it does not."],
+  ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A seamless slab of dark stone that swallows light and signal. Carvings surface during stellar alignments and fade before anyone can document them."],
+  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "The Dry's first arcology, still powered and self-maintaining. Its population is simply gone — no bodies, no signals — and sound carries impossibly far."],
+  ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "An unofficial caravan watchtower over a critical northern route. Never empty, never in charge of itself; its crew trades what it sees."],
   ["gunmetal-row", "Gunmetal Row", "disputed", "nhd", 482.54, 95.65, 8, "An arms bazaar that moves whenever the Engine fixes its position. Nobody agrees where it is this season.", [{ id: "gr-raid", name: "Inspection Sweep", total: 4, filled: 1, caption: "Track fills → Compact seizes the cache; +3 Heat and a severed northern supplier." }]],
-  ["nine-palms", "Nine Palms", "oasis", "cif", 200.96, 186.34, 3, "Agricultural outpost with engineered palms that should not still be alive. The produce moves north along the Spine without explanation."],
+  ["cold-scar", "Cold Scar", "settlement", "ntm", 580, 124, 3, "A twelve-kilometer strip that stays permanently, inexplicably cold. Crops fail far more often, and two edge settlements share a water truce that holds only while neither tests it.", [{ id: "cs-truce", name: "Water Agreement Breakdown", total: 4, filled: 0, caption: "Track fills → the unenforceable water truce collapses; both edge settlements move on the same table at once." }]],
+  ["nine-palms", "Nine Palms", "oasis", "cif", 200.96, 186.34, 3, "Agricultural outpost around nine engineered palms long past their lifespan that keep producing. No one knows who maintains them, and they never fail while the Palm Watch is watching."],
   ["harrows-well", "Harrow's Well", "oasis", "cif", 270.1, 177.8, 4, "A vertical oasis built around a deep borehole. Homes cling to the walls. Falling is the leading cause of death. The water is clean. The rent is not.", [{ id: "hw-bore", name: "Borehole Subsidence", total: 6, filled: 2, caption: "Track fills → the lower tiers flood-collapse; water turns brackish, and 600 residents are displaced upward." }]],
   ["stone-cross", "Stone Cross", "oasis", "cif", 329.98, 172.07, 6, "A former religious settlement turned neutral ground for negotiations. Violence here spikes Heat catastrophically. Everyone knows it. That is why it works.", [{ id: "sc-truce", name: "Neutral Ground Breakdown", total: 4, filled: 1, caption: "Track fills → the truce voids; every faction present settles old debts at once. Regional Heat +4." }]],
   ["tithe", "Tithe", "oasis", "cif", 390.98, 179.07, 5, "An oasis that taxes caravans brutally but fairly. Refusal means exile into the wastes. The math is simple enough that most pay.", [{ id: "tithe-toll", name: "Toll War", total: 4, filled: 0, caption: "Track fills → two caravan blocs stop paying and start shooting; the Spine clots for a season." }]],
@@ -108,21 +118,21 @@ const RAW: Raw[] = [
   ["redwater-reach", "Redwater Reach", "oasis", "cif", 526.98, 195.07, 7, "An oasis built around a failing desalination tower. Water is rationed by hour, not by person. The tower sometimes runs better after executions. No one has proven a connection.", [{ id: "rr-tower", name: "Desalination Tower Failure", total: 6, filled: 3, caption: "Track fills → the tower goes cold; the Reach has nine days of stored water and no ninth-day plan." }]],
   ["low-sun", "Low Sun", "oasis", "cif", 593.98, 202.07, 3, "A sunken city built into a shallow crater to escape windstorms. Permanent twilight. Known for mediators, not lawmen. Disputes resolved here tend to stay resolved."],
   ["dusthook", "Dusthook", "disputed", "cif", 375.65, 237.83, 6, "A black market that drifts between abandoned Spine sidings. Buy anything. Be seen buying it once."],
-  ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A half-buried Engine sensor field still drawing power. Standing near it makes instruments lie."],
+  ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A buried sensor field on reserve power, older than any institution that could have built it, still detecting something below the crust. One person can read it, and will not."],
   ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "An oasis on the old spine between Old Kestrel and Glasswake, powered by a buried grid of scavenged capacitors no one fully understands. When a sector fails, that part of town goes dark until the fault is found by hand. A waypoint for traffic bypassing the New Spine."],
   ["old-kestrel", "Old Kestrel", "dead", "cab", 396.26, 293.48, 5, "The original Kestrel site, half-buried and officially non-viable. It still emits faint system pings. No one goes to find out why."],
-  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "The terminal dead oasis of the eastern route. Where caravans that miscalculated their water are found, eventually."],
+  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "A settlement at the dead end of a transit corridor that has not carried traffic in years. It functions, but everyone here is waiting — and not for the same thing."],
   ["the-ledger", "The Ledger", "settlement", "cab", 328.48, 327.27, 6, "A debt-broker stronghold. Every favor in the Belt is written down here, and the books are armed."],
   ["iron-mesa", "Iron Mesa", "settlement", "cab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
-  ["horizon-lock", "Horizon Lock", "technological", "wes", 176.42, 282.83, 4, "An automated Engine gate across the only graded pass west. It opens on a schedule no one has decoded."],
-  ["glasswake", "Glasswake", "dead", "wes", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
+  ["horizon-lock", "Horizon Lock", "technological", "cab", 176.42, 282.83, 4, "A sealed terraforming hub, its doors fused shut and its systems still running. No one agrees whether opening it would stabilize the region or doom it, which has blocked every attempt."],
+  ["glasswake", "Glasswake", "dead", "cab", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
   ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A canyon that holds dusk at noon. Compasses and chronometers disagree with each other inside it."],
-  ["pale-loom", "The Pale Loom", "anomalous", "wes", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
+  ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A smelter town that runs on scavenged hull plate. The air is bad. The work is steady. The two facts are related."],
-  ["deep-choir", "The Deep Choir", "anomalous", "sab", 463.55, 438.3, 2, "A subsurface resonance that some hear as voices and others as math. Long exposure changes which one you hear."],
-  ["spinefall", "Spinefall", "technological", "sab", 548.3, 436.37, 6, "A collapsed transit spine left mid-construction. Its automation never got the message to stop and keeps trying to finish."],
+  ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A subsurface resonance that some hear as voices and others as math. Long exposure changes which one you hear."],
+  ["spinefall", "Spinefall", "technological", "ebd", 548.3, 436.37, 6, "A collapsed transit spine left mid-construction. Its automation never got the message to stop and keeps trying to finish."],
   ["salt-yards", "The Salt Yards", "settlement", "sdf", 328.82, 481.4, 5, "Open-air salt works worked by indenture and Debt. The Engine considers it economically efficient."],
-  ["relay-7k", "Relay 7-K", "settlement", "sdf", 473.09, 463.42, 8, "A communications relay in the southern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole southern Flats acts on lies." }]],
+  ["relay-7k", "Relay 7-K", "settlement", "ebd", 473.09, 463.42, 8, "A communications relay in the eastern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole badlands acts on lies." }]],
   ["null-point", "Null Point", "disputed", "sdf", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
   ["quiet-vault", "The Quiet Vault", "disputed", "sdd", 214.03, 629.99, 4, "An underground facility rumored to store unfiltered Consensus Engine telemetry. Entry is described as a death sentence. Or worse.", [{ id: "qv-breach", name: "Containment Breach", total: 10, filled: 1, caption: "Track fills → raw telemetry leaks to the surface; the Engine reclassifies the whole Deep Desert as a correction zone." }]],
   ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "Regular structures in the deep sand that pre-date human survey. Photographs of it never quite match each other."],
@@ -151,6 +161,11 @@ const DOSSIER: Record<string, DossierEntry> = {
     generates: "Access to goods and services not available through logged channels, priced for the infrastructure that keeps that access hidden.",
     faction: "Coordinated by a few individuals who set the schedule and location windows. They are not publicly known. Finding them requires being known to them first.",
     gm: "A black-market caravan city that assembles for trade windows and disperses before it can be mapped. The Engine has no stable telemetry for it.",
+  },
+  "cold-scar": {
+    generates: "Resource tension. The water is real and the cold is real, and both draw people who make different calculations about whether the trade is acceptable.",
+    faction: "Two small permanent settlements on the Scar's eastern edge share a water-management agreement brokered about three years ago by a mediator who passed through and never returned. It functions, but neither settlement can enforce it alone, so it holds only as long as neither side tests it.",
+    gm: "A functional compromise one bad season from collapse. Players who arrive during a stable period may not recognize the tension until they cause it.",
   },
   "nine-palms": {
     generates: "Food production and low-level agricultural trade, plus persistent unease among residents who think about the palms too long.",
