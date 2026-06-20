@@ -50,8 +50,8 @@ export const REGION_LABELS: RegionLabel[] = [
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
   { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
   { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
-  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 162, y: 462 },
-  { text: "EASTERN", line2: "BADLANDS", x: 625, y: 420 },
+  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 245, y: 415 },
+  { text: "EASTERN", line2: "BADLANDS", x: 565, y: 462 },
   { text: "SOUTHERN DESERT", line2: "FLATS", x: 562.97, y: 528.06 },
   { text: "SOUTHERN", line2: "DEEP DESERT", x: 457.44, y: 659.16 },
 ];
