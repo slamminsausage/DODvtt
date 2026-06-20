@@ -96,9 +96,9 @@ export const ROUTES: RouteDef[] = [
 type Raw = [id: string, name: string, type: LocationType, region: string, px: number, py: number, heat: number, blurb: string, tracks?: Location["tracks"]];
 // px,py are native coordinates read directly off the source survey SVG.
 const RAW: Raw[] = [
-  ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A fault in the high desert that travelers report walking around for hours and never crossing. The Engine logs no terrain here."],
-  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "A salt-bleached relay town. Half its population are listeners for caravans that never arrive."],
-  ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "Northern checkpoint on the Spine Run. Tariffs the Engine permits; everything else it does not."],
+  ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A seamless slab of dark stone that swallows light and signal. Carvings surface during stellar alignments and fade before anyone can document them."],
+  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "The Dry's first arcology, still powered and self-maintaining. Its population is simply gone — no bodies, no signals — and sound carries impossibly far."],
+  ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "An unofficial caravan watchtower over a critical northern route. Never empty, never in charge of itself; its crew trades what it sees."],
   ["gunmetal-row", "Gunmetal Row", "disputed", "nhd", 482.54, 95.65, 8, "An arms bazaar that moves whenever the Engine fixes its position. Nobody agrees where it is this season.", [{ id: "gr-raid", name: "Inspection Sweep", total: 4, filled: 1, caption: "Track fills → Compact seizes the cache; +3 Heat and a severed northern supplier." }]],
   ["nine-palms", "Nine Palms", "oasis", "cif", 200.96, 186.34, 3, "Agricultural outpost with engineered palms that should not still be alive. The produce moves north along the Spine without explanation."],
   ["harrows-well", "Harrow's Well", "oasis", "cif", 270.1, 177.8, 4, "A vertical oasis built around a deep borehole. Homes cling to the walls. Falling is the leading cause of death. The water is clean. The rent is not.", [{ id: "hw-bore", name: "Borehole Subsidence", total: 6, filled: 2, caption: "Track fills → the lower tiers flood-collapse; water turns brackish, and 600 residents are displaced upward." }]],
