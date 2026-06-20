@@ -48,7 +48,7 @@ export const REGION_LABELS: RegionLabel[] = [
   { text: "NORTHERN HIGH DESERT", x: 168, y: 150 },
   { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 470, y: 150 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
-  { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
+  { text: "WESTERN RIFT", line2: "ESCARPMENT", x: 33.21, y: 379.69 },
   { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
   { text: "SOUTHERN AOLIAN", line2: "BELT", x: 520, y: 402 },
   { text: "EASTERN", line2: "BADLANDS", x: 640, y: 446 },
@@ -78,7 +78,7 @@ export const REGION_BANDS: RegionBandDef[] = [
   { id: "ebd", name: "Eastern Badlands", band: null, tint: "#b59a86" },
   { id: "sdf", name: "Southern Desert Flats", band: [0.655, 0.8], tint: "#c4a675" },
   { id: "sdd", name: "Southern Deep Desert", band: [0.8, 1.0], tint: "#94a3ad" },
-  { id: "wes", name: "The Western Escarpments", band: null, wedge: true, tint: "#9aa37c" },
+  { id: "wes", name: "Western Rift Escarpment", band: null, wedge: true, tint: "#9aa37c" },
 ];
 
 /** Terrain features copied verbatim (native SVG coords) from the source poster,
