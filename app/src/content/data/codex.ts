@@ -401,7 +401,7 @@ const raw: z.input<typeof codexSchema> = {
           ["Relay 7-K", "A skeleton-crewed CIA relay where advisories arrive first, sometimes altered. At least one crew member knows exactly why and has chosen not to stop it. The CIA monitors quietly."],
         ] },
 
-        { type: "callout", tone: "engine", label: "Northern Deep Desert, Salt Flats", text: "Reflective salt flats that defeat navigation and depth perception. Crossings need guides or markers, and markers go missing." },
+        { type: "callout", tone: "engine", label: "Southern Desert Flats, Salt Flats", text: "Reflective salt flats that defeat navigation and depth perception. Crossings need guides or markers, and markers go missing." },
         { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
           ["The Mirror Flats", "A salt desert that breaks compasses and depth perception past about thirty meters. Guides keep separate routes as advantage; one has been removing competitors' markers for years."],
           ["The Salt Yards", "Evaporated basins and rusting machinery from a failed extraction project where entire crews once vanished. Now off-the-books storage for several groups unaware of each other."],
