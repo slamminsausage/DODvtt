@@ -32,6 +32,11 @@ export const REGION_SHAPES: RegionShape[] = [
   { id: "cab", tint: "#b89a72", d: "M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z" },
   { id: "sdf", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
   { id: "sdd", tint: "#ad8f60", d: "M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z" },
+  // The Western Escarpments: a thin crescent along the western rim, from the
+  // Southern Deep Desert corner up to the west edge of the Central Interior
+  // Flats. No band exists for it in the source poster, so the arc is built from
+  // the disc geometry (center 385.78,396 r360). Drawn last so it reads on top.
+  { id: "wes", tint: "#9aa37c", d: "M110,352 L108,430 L115,520 L118,590 L98.3,612.6 L74,576 L47.5,519 L31.3,458.5 L25.78,396 L28.8,350 Z" },
 ];
 
 /** Region name labels, positioned in native SVG coords. */
@@ -113,16 +118,16 @@ const RAW: Raw[] = [
   ["redwater-reach", "Redwater Reach", "oasis", "cif", 526.98, 195.07, 7, "An oasis built around a failing desalination tower. Water is rationed by hour, not by person. The tower sometimes runs better after executions. No one has proven a connection.", [{ id: "rr-tower", name: "Desalination Tower Failure", total: 6, filled: 3, caption: "Track fills → the tower goes cold; the Reach has nine days of stored water and no ninth-day plan." }]],
   ["low-sun", "Low Sun", "oasis", "cif", 593.98, 202.07, 3, "A sunken city built into a shallow crater to escape windstorms. Permanent twilight. Known for mediators, not lawmen. Disputes resolved here tend to stay resolved."],
   ["dusthook", "Dusthook", "disputed", "cif", 375.65, 237.83, 6, "A black market that drifts between abandoned Spine sidings. Buy anything. Be seen buying it once."],
-  ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A half-buried Engine sensor field still drawing power. Standing near it makes instruments lie."],
+  ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A buried sensor field on reserve power, older than any institution that could have built it, still detecting something below the crust. One person can read it, and will not."],
   ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "An oasis on the old spine between Old Kestrel and Glasswake, powered by a buried grid of scavenged capacitors no one fully understands. When a sector fails, that part of town goes dark until the fault is found by hand. A waypoint for traffic bypassing the New Spine."],
   ["old-kestrel", "Old Kestrel", "dead", "cab", 396.26, 293.48, 5, "The original Kestrel site, half-buried and officially non-viable. It still emits faint system pings. No one goes to find out why."],
-  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "The terminal dead oasis of the eastern route. Where caravans that miscalculated their water are found, eventually."],
+  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "A settlement at the dead end of a transit corridor that has not carried traffic in years. It functions, but everyone here is waiting — and not for the same thing."],
   ["the-ledger", "The Ledger", "settlement", "cab", 328.48, 327.27, 6, "A debt-broker stronghold. Every favor in the Belt is written down here, and the books are armed."],
   ["iron-mesa", "Iron Mesa", "settlement", "cab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
-  ["horizon-lock", "Horizon Lock", "technological", "wes", 176.42, 282.83, 4, "An automated Engine gate across the only graded pass west. It opens on a schedule no one has decoded."],
-  ["glasswake", "Glasswake", "dead", "wes", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
+  ["horizon-lock", "Horizon Lock", "technological", "cab", 176.42, 282.83, 4, "A sealed terraforming hub, its doors fused shut and its systems still running. No one agrees whether opening it would stabilize the region or doom it, which has blocked every attempt."],
+  ["glasswake", "Glasswake", "dead", "cab", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
   ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A canyon that holds dusk at noon. Compasses and chronometers disagree with each other inside it."],
-  ["pale-loom", "The Pale Loom", "anomalous", "wes", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
+  ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A smelter town that runs on scavenged hull plate. The air is bad. The work is steady. The two facts are related."],
   ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A subsurface resonance that some hear as voices and others as math. Long exposure changes which one you hear."],
   ["spinefall", "Spinefall", "technological", "ebd", 548.3, 436.37, 6, "A collapsed transit spine left mid-construction. Its automation never got the message to stop and keeps trying to finish."],
