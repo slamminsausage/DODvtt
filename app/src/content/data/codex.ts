@@ -401,7 +401,7 @@ const raw: z.input<typeof codexSchema> = {
           ["Relay 7-K", "A skeleton-crewed CIA relay where advisories arrive first, sometimes altered. At least one crew member knows exactly why and has chosen not to stop it. The CIA monitors quietly."],
         ] },
 
-        { type: "callout", tone: "engine", label: "Northern Deep Desert, Salt Flats", text: "Reflective salt flats that defeat navigation and depth perception. Crossings need guides or markers, and markers go missing." },
+        { type: "callout", tone: "engine", label: "Southern Desert Flats, Salt Flats", text: "Reflective salt flats that defeat navigation and depth perception. Crossings need guides or markers, and markers go missing." },
         { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
           ["The Mirror Flats", "A salt desert that breaks compasses and depth perception past about thirty meters. Guides keep separate routes as advantage; one has been removing competitors' markers for years."],
           ["The Salt Yards", "Evaporated basins and rusting machinery from a failed extraction project where entire crews once vanished. Now off-the-books storage for several groups unaware of each other."],
@@ -411,11 +411,7 @@ const raw: z.input<typeof codexSchema> = {
         { type: "callout", tone: "heat", label: "Southern Deep Desert", text: "The desert here is indifferent to your survival. Sandstorms, uncatalogued fauna, few returns with surplus." },
         { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
           ["The Silent Geometry", "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it. An environment to navigate, not a puzzle to solve."],
-        ] },
-
-        { type: "callout", tone: "heat", label: "Southern Volcanic Drift", text: "A slow tectonic scar bleeding heat through abandoned stabilization pylons. The ground is never fully solid. The Engine calls it energetically inefficient." },
-        { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
-          ["Ash Spiral", "A rotating column of ash about forty meters across with no measurable cause. Scavengers work its perimeter for materials deposited from elsewhere, tolerating the disorienting low hum."],
+          ["Ash Spiral", "A slow-rotating column of fine ash roughly four kilometers across with no measurable cause. Scavengers work its perimeter for materials deposited from elsewhere, enduring reduced visibility and a disorienting low hum."],
         ] },
 
         { type: "callout", tone: "rust", label: "Western Rift Escarpment", text: "A colossal, unstable fault wall dropping into shadowed clefts that disrupt wind, light, and signal. False dusk arrives hours early." },

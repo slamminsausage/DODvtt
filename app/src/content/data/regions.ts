@@ -32,23 +32,26 @@ export const REGION_SHAPES: RegionShape[] = [
   { id: "cab", tint: "#b89a72", d: "M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z" },
   { id: "sdf", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
   { id: "sdd", tint: "#ad8f60", d: "M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z" },
-  // The Western Escarpments: a thin crescent along the western rim, from the
-  // Southern Deep Desert corner up to the west edge of the Central Interior
-  // Flats. No band exists for it in the source poster, so the arc is built from
-  // the disc geometry (center 385.78,396 r360). Drawn last so it reads on top.
-  { id: "wes", tint: "#9aa37c", d: "M110,352 L108,430 L115,520 L118,590 L98.3,612.6 L74,576 L47.5,519 L31.3,458.5 L25.78,396 L28.8,350 Z" },
+  // Northern Terraform Margin: a cap in the top-right corner, bounded by the
+  // disc rim on the north/east and a hand-traced curve on the south-west.
+  // Built from the disc geometry (center 385.78,396 r360).
+  { id: "ntm", tint: "#c2a878", d: "M515,60 L540,105 L565,140 L605,160 L645,168 L660,170 L639,140 L604,110 L567,85 L527,65 Z" },
+  // The Western Escarpments: a thin sliver down the far-west rim, from the west
+  // edge of the Central Interior Flats to the Southern Deep Desert corner. The
+  // inner (east) edge follows a hand-traced curve; the outer edge is the rim.
+  { id: "wes", tint: "#9aa37c", d: "M128,280 L94,351 L94,420 L109,513 L121,566 L105,605 L92.7,608 L55.9,540 L33.5,470 L26.6,420 L25.78,396 L28.6,351 L38.9,300 L45,280 Z" },
 ];
 
 /** Region name labels, positioned in native SVG coords. */
 export interface RegionLabel { text: string; line2?: string; x: number; y: number }
 export const REGION_LABELS: RegionLabel[] = [
   { text: "NORTHERN HIGH DESERT", x: 168, y: 150 },
-  { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 512, y: 148 },
+  { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 470, y: 150 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
-  { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
+  { text: "WESTERN RIFT", line2: "ESCARPMENT", x: 33.21, y: 379.69 },
   { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
-  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 162, y: 462 },
-  { text: "EASTERN", line2: "BADLANDS", x: 625, y: 420 },
+  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 520, y: 402 },
+  { text: "EASTERN", line2: "BADLANDS", x: 640, y: 446 },
   { text: "SOUTHERN DESERT", line2: "FLATS", x: 562.97, y: 528.06 },
   { text: "SOUTHERN", line2: "DEEP DESERT", x: 457.44, y: 659.16 },
 ];
@@ -75,7 +78,7 @@ export const REGION_BANDS: RegionBandDef[] = [
   { id: "ebd", name: "Eastern Badlands", band: null, tint: "#b59a86" },
   { id: "sdf", name: "Southern Desert Flats", band: [0.655, 0.8], tint: "#c4a675" },
   { id: "sdd", name: "Southern Deep Desert", band: [0.8, 1.0], tint: "#94a3ad" },
-  { id: "wes", name: "The Western Escarpments", band: null, wedge: true, tint: "#9aa37c" },
+  { id: "wes", name: "Western Rift Escarpment", band: null, wedge: true, tint: "#9aa37c" },
 ];
 
 /** Terrain features copied verbatim (native SVG coords) from the source poster,
@@ -93,7 +96,7 @@ export const TERRAIN: TerrainDef[] = [
   { id: "whisper-dunes", name: "The Whisper Dunes", info: "Sand formations that emit low-frequency vibration and, over days, produce shared dreams with consistent elements. Tracked by an academic network that never meets in person.", shape: { kind: "path", d: "M436.66,330.22c-2.57-1.17-5.21-2.4-7.1-4.5s-2.84-5.31-1.5-7.8c8.44.29,16.96-1.81,24.3-6,1.64-.94,3.25-1.99,5.07-2.51,1.98-.57,4.09-.48,6.13-.22,9.41,1.19,18.32,5.99,24.49,13.2,1.66,1.94,3.19,4.21,3.27,6.77s-1.83,5.31-4.38,5.26c7.35.22,14.71.43,22.06.65,3.08.09,6.2.19,9.14,1.09,3.42,1.05,6.45,3.13,9.88,4.18,5.29,1.62,11,.61,16.5,1.2,6.41.68,12.37,3.5,18.18,6.28,5.13,2.45,10.89,5.69,11.88,11.29.86,4.89-2.61,9.76-7.08,11.91s-9.68,2.1-14.6,1.48c-16.79-2.11-33.14-10.24-49.88-7.75-4.08.61-8.08,1.84-12.2,2.08s-8.59-.69-11.39-3.72c-2.65-2.86-3.78-7.46-7.47-8.73-5.52-1.91-10.37,5.5-16.2,5.24-.85-5.73-.31-16.63-3.61-21.43-2.84-4.14-11.14-5.78-15.48-7.95Z" }, label: { x: 459.27, y: 345.71, rot: -0.06 } },
   { id: "the-breather", name: "The Breather", info: "Wind stops for hours or days, then returns harder, on no predictable schedule. Locals sell crossing-timing estimates and accept no responsibility for bad ones.", shape: { kind: "rect", x: 173.45, y: 308.76, w: 112.04, h: 54.74, transform: "translate(-138.69 162.64) rotate(-30.45)" }, label: { x: 202.11, y: 359.56, rot: -38.7 } },
   { id: "mirror-flats", name: "The Mirror Flats", info: "A salt desert that breaks compasses and depth perception past about thirty meters. Guides keep separate routes as advantage; one has been removing competitors' markers for years.", shape: { kind: "ellipse", cx: 438.74, cy: 513.92, rx: 132.55, ry: 46.23 }, label: { x: 402.41, y: 519.58 } },
-  { id: "ash-spiral", name: "Ash Spiral", info: "A rotating column of ash about forty meters across with no measurable cause. Scavengers work its perimeter for materials deposited from elsewhere, tolerating the disorienting low hum.", shape: { kind: "circle", cx: 359.7, cy: 623.14, r: 27.89 }, label: { x: 336.57, y: 625.66 } },
+  { id: "ash-spiral", name: "Ash Spiral", info: "A slow-rotating column of fine ash roughly four kilometers across, spun by no measurable cause. Scavengers work the ash field around it for material deposited from elsewhere, enduring reduced visibility and a low hum that disorients with prolonged exposure.", shape: { kind: "circle", cx: 359.7, cy: 623.14, r: 27.89 }, label: { x: 336.57, y: 625.66 } },
 ];
 
 export interface RouteDef { id: string; label: string; kind: "solid" | "dashed"; color: string; via: string[] }
@@ -108,7 +111,7 @@ const RAW: Raw[] = [
   ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A seamless slab of dark stone that swallows light and signal. Carvings surface during stellar alignments and fade before anyone can document them."],
   ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "The Dry's first arcology, still powered and self-maintaining. Its population is simply gone — no bodies, no signals — and sound carries impossibly far."],
   ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "An unofficial caravan watchtower over a critical northern route. Never empty, never in charge of itself; its crew trades what it sees."],
-  ["gunmetal-row", "Gunmetal Row", "disputed", "nhd", 482.54, 95.65, 8, "An arms bazaar that moves whenever the Engine fixes its position. Nobody agrees where it is this season.", [{ id: "gr-raid", name: "Inspection Sweep", total: 4, filled: 1, caption: "Track fills → Compact seizes the cache; +3 Heat and a severed northern supplier." }]],
+  ["gunmetal-row", "Gunmetal Row", "disputed", "nhd", 482.54, 95.65, 8, "A black-market caravan city that assembles for trade windows and disperses before it can be mapped. Two decades real, with no stable telemetry signature.", [{ id: "gr-raid", name: "Inspection Sweep", total: 4, filled: 1, caption: "Track fills → Compact seizes the cache; +3 Heat and a severed northern supplier." }]],
   ["cold-scar", "Cold Scar", "settlement", "ntm", 580, 124, 3, "A twelve-kilometer strip that stays permanently, inexplicably cold. Crops fail far more often, and two edge settlements share a water truce that holds only while neither tests it.", [{ id: "cs-truce", name: "Water Agreement Breakdown", total: 4, filled: 0, caption: "Track fills → the unenforceable water truce collapses; both edge settlements move on the same table at once." }]],
   ["nine-palms", "Nine Palms", "oasis", "cif", 200.96, 186.34, 3, "Agricultural outpost around nine engineered palms long past their lifespan that keep producing. No one knows who maintains them, and they never fail while the Palm Watch is watching."],
   ["harrows-well", "Harrow's Well", "oasis", "cif", 270.1, 177.8, 4, "A vertical oasis built around a deep borehole. Homes cling to the walls. Falling is the leading cause of death. The water is clean. The rent is not.", [{ id: "hw-bore", name: "Borehole Subsidence", total: 6, filled: 2, caption: "Track fills → the lower tiers flood-collapse; water turns brackish, and 600 residents are displaced upward." }]],
@@ -117,25 +120,25 @@ const RAW: Raw[] = [
   ["kestrel", "Kestrel", "oasis", "cif", 451.98, 182.07, 11, "The city that holds. Built inward rather than outward, Kestrel survives by refusing to grow. Its terraform core keeps forty thousand alive. Three powers share an uneasy authority: the Maintenance Conclave, the Caravan Compact, and the Sheriff.", [{ id: "kestrel-water", name: "Water Stability Collapse", total: 8, filled: 5, caption: "Track fills → rationing at 60% reduction, the Compact suspends all outbound routes, the Conclave enforces martial access. Heat +4 immediately." }, { id: "kestrel-power", name: "Conclave / Compact Standoff", total: 6, filled: 2, caption: "Track fills → the two powers stop cooperating; the Sheriff's mandate collapses and Kestrel runs on force." }]],
   ["redwater-reach", "Redwater Reach", "oasis", "cif", 526.98, 195.07, 7, "An oasis built around a failing desalination tower. Water is rationed by hour, not by person. The tower sometimes runs better after executions. No one has proven a connection.", [{ id: "rr-tower", name: "Desalination Tower Failure", total: 6, filled: 3, caption: "Track fills → the tower goes cold; the Reach has nine days of stored water and no ninth-day plan." }]],
   ["low-sun", "Low Sun", "oasis", "cif", 593.98, 202.07, 3, "A sunken city built into a shallow crater to escape windstorms. Permanent twilight. Known for mediators, not lawmen. Disputes resolved here tend to stay resolved."],
-  ["dusthook", "Dusthook", "disputed", "cif", 375.65, 237.83, 6, "A black market that drifts between abandoned Spine sidings. Buy anything. Be seen buying it once."],
+  ["dusthook", "Dusthook", "disputed", "cif", 375.65, 237.83, 6, "A refueling outpost that relocates every few years, before it becomes indispensable enough to be targeted. Its current location is known only to regular users."],
   ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A buried sensor field on reserve power, older than any institution that could have built it, still detecting something below the crust. One person can read it, and will not."],
   ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "An oasis on the old spine between Old Kestrel and Glasswake, powered by a buried grid of scavenged capacitors no one fully understands. When a sector fails, that part of town goes dark until the fault is found by hand. A waypoint for traffic bypassing the New Spine."],
   ["old-kestrel", "Old Kestrel", "dead", "cab", 396.26, 293.48, 5, "The original Kestrel site, half-buried and officially non-viable. It still emits faint system pings. No one goes to find out why."],
   ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "A settlement at the dead end of a transit corridor that has not carried traffic in years. It functions, but everyone here is waiting — and not for the same thing."],
-  ["the-ledger", "The Ledger", "settlement", "cab", 328.48, 327.27, 6, "A debt-broker stronghold. Every favor in the Belt is written down here, and the books are armed."],
-  ["iron-mesa", "Iron Mesa", "settlement", "cab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
+  ["the-ledger", "The Ledger", "disputed", "cab", 328.48, 327.27, 6, "A hidden settlement that survives on falsified maintenance data tuned to pass Engine checks without drawing support or scrutiny. The CIA suspects it exists but cannot find it."],
+  ["iron-mesa", "Iron Mesa", "settlement", "sab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
   ["horizon-lock", "Horizon Lock", "technological", "cab", 176.42, 282.83, 4, "A sealed terraforming hub, its doors fused shut and its systems still running. No one agrees whether opening it would stabilize the region or doom it, which has blocked every attempt."],
   ["glasswake", "Glasswake", "dead", "cab", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
-  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A canyon that holds dusk at noon. Compasses and chronometers disagree with each other inside it."],
-  ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A structure of pale filament that grows on a schedule. The Engine flags it and does nothing about it."],
-  ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A smelter town that runs on scavenged hull plate. The air is bad. The work is steady. The two facts are related."],
-  ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A subsurface resonance that some hear as voices and others as math. Long exposure changes which one you hear."],
-  ["spinefall", "Spinefall", "technological", "ebd", 548.3, 436.37, 6, "A collapsed transit spine left mid-construction. Its automation never got the message to stop and keeps trying to finish."],
-  ["salt-yards", "The Salt Yards", "settlement", "sdf", 328.82, 481.4, 5, "Open-air salt works worked by indenture and Debt. The Engine considers it economically efficient."],
+  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A formation casting a shadow longer and colder than any sun angle allows. Equipment ages faster inside it, yet people shelter there anyway — the cold beats the wind."],
+  ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A subterranean growth of bone-white fiber that extends and retracts on no observable cycle. Samples decay within hours of extraction, and it offers nothing retrievable."],
+  ["black-tin", "Black Tin", "settlement", "sdf", 282.28, 425.27, 5, "A scrap-built outpost around an intact, sealed orbital cargo pod that simply came down. The speculation about what's inside is the economy, and the Sealed Interest works to keep it shut."],
+  ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A canyon of harmonic vibration resembling layered voices that, over days, synchronizes group heart rates. Its high-variance telemetry gives a local noise immunity like the Watching Plain."],
+  ["spinefall", "Spinefall", "technological", "ebd", 548.3, 436.37, 6, "Collapsed Spine pylons fallen across a canyon, where gravity behaves slightly wrong near the wreckage. Used by traffic that prefers not to be tracked."],
+  ["salt-yards", "The Salt Yards", "settlement", "sdf", 328.82, 481.4, 5, "Miles of evaporated basins and rusting machinery from a failed extraction project where whole crews once vanished. Now off-the-books storage for groups who need things to stay not-found."],
   ["relay-7k", "Relay 7-K", "settlement", "ebd", 473.09, 463.42, 8, "A communications relay in the eastern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole badlands acts on lies." }]],
   ["null-point", "Null Point", "disputed", "sdf", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
   ["quiet-vault", "The Quiet Vault", "disputed", "sdd", 214.03, 629.99, 4, "An underground facility rumored to store unfiltered Consensus Engine telemetry. Entry is described as a death sentence. Or worse.", [{ id: "qv-breach", name: "Containment Breach", total: 10, filled: 1, caption: "Track fills → raw telemetry leaks to the surface; the Engine reclassifies the whole Deep Desert as a correction zone." }]],
-  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "Regular structures in the deep sand that pre-date human survey. Photographs of it never quite match each other."],
+  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it — an environment to navigate, not a puzzle to solve."],
 ];
 
 /** Condensed dossier detail per location, distilled from the location reference.
