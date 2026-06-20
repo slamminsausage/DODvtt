@@ -129,7 +129,7 @@ const RAW: Raw[] = [
   ["iron-mesa", "Iron Mesa", "settlement", "sab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
   ["horizon-lock", "Horizon Lock", "technological", "cab", 176.42, 282.83, 4, "A sealed terraforming hub, its doors fused shut and its systems still running. No one agrees whether opening it would stabilize the region or doom it, which has blocked every attempt."],
   ["glasswake", "Glasswake", "dead", "cab", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
-  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A canyon that holds dusk at noon. Compasses and chronometers disagree with each other inside it."],
+  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A formation casting a shadow longer and colder than any sun angle allows. Equipment ages faster inside it, yet people shelter there anyway — the cold beats the wind."],
   ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A subterranean growth of bone-white fiber that extends and retracts on no observable cycle. Samples decay within hours of extraction, and it offers nothing retrievable."],
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A smelter town that runs on scavenged hull plate. The air is bad. The work is steady. The two facts are related."],
   ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A canyon of harmonic vibration resembling layered voices that, over days, synchronizes group heart rates. Its high-variance telemetry gives a local noise immunity like the Watching Plain."],
@@ -138,7 +138,7 @@ const RAW: Raw[] = [
   ["relay-7k", "Relay 7-K", "settlement", "ebd", 473.09, 463.42, 8, "A communications relay in the eastern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole badlands acts on lies." }]],
   ["null-point", "Null Point", "disputed", "sdf", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
   ["quiet-vault", "The Quiet Vault", "disputed", "sdd", 214.03, 629.99, 4, "An underground facility rumored to store unfiltered Consensus Engine telemetry. Entry is described as a death sentence. Or worse.", [{ id: "qv-breach", name: "Containment Breach", total: 10, filled: 1, caption: "Track fills → raw telemetry leaks to the surface; the Engine reclassifies the whole Deep Desert as a correction zone." }]],
-  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "Regular structures in the deep sand that pre-date human survey. Photographs of it never quite match each other."],
+  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it — an environment to navigate, not a puzzle to solve."],
 ];
 
 /** Condensed dossier detail per location, distilled from the location reference.
