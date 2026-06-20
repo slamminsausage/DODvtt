@@ -32,18 +32,21 @@ export const REGION_SHAPES: RegionShape[] = [
   { id: "cab", tint: "#b89a72", d: "M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z" },
   { id: "sdf", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
   { id: "sdd", tint: "#ad8f60", d: "M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z" },
-  // The Western Escarpments: a thin crescent along the western rim, from the
-  // Southern Deep Desert corner up to the west edge of the Central Interior
-  // Flats. No band exists for it in the source poster, so the arc is built from
-  // the disc geometry (center 385.78,396 r360). Drawn last so it reads on top.
-  { id: "wes", tint: "#9aa37c", d: "M110,352 L108,430 L115,520 L118,590 L98.3,612.6 L74,576 L47.5,519 L31.3,458.5 L25.78,396 L28.8,350 Z" },
+  // Northern Terraform Margin: a cap in the top-right corner, bounded by the
+  // disc rim on the north/east and a hand-traced curve on the south-west.
+  // Built from the disc geometry (center 385.78,396 r360).
+  { id: "ntm", tint: "#c2a878", d: "M515,60 L540,105 L565,140 L605,160 L645,168 L660,170 L639,140 L604,110 L567,85 L527,65 Z" },
+  // The Western Escarpments: a thin sliver down the far-west rim, from the west
+  // edge of the Central Interior Flats to the Southern Deep Desert corner. The
+  // inner (east) edge follows a hand-traced curve; the outer edge is the rim.
+  { id: "wes", tint: "#9aa37c", d: "M128,280 L94,351 L94,420 L109,513 L121,566 L105,605 L92.7,608 L55.9,540 L33.5,470 L26.6,420 L25.78,396 L28.6,351 L38.9,300 L45,280 Z" },
 ];
 
 /** Region name labels, positioned in native SVG coords. */
 export interface RegionLabel { text: string; line2?: string; x: number; y: number }
 export const REGION_LABELS: RegionLabel[] = [
   { text: "NORTHERN HIGH DESERT", x: 168, y: 150 },
-  { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 512, y: 148 },
+  { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 470, y: 150 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
   { text: "THE WESTERN", line2: "ESCARPMENTS", x: 33.21, y: 379.69 },
   { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
