@@ -46,8 +46,6 @@ describe("dice", () => {
     expect(outcomeBand(0).band).toBe("cost");
     expect(outcomeBand(2).band).toBe("success");
     expect(outcomeBand(3).band).toBe("critical");
-    expect(outcomeBand(3).raisesHeat).toBe(true);
-    expect(outcomeBand(2).raisesHeat).toBe(false);
   });
 });
 

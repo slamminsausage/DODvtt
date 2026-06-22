@@ -35,6 +35,53 @@ function outcomeText(sux: number): string {
   return "◇ NO SUCCESSES, achieved only at a cost, if at all. Heat advances.";
 }
 
+/** Serialize a Gunslinger to a plain-text dossier for export / sharing. */
+function characterToText(pc: Character): string {
+  const L: string[] = [];
+  L.push(pc.name || "Unnamed Gunslinger");
+  const tags = [pc.role, pc.secondaryRole && `2nd: ${pc.secondaryRole}`, pc.lineageId, pc.settlement].filter(Boolean);
+  if (tags.length) L.push(tags.join(" · "));
+  if (pc.tagline) L.push(`"${pc.tagline}"`);
+  L.push("");
+  L.push("CHARACTERISTICS");
+  for (const c of CHARACTERISTICS) L.push(`  ${c.abbr}  ${pc.characteristics[c.abbr]}  (${diceFor(pc.characteristics[c.abbr])}d6)`);
+  L.push("");
+  L.push(`Grit ${hitsCapacity(pc.characteristics)} · Wounds ${pc.wounds}/3 · Move ${pc.movement} sq`);
+  const trained = SKILLS.filter((s) => (pc.skillPoints[s.name] ?? 0) > 0);
+  if (trained.length) {
+    L.push("");
+    L.push("SKILLS");
+    for (const s of trained) {
+      const p = pc.skillPoints[s.name] ?? 0;
+      L.push(`  ${s.name} (${s.characteristic}) — ${p} pts${skillDice(p) > 0 ? ` (+${skillDice(p)}d6)` : " (untrained)"}`);
+    }
+  }
+  const roleBubbles = Object.entries(pc.bubbles).filter(([, n]) => n > 0);
+  if (roleBubbles.length) {
+    L.push("");
+    L.push("ROLES");
+    for (const [role, n] of roleBubbles) L.push(`  ${role} — ${n} bubbles`);
+  }
+  if (pc.perks.length) {
+    L.push("");
+    L.push("PERKS");
+    for (const perk of pc.perks) L.push(`  ${perk.name}: ${perk.text}`);
+  }
+  if (pc.gear.length) {
+    L.push("");
+    L.push("GEAR");
+    for (const g of pc.gear) L.push(`  ${g.name}${g.rating ? ` [${g.rating}]` : ""}${g.bonus ? ` ${g.bonus}` : ""} · ${g.condition}`);
+  }
+  L.push("");
+  L.push(`Credits ${pc.credits} VC · Scrap ${pc.scrap} SU`);
+  if (pc.notes.trim()) {
+    L.push("");
+    L.push("NOTES");
+    L.push(pc.notes.trim());
+  }
+  return L.join("\n");
+}
+
 /** The interactive Gunslinger sheet. Edits persist to the store. */
 export function SheetPage() {
   const { id } = useParams();
@@ -170,7 +217,25 @@ export function SheetPage() {
             </div>
           </div>
         </div>
-        <Button size="sm" variant="secondary" onClick={() => navigate(`/characters/${pc.id}/edit`)}>Edit</Button>
+        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+          <Button
+            size="sm"
+            variant="ghost"
+            title="Copy this sheet as plain text"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(characterToText(pc));
+                toast.ok("Sheet copied to clipboard.");
+              } catch {
+                toast.error("Couldn't access the clipboard.");
+              }
+            }}
+          >
+            Copy
+          </Button>
+          <Button size="sm" variant="ghost" title="Print this sheet" onClick={() => window.print()}>Print</Button>
+          <Button size="sm" variant="secondary" onClick={() => navigate(`/characters/${pc.id}/edit`)}>Edit</Button>
+        </div>
       </div>
 
       <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
