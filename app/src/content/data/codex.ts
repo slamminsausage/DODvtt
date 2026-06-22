@@ -160,7 +160,7 @@ const raw: z.input<typeof codexSchema> = {
           ["Per session, one role", "2 bubbles"],
           ["Per session, total", "3 bubbles"],
         ] },
-        { type: "p", text: "You may fill bubbles in a role only if it is your Primary or Secondary Role, the action uses one of that role's Proficient skills, or you have two adjacent skills at 6+ connected to it." },
+        { type: "p", text: "You can fill a bubble in any role, not only the one you started in: it qualifies when the action uses one of that role's Proficient skills and resolves the problem the way that role does. Using Engineering to save a catastrophically failing water system fills a Mechanic bubble whether or not Mechanic is your role. Holding two of a role's connected skills at 6+ also qualifies it through adjacency. Secondary and Primary roles are earned this way over play, not chosen at creation." },
         { type: "callout", tone: "engine", label: "Resistance Bands", text: "Each role hardens as it grows. The further you climb, the more the Engine notices, and the more each gain costs." },
         { type: "table", widths: "120px 130px 1fr", cols: ["Bubbles", "Band", "Cost to advance"], rows: [
           ["0–9", "Emergent", "Normal gain, no automatic Heat."],
