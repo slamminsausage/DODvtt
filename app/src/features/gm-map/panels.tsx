@@ -86,7 +86,8 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
 function CustomLocationDetail({ loc }: { loc: CustomLocation }) {
   const update = useCustomLocations((s) => s.update);
   const remove = useCustomLocations((s) => s.remove);
-  const select = useRegionStore((s) => s.select);
+  const { select, pressure, bumpPressure, customTracks, addCustomTrack, removeCustomTrack } = useRegionStore();
+  const tracks = customTracks.filter((t) => t.locationId === loc.id);
   const inp: React.CSSProperties = { background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "6px 8px", fontFamily: "var(--font-body)", fontSize: "13px", width: "100%" };
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
@@ -127,6 +128,32 @@ function CustomLocationDetail({ loc }: { loc: CustomLocation }) {
         </div>
         <MiniHeatBar value={loc.heat} />
       </div>
+
+      <Divider label="Pressure" />
+      <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+        {tracks.length === 0 ? (
+          <p style={mono({ fontSize: "11px", color: "var(--text-faint)", margin: 0 })}>No Pressure Tracks here yet.</p>
+        ) : (
+          tracks.map((t) => {
+            const f = pressure[t.id] ?? 0;
+            const full = isTrackFull(f, t.total);
+            return (
+              <div key={t.id} style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <PressureTrack label={t.name} filled={f} total={t.total} variant={full ? "heat" : "pressure"} size="sm" />
+                <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+                  <Button size="sm" variant="secondary" aria-label={`Lower ${t.name} pressure`} onClick={() => bumpPressure(t.id, -1, t.total)}>−</Button>
+                  <Button size="sm" onClick={() => bumpPressure(t.id, +1, t.total)}>Advance</Button>
+                  {full && <Tag variant="danger" dot size="sm">Track Filled</Tag>}
+                  <Button size="sm" variant="danger" aria-label={`Delete ${t.name} track`} onClick={() => removeCustomTrack(t.id)}>Delete</Button>
+                </div>
+                {t.caption && <p style={{ margin: 0, fontFamily: "var(--font-body)", fontSize: "11.5px", lineHeight: 1.5, color: full ? "#d8755f" : "var(--text-faint)" }}>{t.caption}</p>}
+              </div>
+            );
+          })
+        )}
+        <AddTrackForm locationId={loc.id} onAdd={addCustomTrack} />
+      </div>
+
       <ConfirmButton variant="ghost" size="sm" confirmLabel="Confirm delete" onConfirm={() => { remove(loc.id); select(null); }}>Delete location</ConfirmButton>
     </div>
   );
@@ -381,12 +408,13 @@ export function RegionLedger() {
 /** Region dossier: derived Heat, cumulative Pressure, and a roster of its nodes. */
 export function RegionPanel() {
   const { selectedRegion, heat, pressure, customTracks, hiddenTracks, select } = useRegionStore();
+  const customLocations = useCustomLocations((s) => s.locations);
 
   if (!selectedRegion) return null;
   const region = REGIONS_BY_ID[selectedRegion];
   const locs = LOCATIONS.filter((l) => l.region === selectedRegion);
   const rh = regionHeatFor(selectedRegion, heat);
-  const rp = regionPressureFor(selectedRegion, pressure, customTracks, hiddenTracks);
+  const rp = regionPressureFor(selectedRegion, pressure, customTracks, hiddenTracks, customLocations);
   const full = rp >= PRESSURE_REGION_CAP;
 
   return (

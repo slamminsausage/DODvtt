@@ -224,8 +224,10 @@ export function regionPressureFor(
   pressure: Record<string, number>,
   customTracks: CustomTrack[],
   hiddenTracks: string[],
+  customLocations: { id: string; region: string }[] = [],
 ): number {
   const hidden = new Set(hiddenTracks);
+  const customLocRegion = new Map(customLocations.map((l) => [l.id, l.region]));
   const tracks: { filled: number; total: number }[] = [];
   for (const l of LOCATIONS) {
     if (l.region !== regionId) continue;
@@ -236,7 +238,9 @@ export function regionPressureFor(
   }
   for (const t of customTracks) {
     if (hidden.has(t.id)) continue;
-    if (LOCATIONS_BY_ID[t.locationId]?.region !== regionId) continue;
+    // A custom track may hang off a seeded location or a homebrew one.
+    const r = LOCATIONS_BY_ID[t.locationId]?.region ?? customLocRegion.get(t.locationId);
+    if (r !== regionId) continue;
     tracks.push({ filled: pressure[t.id] ?? 0, total: t.total });
   }
   return deriveRegionPressure(tracks);
