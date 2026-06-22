@@ -10,6 +10,8 @@ export interface Combatant {
   wounds: number;
   wil: number;
   initiative: number;
+  /** Dice rolled for initiative (AGI pool for PCs; defaults to 2 for NPCs). */
+  iniDice?: number;
   isPC: boolean;
   shock?: { sux: number };
 }

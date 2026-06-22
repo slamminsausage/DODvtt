@@ -26,6 +26,16 @@ const GEAR_GROUPS: { key: GearCategory; label: string }[] = [
   { key: "gear", label: "Other Gear" },
 ];
 
+/** Trackable combat/status conditions (toggle on the sheet; effects are reference). */
+const CONDITIONS: { name: string; note: string }[] = [
+  { name: "Exposed", note: "−1d6 defense vs ranged until your next turn." },
+  { name: "Shocked", note: "Prone, disarmed, forced reposition, or lost reaction." },
+  { name: "Prone", note: "Movement halved; −1d6 ranged defense." },
+  { name: "Disarmed", note: "Primary weapon knocked away." },
+  { name: "Suppressed", note: "Pinned; acting draws fire." },
+  { name: "Dropped", note: "Out of the fight until recovered (Shock fail by 3+)." },
+];
+
 interface Roll { label: string; dice: number; baseDice: number; abbr: CharAbbr; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
 function outcomeText(sux: number): string {
@@ -47,6 +57,7 @@ function characterToText(pc: Character): string {
   for (const c of CHARACTERISTICS) L.push(`  ${c.abbr}  ${pc.characteristics[c.abbr]}  (${diceFor(pc.characteristics[c.abbr])}d6)`);
   L.push("");
   L.push(`Grit ${hitsCapacity(pc.characteristics)} · Wounds ${pc.wounds}/3 · Move ${pc.movement} sq`);
+  if (pc.conditions.length) L.push(`Conditions: ${pc.conditions.join(", ")}`);
   const trained = SKILLS.filter((s) => (pc.skillPoints[s.name] ?? 0) > 0);
   if (trained.length) {
     L.push("");
@@ -202,11 +213,11 @@ export function SheetPage() {
   const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
 
   return (
-    <div style={{ maxWidth: "var(--w-content)" }}>
+    <div className="dod-sheet" style={{ maxWidth: "var(--w-content)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-5)", marginBottom: "var(--space-6)", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-5)" }}>
-          <Button variant="ghost" size="sm" onClick={() => navigate("/characters")} iconLeft={<span>←</span>}>Roster</Button>
-          <div style={{ width: 1, height: 34, background: "var(--ink-600)" }} />
+          <Button className="dod-print-hide" variant="ghost" size="sm" onClick={() => navigate("/characters")} iconLeft={<span>←</span>}>Roster</Button>
+          <div className="dod-print-hide" style={{ width: 1, height: 34, background: "var(--ink-600)" }} />
           <div>
             <h1 style={{ fontSize: "var(--fs-display-m)", lineHeight: 0.9 }}>{pc.name}</h1>
             <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)", flexWrap: "wrap" }}>
@@ -217,7 +228,7 @@ export function SheetPage() {
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+        <div className="dod-print-hide" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
           <Button
             size="sm"
             variant="ghost"
@@ -292,7 +303,7 @@ export function SheetPage() {
                 </div>
               ))}
             </div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
+            <div className="dod-print-hide" style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
               Skills with fewer than {POINTS_PER_DIE} points are untrained and roll the Characteristic pool at disadvantage. Every {POINTS_PER_DIE} points is +1d6.
             </div>
           </Panel>
@@ -323,7 +334,7 @@ export function SheetPage() {
                 );
               })}
             </div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
+            <div className="dod-print-hide" style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
               Each bubble grants +1 Skill Point. Bands: Emergent 0–9, Established 10–19, Vector 20–29, Symbol 30.
             </div>
           </Panel>
@@ -349,7 +360,7 @@ export function SheetPage() {
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
                           {g.subtype === "Consumable"
-                            ? <Button size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
+                            ? <Button className="dod-print-hide" size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
                             : <span />}
                           <button
                             onClick={() => cycleGear(g.id)}
@@ -386,7 +397,7 @@ export function SheetPage() {
 
         {/* RIGHT RAIL */}
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", position: "sticky", top: "var(--space-5)" }}>
-          <div className="dod-scanlines" style={{ background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", padding: "var(--space-5)" }}>
+          <div className="dod-scanlines dod-print-hide" style={{ background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", padding: "var(--space-5)" }}>
             <div style={{ position: "relative", zIndex: 2 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-4)" }}>
                 <span className="dod-label" style={{ color: "var(--signal-amber)" }}>Resolution</span>
@@ -449,6 +460,27 @@ export function SheetPage() {
               </div>
 
               <div>
+                <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>Conditions</div>
+                <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                  {CONDITIONS.map((cond) => {
+                    const on = pc.conditions.includes(cond.name);
+                    return (
+                      <button
+                        key={cond.name}
+                        onClick={() => patch({ conditions: on ? pc.conditions.filter((x) => x !== cond.name) : [...pc.conditions, cond.name] })}
+                        aria-pressed={on}
+                        title={cond.note}
+                        style={{ padding: "3px 8px", cursor: "pointer", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", letterSpacing: "0.06em", textTransform: "uppercase",
+                          background: on ? "rgba(181,71,31,0.25)" : "var(--ink-void)", border: `1px solid ${on ? "var(--heat-500)" : "var(--ink-600)"}`, color: on ? "var(--bone-50)" : "var(--text-faint)" }}
+                      >
+                        {cond.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="dod-print-hide">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
                   <span className="dod-label">Scene Heat</span>
                   <span style={{ display: "flex", gap: "var(--space-2)" }}>
@@ -544,6 +576,6 @@ function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; a
 
 function Micro({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label?: string }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
+    <button className="dod-print-hide" onClick={onClick} aria-label={label} title={label} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
   );
 }

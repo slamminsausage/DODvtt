@@ -6,7 +6,9 @@ import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from
 import { CombatTracker } from "./CombatTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
+import { CustomLocationLayer } from "./CustomLocationLayer";
 import { useRegionStore } from "@/lib/stores/regionStore";
+import { useCustomLocations } from "@/lib/stores/customLocationsStore";
 import { useTokensStore } from "@/lib/stores/tokensStore";
 import { useTableStore } from "@/lib/stores/tableStore";
 import { useActiveCampaign } from "@/lib/campaigns/hooks";
@@ -53,6 +55,7 @@ export function GmMapPage() {
               <RegionLedger />
             </Panel>
             <TokenControls />
+            <HomebrewControls />
             <PosseLedger />
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
               <Button
@@ -75,6 +78,7 @@ export function GmMapPage() {
           <Panel tone="void" bodyStyle={{ padding: "var(--space-4)" }}>
             <div className="dod-scroll-x">
               <MapDisc heat={heat} selected={selected} onSelect={select} selectedIntrigue={selectedIntrigue} onSelectIntrigue={selectIntrigue} size={620}>
+                <CustomLocationLayer />
                 <TokenLayer />
               </MapDisc>
             </div>
@@ -138,6 +142,7 @@ function TokenControls() {
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Marker label"
+          aria-label="Token marker label"
           style={{ flex: 1, background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)" }}
         />
         <Button size="sm" disabled={!label.trim()} onClick={() => { add({ id: newId(), label: label.trim(), x: 500, y: 500 }); setLabel(""); }}>Add</Button>
@@ -159,6 +164,37 @@ function TokenControls() {
           </div>
         ))}
       </div>
+    </Panel>
+  );
+}
+
+/** Add a GM-authored homebrew location to the disc. */
+function HomebrewControls() {
+  const add = useCustomLocations((s) => s.add);
+  const select = useRegionStore((s) => s.select);
+  const [name, setName] = React.useState("");
+  const create = () => {
+    const id = `loc_${newId()}`;
+    add({ id, name: name.trim(), type: "settlement", region: "nhd", x: 500, y: 500, heat: 0, blurb: "" });
+    select(id);
+    setName("");
+  };
+  return (
+    <Panel tone="dark" title="Homebrew" label="Add to the disc">
+      <div style={{ display: "flex", gap: "var(--space-2)" }}>
+        <input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          onKeyDown={(e) => { if (e.key === "Enter" && name.trim()) create(); }}
+          placeholder="Location name"
+          aria-label="Homebrew location name"
+          style={{ flex: 1, background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)" }}
+        />
+        <Button size="sm" disabled={!name.trim()} onClick={create}>Add</Button>
+      </div>
+      <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
+        Drag it into place on the disc, then edit its file on the right.
+      </p>
     </Panel>
   );
 }

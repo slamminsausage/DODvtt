@@ -70,13 +70,13 @@ export function CampaignsPage() {
       <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-5)", marginBottom: "var(--space-7)" }}>
         <Panel tone="dark" title="New Campaign" label="GM">
           <form onSubmit={onCreate} style={{ display: "flex", gap: "var(--space-3)" }}>
-            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Campaign name" style={inputStyle} />
+            <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Campaign name" aria-label="Campaign name" style={inputStyle} />
             <Button type="submit" disabled={!name.trim() || create.isPending}>Create</Button>
           </form>
         </Panel>
         <Panel tone="dark" title="Join Campaign" label="Player">
           <form onSubmit={onJoin} style={{ display: "flex", gap: "var(--space-3)" }}>
-            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Share code" style={inputStyle} />
+            <input value={code} onChange={(e) => setCode(e.target.value)} placeholder="Share code" aria-label="Campaign share code" style={inputStyle} />
             <Button type="submit" variant="secondary" disabled={!code.trim() || join.isPending}>Join</Button>
           </form>
         </Panel>

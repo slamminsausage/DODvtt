@@ -34,6 +34,7 @@ export function HomePage() {
           <div style={{ display: "flex", gap: "var(--space-4)", marginTop: "var(--space-6)", flexWrap: "wrap" }}>
             <Button size="lg" onClick={() => navigate("/codex/premise")}>Learn More About DoD</Button>
             <Button size="lg" variant="secondary" onClick={() => navigate("/characters")}>Build a Gunslinger</Button>
+            <Button size="lg" variant="secondary" onClick={() => navigate("/map")}>GM the Dry</Button>
           </div>
         </div>
         <BrandMark size={170} opacity={0.42} style={{ marginTop: "var(--space-2)", filter: "drop-shadow(0 0 24px rgba(200, 93, 48, 0.2))" }} />

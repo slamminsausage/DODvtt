@@ -1,9 +1,11 @@
 import React from "react";
-import { Button, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
+import { Button, ConfirmButton, Tag, Divider, HeatGauge, PressureTrack } from "@/ui";
 import { LOCATIONS, LOCATIONS_BY_ID, LOCATION_TYPES, REGION_BANDS, REGIONS_BY_ID, ROUTES, INTRIGUE_BY_ID } from "@/content/data/regions";
+import type { LocationType } from "@/content/schema/world";
 import { HEAT_ZONES, heatState, clampHeat, HEAT_CAP } from "@/game/heat";
 import { isTrackFull } from "@/game/pressure";
 import { useRegionStore, regionHeatFor, regionPressureFor, locationHeat, type CustomTrack } from "@/lib/stores/regionStore";
+import { useCustomLocations, type CustomLocation } from "@/lib/stores/customLocationsStore";
 import { PRESSURE_REGION_CAP } from "@/game/region";
 import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
 
@@ -63,14 +65,14 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px", background: "var(--ink-900)", border: "1px solid var(--ink-700)" }}>
       <span style={mono({ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--rust-400)" })}>New Pressure Track</span>
-      <input style={inp()} placeholder="Track name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      <input style={inp()} placeholder="Track name" aria-label="Pressure track name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
         <span style={mono({ fontSize: "10px", color: "var(--text-muted)", whiteSpace: "nowrap" })}>Segments</span>
-        <select value={total} onChange={(e) => setTotal(Number(e.target.value) as 4 | 6 | 8 | 10)} style={inp({ width: "auto" })}>
+        <select value={total} onChange={(e) => setTotal(Number(e.target.value) as 4 | 6 | 8 | 10)} aria-label="Track segments" style={inp({ width: "auto" })}>
           {([4, 6, 8, 10] as const).map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
-      <input style={inp()} placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
+      <input style={inp()} placeholder="Caption (optional)" aria-label="Track caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
       <div style={{ display: "flex", gap: "6px" }}>
         <Button size="sm" onClick={submit} disabled={!name.trim()}>Add</Button>
         <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
@@ -80,8 +82,63 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
 }
 
 /** Heat adjust + Pressure controls + dossier for the selected location. */
+/** Editable file for a GM-authored homebrew location. */
+function CustomLocationDetail({ loc }: { loc: CustomLocation }) {
+  const update = useCustomLocations((s) => s.update);
+  const remove = useCustomLocations((s) => s.remove);
+  const select = useRegionStore((s) => s.select);
+  const inp: React.CSSProperties = { background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "6px 8px", fontFamily: "var(--font-body)", fontSize: "13px", width: "100%" };
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <Tag variant="rust" size="sm">Homebrew</Tag>
+        <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-faint)" })}>GM-AUTHORED</span>
+      </div>
+      <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+        <span className="dod-label">Name</span>
+        <input style={inp} value={loc.name} aria-label="Location name" onChange={(e) => update(loc.id, { name: e.target.value })} />
+      </label>
+      <div style={{ display: "flex", gap: "8px" }}>
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px", flex: 1 }}>
+          <span className="dod-label">Type</span>
+          <select style={inp} value={loc.type} aria-label="Location type" onChange={(e) => update(loc.id, { type: e.target.value as LocationType })}>
+            {(Object.keys(LOCATION_TYPES) as LocationType[]).map((t) => <option key={t} value={t}>{LOCATION_TYPES[t].label}</option>)}
+          </select>
+        </label>
+        <label style={{ display: "flex", flexDirection: "column", gap: "4px", flex: 1 }}>
+          <span className="dod-label">Region</span>
+          <select style={inp} value={loc.region} aria-label="Location region" onChange={(e) => update(loc.id, { region: e.target.value })}>
+            {REGION_BANDS.map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}
+          </select>
+        </label>
+      </div>
+      <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+        <span className="dod-label">File</span>
+        <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} value={loc.blurb} placeholder="What is this place, and why does it matter?" aria-label="Location description" onChange={(e) => update(loc.id, { blurb: e.target.value })} />
+      </label>
+      <div>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "6px" }}>
+          <span className="dod-label">Heat · {heatState(loc.heat).name}</span>
+          <span style={{ display: "flex", gap: "6px", alignItems: "center" }}>
+            <span style={mono({ fontSize: "13px", color: "var(--bone-200)" })}>{clampHeat(loc.heat)}</span>
+            <Button size="sm" variant="secondary" aria-label="Lower Heat" onClick={() => update(loc.id, { heat: clampHeat(loc.heat - 1) })}>−</Button>
+            <Button size="sm" variant="danger" aria-label="Raise Heat" onClick={() => update(loc.id, { heat: clampHeat(loc.heat + 1) })}>+</Button>
+          </span>
+        </div>
+        <MiniHeatBar value={loc.heat} />
+      </div>
+      <ConfirmButton variant="ghost" size="sm" confirmLabel="Confirm delete" onConfirm={() => { remove(loc.id); select(null); }}>Delete location</ConfirmButton>
+    </div>
+  );
+}
+
 export function DetailPanel() {
   const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack, hiddenTracks, hideTrack, restoreTrack } = useRegionStore();
+  const customLocations = useCustomLocations((s) => s.locations);
+
+  // Homebrew location selected → show its editable file.
+  const custom = selected ? customLocations.find((l) => l.id === selected) : undefined;
+  if (custom) return <CustomLocationDetail loc={custom} />;
 
   // Guard against a stale persisted id pointing at a location that no longer
   // exists in the seed data — otherwise the deref below white-screens the tab.
