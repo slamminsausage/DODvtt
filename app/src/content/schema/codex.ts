@@ -43,7 +43,6 @@ export type CodexSection = z.infer<typeof codexSectionSchema>;
 
 export const chapterSchema = z.object({
   id: z.string(),
-  num: z.string(),
   title: z.string(),
   lede: z.string(),
   section: codexSectionSchema.default("mechanics"),

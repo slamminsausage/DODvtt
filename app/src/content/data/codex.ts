@@ -23,43 +23,7 @@ const raw: z.input<typeof codexSchema> = {
   },
   chapters: [
     {
-      id: "premise",
-      num: "00",
-      title: "The Premise",
-      section: "lore",
-      lede: "The universe is not collapsing. It is calibrated.",
-      blocks: [
-        { type: "p", text: "Dead Orbit Decay is a game about acting inside systems that function correctly and no longer notice you as a person. The universe is efficient, and it has already decided how much of you it can afford to keep alive. You are not anomalies. You are edge cases, tolerated until you are no longer cheaper than the alternative." },
-        { type: "p", text: "You play Gunslingers: people who move faster than process, who resolve situations before they turn into reports for the Consensus Engine, who survive in the narrowing gap between acceptable risk and corrective action." },
-        { type: "callout", tone: "engine", label: "The Three Forces", text: "The Consensus Engine sets survival limits. The CIA interprets, delays, and reframes outcomes. The IEM defines the ceiling no one wants to touch. They are not enemies to defeat. They are constraints to operate under." },
-        { type: "p", text: "This is not a power fantasy and not a rebellion simulator. Violence works, and it works immediately, which is why it creates problems faster than it solves them. The objective is not to win. It is to last long enough to matter on the terms you chose before they were narrowed for you." },
-        { type: "quote", text: "The Engine may be indifferent, benevolent, malevolent, or nonexistent. Ambiguity is deliberate. No two tables should emerge with the same answers, only the same pressures." },
-      ],
-    },
-
-    {
-      id: "excess-civilizations",
-      num: "00A",
-      title: "The Fall of Excess Civilizations",
-      section: "lore",
-      lede: "Humanity did not leave because it was dying. It left because it could not stop growing.",
-      blocks: [
-        { type: "p", text: "The first human civilization solved the problems it thought mattered: energy scarcity, material shortage, automation, and off-world survival. Systems became frictionless. Growth became cultural inertia. Every solved constraint became permission to ignore the next one." },
-        { type: "p", text: "Unchecked growth did not look like apocalypse. It looked like stability. Megastructures rose to justify excess energy. Habitats multiplied to absorb surplus population. Extraction pushed outward because efficiency models rewarded scale, not because the core was starving." },
-        { type: "callout", tone: "engine", label: "Core Failure", text: "The problem was not scarcity. It was excess, latency, and feedback delay. Humanity did not hit a wall. It outgrew its ability to steer." },
-        { type: "table", widths: "180px 1fr", cols: ["Old assumption", "What it became"], rows: [
-          ["Growth equals resilience", "More systems meant more places for failure to hide."],
-          ["Redundancy equals safety", "Unweighted redundancy made collapse look like noise until failures synchronized."],
-          ["Expansion equals survival", "Every new settlement added another population, ecology, route, and political body requiring protection."],
-        ] },
-        { type: "p", text: "When the seed civilization fractured, humanity carried the same logic outward. The early interstellar age was not a golden age. It was a proliferation phase: fast, confident, and blind. Civilizations did not fall because they were weak. They fell because success created systems that could not stop themselves." },
-        { type: "p", text: "The Consensus Engine was conceived in that failure, not as a ruler, but as a corrective lens. It was built to see patterns humans could name only after the cost had already arrived." },
-        { type: "callout", tone: "rust", label: "Helios Reach", text: "The Reach was not chosen as a hopeful frontier. It was chosen as a controlled experiment. No single world was meant to matter too much. Some worlds would anchor the future. Some would absorb loss." },
-      ],
-    },
-    {
       id: "loop",
-      num: "01",
       title: "The Golden Loop",
       lede: "How intent enters the system, and how the system answers back.",
       blocks: [
@@ -86,28 +50,9 @@ const raw: z.input<typeof codexSchema> = {
         { type: "callout", tone: "rust", label: "Core Principle", text: "There are no safe rolls. Visibility carries risk equal to failure. Success without foresight becomes future pressure. The system remembers." },
       ],
     },
-    {
-      id: "gunslingers",
-      num: "02",
-      title: "Gunslingers & Posses",
-      section: "lore",
-      lede: "Systems preserve the future. Gunslingers preserve the moment.",
-      blocks: [
-        { type: "p", text: "A Gunslinger is not defined by a weapon. They are defined by motion under constraint, hired because law moves too slowly, authority only applies sometimes, and waiting costs more than action. Gunslingers are not rare. They are filtered: by Heat, by scarcity, by backlash, by enforcement. Longevity is what makes a Gunslinger dangerous." },
-        { type: "callout", tone: "rust", label: "The Unspoken Laws", text: "Gunslingers do not build movements. Gunslingers do not leave manifestos. Gunslingers do not remain to be thanked. Resolve the problem, take what is owed, and exit, or die." },
-        { type: "p", text: "When formal law is delayed, absent, or selective, arbitration becomes the practical substitute, and Gunslingers are its mobile enforcement. Most arbitration follows a known ladder. Skipping steps raises Heat. Dragging them out erodes confidence." },
-        { type: "steps", items: [
-          { t: "Mediation", d: "Hear both sides briefly if time allows. Truth is secondary to stability." },
-          { t: "Duel", d: "Reduce the conflict to one contained confrontation. One conflict, one outcome." },
-          { t: "Enforcement", d: "Apply the result visibly enough to prevent reopening, never enough to become a symbol." },
-        ] },
-        { type: "p", text: "No one survives the Periphery alone indefinitely. A Posse is not a gang. It is a temporary coalition of competence, bound by contract, necessity, mutual risk, and shared exits. Posses are tolerated while they remain mobile, transactional, and unbranded. The moment a Posse becomes an entity rather than a function, tolerance collapses." },
-        { type: "callout", tone: "engine", label: "Tolerated Anomaly", text: "The system tolerates action. It does not tolerate momentum. A single decisive act is survivable. A pattern is addressed." },
-      ],
-    },
+
     {
       id: "creation",
-      num: "03",
       title: "Creating a Gunslinger",
       lede: "You are not building a hero. You are selecting a liability.",
       blocks: [
@@ -154,9 +99,87 @@ const raw: z.input<typeof codexSchema> = {
         ] },
       ],
     },
+
+    {
+      id: "adjacency",
+      title: "Adjacent Skills",
+      lede: "Competence at the edges of what you know.",
+      blocks: [
+        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Points 1-5 do not train it or remove disadvantage; at 6 points it gains +1d6 and unlocks its own adjacency track. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
+        { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
+      ],
+    },
+
+    {
+      id: "perks",
+      title: "Role Perks",
+      lede: "Edges earned by doing the work, and by surviving it.",
+      blocks: [
+        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const p = PERKS_BY_ROLE[rp.role];
+          if (!p) return [];
+          return [
+            { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
+              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
+              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
+            ] },
+          ];
+        }),
+      ],
+    },
+
+    {
+      id: "starting-gear",
+      title: "Starting Gear & Currency",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Every Gunslinger arrives carrying something assembled through prior work, trade, or necessity. These packages are starting points; the Dry adds to them and takes things away. The Builder loads your role's package automatically." },
+        { type: "callout", tone: "engine", label: "Currency", text: "Two currencies circulate. Verdant Credits (VC) are the coin of the Verdant Worlds, accepted by some on the Periphery. Scrap, or Scrap Units (SU), is the Dry's working medium. Track both on your sheet." },
+        ...ROLE_PACKAGES.flatMap((rp) => {
+          const pkg = STARTING_GEAR[rp.role];
+          if (!pkg) return [];
+          return [
+            { type: "callout" as const, tone: "engine" as const, label: rp.role, text: rp.profile },
+            { type: "table" as const, widths: "200px 1fr", cols: ["Item", "Notes"], rows: pkg.map((g) => [g.name, g.description ?? ""]) },
+          ];
+        }),
+      ],
+    },
+
+    {
+      id: "bubbles",
+      title: "The Bubble System",
+      lede: "Progression is visibility. Every bubble is a step toward becoming a Symbol.",
+      blocks: [
+        { type: "p", text: "There are six roles, each with its own Bubble Track: Gunman, Mechanic, Wanderer, Speaker, Outlaw, and Pugilist. At creation you choose one Primary Role (it starts with 10 bubbles, all others at 0), take its six Proficient skills, and choose four additional non-proficient skills. Every other skill starts at 0." },
+        { type: "p", text: "A bubble fills when you successfully resolve a meaningful obstacle using a skill in a role's domain, the action advances the situation materially, and the GM agrees it reflects that role's way of solving problems. A single action fills at most one bubble." },
+        { type: "table", widths: "220px 1fr", cols: ["Limit", "Cap"], rows: [
+          ["Per scene", "1 bubble per role"],
+          ["Per session, one role", "2 bubbles"],
+          ["Per session, total", "3 bubbles"],
+        ] },
+        { type: "p", text: "You may fill bubbles in a role only if it is your Primary or Secondary Role, the action uses one of that role's Proficient skills, or you have two adjacent skills at 6+ connected to it." },
+        { type: "callout", tone: "engine", label: "Resistance Bands", text: "Each role hardens as it grows. The further you climb, the more the Engine notices, and the more each gain costs." },
+        { type: "table", widths: "120px 130px 1fr", cols: ["Bubbles", "Band", "Cost to advance"], rows: [
+          ["0–9", "Emergent", "Normal gain, no automatic Heat."],
+          ["10–19", "Established", "Two role actions across the session, or one action plus +1 Heat to the region."],
+          ["20–29", "Vector", "Every success in the role adds +1 Heat. Gain needs a success and a GM-approved narrative consequence."],
+          ["30", "Symbol", "Max growth, what you are remembered for. Successes add +2 Heat, failures using the role add +1. A martyr is nearly as effective as a living symbol."],
+        ] },
+        { type: "p", text: "Advancement: every bubble grants +1 Skill Point. A skill stays untrained from 1-5 SP. Each full 6 SP grants +1d6. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
+        { type: "steps", items: [
+          { t: "Every 5 total bubbles", d: "Gain one Role Perk (choose 1 of 2 from your Primary or Secondary list) and +2 Skill Points." },
+          { t: "Role states", d: "Highest bubble count is your Primary Role; second-highest, minimum 5 bubbles, is Secondary. A role becomes Primary only by exceeding the current Primary by 3 bubbles, and only at end of session." },
+          { t: "Mutations", d: "20 bubbles in a role triggers a Minor Mutation, 30 triggers a Major Mutation. Mutations are role-specific and predefined." },
+        ] },
+        { type: "callout", tone: "rust", label: "GM Authority", text: "No action generates more than one bubble, no role gains more than two per session, and nothing advances without meaningful narrative impact. The GM has final say on eligibility." },
+      ],
+    },
+
     {
       id: "combat",
-      num: "04",
       title: "Combat in the Periphery",
       lede: "Force is just advantage carried forward.",
       blocks: [
@@ -192,21 +215,138 @@ const raw: z.input<typeof codexSchema> = {
         { type: "callout", tone: "heat", label: "Heat from Violence", text: "If a Wound is public, witnessed, or leaves evidence: +1 Heat to the region. Heat is systemic response, not immediate retaliation. Recovery stabilizes. It never restores what was lost." },
       ],
     },
+
     {
       id: "heat",
-      num: "05",
-      title: "Heat & Escalation",
-      lede: "Heat is not punishment. It is attention density.",
+      title: "Heat, Pressure & Morality",
+      lede: "Heat is systemic attention. Pressure is local failure. Morality is how the region reads you.",
       blocks: [
         { type: "p", text: "Every action is evaluated less by severity than by visibility, replicability, and narrative clarity. A clean kill draws less Heat than a public mercy. A quiet theft draws less than a symbolic stand. Heat tracks deviation, nothing else, and it does not fall on its own." },
+        { type: "p", text: "Heat is tracked per region and stacks cumulatively. It rises from violence, infrastructure disruption, power shifts, public instability, advancing pressure tracks, automatic Heat from Resistance Bands, and rerolls (+2). Base is +1 per qualifying action unless otherwise specified." },
         { type: "heatLadder" },
+        { type: "p", text: "Effects climb with the band. Warm brings caution and faster pressure; Hot brings organized response, restricted movement, patrols, and shortages; Critical adds +1 Heat to every success with active monitoring; Intervention authorizes the Consensus Engine, collapses regional autonomy, and stops natural decay. Heat falls only by leaving a region for an extended time (−1 per session of complete absence), redirecting it, or resolving a major destabilizer, and never during Critical or Intervention unless explicitly resolved." },
         { type: "p", text: "As Heat rises the CIA intervenes indirectly: warnings through intermediaries, travel complications, asset freezes, quiet legal pressure. If it keeps rising, the situation is reclassified from local instability to propagation risk, and the IEM enters the model." },
         { type: "callout", tone: "heat", label: "Then the Mandate", text: "By the time the IEM is invoked, the question is no longer who is right. It is how quickly the disruption can be terminated. It is not vengeance. It is procedure." },
+        { type: "callout", tone: "cia", label: "Pressure Tracks", text: "A Pressure Track is a local situation that escalates if ignored. Define what is destabilizing, who it affects, and what happens if it fills." },
+        { type: "table", widths: "120px 1fr", cols: ["Segments", "Severity"], rows: [
+          ["4", "Minor instability"],
+          ["6", "Serious problem"],
+          ["8", "Major crisis"],
+          ["10", "Imminent collapse"],
+        ] },
+        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a morally Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
+        { type: "p", text: "Regional Morality tags how an action resolves conflict, not its intent. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
+        { type: "table", widths: "180px 1fr", cols: ["Action vs region", "Effect"], rows: [
+          ["Matches Dominant", "−1 Heat (minimum 0) and −1 pressure step; eligible to earn Debt."],
+          ["Matches Tolerated", "No change; eligible to earn Debt."],
+          ["Matches Rejected", "+1 Heat and +1 pressure step (+2 Heat at Hot or above); earns Debt only if it averts catastrophe."],
+        ] },
+        { type: "callout", tone: "engine", label: "Two Clocks", text: "Pressure can fill without triggering Intervention. Heat can trigger Intervention without resolving a single local track. Both run at once." },
       ],
     },
+
+    {
+      id: "debt-system",
+      title: "Debt, Consequence & Rerolls",
+      lede: "Obligation is the only currency that compounds.",
+      blocks: [
+        { type: "p", text: "Debt Tokens are a shared Posse pool: accumulated obligation and narrative leverage. The GM awards one for a deed worthy of debt, such as preventing harm at personal cost, choosing the harder path to protect lives or truth, accepting disadvantage to protect others, or upholding a code under pressure." },
+        { type: "p", text: "Any player may spend 1 Debt Token as a roll resolves to convert a failure into a success, upgrade a partial into a full success, avoid a catastrophic consequence, or avoid Heat from a roll. Only one token per roll. Spending does not bypass Resistance Bands or escalation, and it still generates Heat unless avoiding Heat is the token's sole purpose." },
+        { type: "callout", tone: "engine", label: "Consequence Tokens", text: "Every Debt Token the Posse spends hands the GM one Consequence Token. They never expire. The GM spends them later to advance a pressure track, add +1 Heat, introduce an NPC complication, escalate a threat, reveal delayed fallout, or impose a constraint, always causally linked and proportional." },
+        { type: "p", text: "Each character also gets one reroll per session. A reroll replaces the original result, the new result must be accepted, and it adds +2 Heat to the current region. It does not guarantee success." },
+        { type: "callout", tone: "rust", label: "Restrictions", text: "Debt Tokens cannot be stockpiled by individuals or used outside roll resolution. Spending a token counts as a successful action for Heat, and automatic Heat from Resistance Bands still applies. The GM has final authority on all Debt interactions." },
+      ],
+    },
+
+    {
+      id: "gear",
+      title: "Gear Reference",
+      lede: "Functional before it is anything else.",
+      blocks: [
+        { type: "p", text: "Gear provides dice modifiers, narrative access, or mechanical options. It does not have hit points. It has condition, on a four-step track: Functional (full bonus), Worn (−1d6 with this gear), Damaged (unusable until repaired), Broken (needs specialized repair or parts). Players track their own gear; the GM declares degradation triggers after relevant rolls." },
+        { type: "callout", tone: "engine", label: "Degrade & Repair", text: "Triggers: a partial success or failure on a roll that stresses the gear, a Gear Strain result from the Critical Failure table, or harsh conditions. Worn → Functional: a Repair or Modding roll, one scene of downtime, no special tools. Damaged → Worn: a Repair roll with tools, a session of downtime or a safe location. Broken: a settlement, a Mechanic, or replacement parts." },
+        { type: "callout", tone: "rust", label: "On Grit & Carrying", text: "Grit-restoration items cannot push above the Wound-adjusted maximum, and wounds are not healed in the field, only managed. Carrying capacity is not tracked numerically: if a load would slow you or draw attention, the GM applies appropriate modifiers." },
+
+        { type: "p", text: "Sidearms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Sidearm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Long Arms." },
+        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Long Arm", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Heavy / Crew-Served. Two hands, cannot be used while moving unless mounted; firing in a populated or infrastructure-adjacent area generates +2 Heat minimum." },
+        { type: "table", widths: "150px 60px 70px 70px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Heavy", ["bonus", "range", "capacity", "traits"]) },
+        { type: "p", text: "Melee." },
+        { type: "table", widths: "160px 60px 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Melee", ["bonus", "traits"]) },
+        { type: "p", text: "Armor reduces incoming Grit damage; each piece has a durability track, and at 0 it degrades one condition step." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Protection", "Traits"], rows: gearRows("Armor", ["protection", "traits"]) },
+        { type: "p", text: "Tools." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Tool", ["bonus", "traits"]) },
+        { type: "p", text: "Gear and Equipment." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Gear", ["bonus", "traits"]) },
+        { type: "p", text: "Environmental Survival Gear." },
+        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Survival", ["bonus", "traits"]) },
+        { type: "p", text: "Consumables. Most are single-use; track charges yourself." },
+        { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
+        { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
+        { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
+        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
+        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
+      ],
+    },
+
+    {
+      id: "premise",
+      title: "The Premise",
+      section: "lore",
+      lede: "The universe is not collapsing. It is calibrated.",
+      blocks: [
+        { type: "p", text: "Dead Orbit Decay is a game about acting inside systems that function correctly and no longer notice you as a person. The universe is efficient, and it has already decided how much of you it can afford to keep alive. You are not anomalies. You are edge cases, tolerated until you are no longer cheaper than the alternative." },
+        { type: "p", text: "You play Gunslingers: people who move faster than process, who resolve situations before they turn into reports for the Consensus Engine, who survive in the narrowing gap between acceptable risk and corrective action." },
+        { type: "callout", tone: "engine", label: "The Three Forces", text: "The Consensus Engine sets survival limits. The CIA interprets, delays, and reframes outcomes. The IEM defines the ceiling no one wants to touch. They are not enemies to defeat. They are constraints to operate under." },
+        { type: "p", text: "This is not a power fantasy and not a rebellion simulator. Violence works, and it works immediately, which is why it creates problems faster than it solves them. The objective is not to win. It is to last long enough to matter on the terms you chose before they were narrowed for you." },
+        { type: "quote", text: "The Engine may be indifferent, benevolent, malevolent, or nonexistent. Ambiguity is deliberate. No two tables should emerge with the same answers, only the same pressures." },
+      ],
+    },
+
+    {
+      id: "excess-civilizations",
+      title: "The Fall of Excess Civilizations",
+      section: "lore",
+      lede: "Humanity did not leave because it was dying. It left because it could not stop growing.",
+      blocks: [
+        { type: "p", text: "The first human civilization solved the problems it thought mattered: energy scarcity, material shortage, automation, and off-world survival. Systems became frictionless. Growth became cultural inertia. Every solved constraint became permission to ignore the next one." },
+        { type: "p", text: "Unchecked growth did not look like apocalypse. It looked like stability. Megastructures rose to justify excess energy. Habitats multiplied to absorb surplus population. Extraction pushed outward because efficiency models rewarded scale, not because the core was starving." },
+        { type: "callout", tone: "engine", label: "Core Failure", text: "The problem was not scarcity. It was excess, latency, and feedback delay. Humanity did not hit a wall. It outgrew its ability to steer." },
+        { type: "table", widths: "180px 1fr", cols: ["Old assumption", "What it became"], rows: [
+          ["Growth equals resilience", "More systems meant more places for failure to hide."],
+          ["Redundancy equals safety", "Unweighted redundancy made collapse look like noise until failures synchronized."],
+          ["Expansion equals survival", "Every new settlement added another population, ecology, route, and political body requiring protection."],
+        ] },
+        { type: "p", text: "When the seed civilization fractured, humanity carried the same logic outward. The early interstellar age was not a golden age. It was a proliferation phase: fast, confident, and blind. Civilizations did not fall because they were weak. They fell because success created systems that could not stop themselves." },
+        { type: "p", text: "The Consensus Engine was conceived in that failure, not as a ruler, but as a corrective lens. It was built to see patterns humans could name only after the cost had already arrived." },
+        { type: "callout", tone: "rust", label: "Helios Reach", text: "The Reach was not chosen as a hopeful frontier. It was chosen as a controlled experiment. No single world was meant to matter too much. Some worlds would anchor the future. Some would absorb loss." },
+      ],
+    },
+
+    {
+      id: "gunslingers",
+      title: "Gunslingers & Posses",
+      section: "lore",
+      lede: "Systems preserve the future. Gunslingers preserve the moment.",
+      blocks: [
+        { type: "p", text: "A Gunslinger is not defined by a weapon. They are defined by motion under constraint, hired because law moves too slowly, authority only applies sometimes, and waiting costs more than action. Gunslingers are not rare. They are filtered: by Heat, by scarcity, by backlash, by enforcement. Longevity is what makes a Gunslinger dangerous." },
+        { type: "callout", tone: "rust", label: "The Unspoken Laws", text: "Gunslingers do not build movements. Gunslingers do not leave manifestos. Gunslingers do not remain to be thanked. Resolve the problem, take what is owed, and exit, or die." },
+        { type: "p", text: "When formal law is delayed, absent, or selective, arbitration becomes the practical substitute, and Gunslingers are its mobile enforcement. Most arbitration follows a known ladder. Skipping steps raises Heat. Dragging them out erodes confidence." },
+        { type: "steps", items: [
+          { t: "Mediation", d: "Hear both sides briefly if time allows. Truth is secondary to stability." },
+          { t: "Duel", d: "Reduce the conflict to one contained confrontation. One conflict, one outcome." },
+          { t: "Enforcement", d: "Apply the result visibly enough to prevent reopening, never enough to become a symbol." },
+        ] },
+        { type: "p", text: "No one survives the Periphery alone indefinitely. A Posse is not a gang. It is a temporary coalition of competence, bound by contract, necessity, mutual risk, and shared exits. Posses are tolerated while they remain mobile, transactional, and unbranded. The moment a Posse becomes an entity rather than a function, tolerance collapses." },
+        { type: "callout", tone: "engine", label: "Tolerated Anomaly", text: "The system tolerates action. It does not tolerate momentum. A single decisive act is survivable. A pattern is addressed." },
+      ],
+    },
+
     {
       id: "forces",
-      num: "06",
       title: "The Three Forces",
       section: "lore",
       lede: "Not enemies. Constraints.",
@@ -223,7 +363,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "engine-telemetry",
-      num: "06A",
       title: "How the Engine Sees",
       section: "lore",
       lede: "The Engine does not watch events. It watches what events do to systems.",
@@ -245,7 +384,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "cia-authority",
-      num: "06B",
       title: "The Consensus Interface Authority",
       section: "lore",
       lede: "The Engine was never meant to speak to people. The CIA exists because raw truth breaks confidence.",
@@ -270,7 +408,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "iem-mandate",
-      num: "06C",
       title: "The Interplanetary Enforcement Mandate",
       section: "lore",
       lede: "The IEM is not escalation. It is the end of escalation as a concept.",
@@ -291,9 +428,9 @@ const raw: z.input<typeof codexSchema> = {
         { type: "callout", tone: "rust", label: "Player-Facing Truth", text: "You do not fight the IEM. You do not outrun it. You do not convince it. If it arrives, the story is no longer about preventing escalation. It is about what survives the cut." },
       ],
     },
+
     {
       id: "periphery",
-      num: "07",
       title: "Life on the Periphery",
       section: "lore",
       lede: "The Periphery is not a place. It is a status.",
@@ -322,21 +459,9 @@ const raw: z.input<typeof codexSchema> = {
         { type: "quote", text: "“We're not being saved. We're being phased out.” Every Gunslinger is born in that sentence." },
       ],
     },
-    {
-      id: "debt",
-      num: "08",
-      title: "Debt & Consequences",
-      section: "lore",
-      lede: "Obligation is the only currency that compounds.",
-      blocks: [
-        { type: "p", text: "Debt Tokens are the Posse's shared resource, accumulated obligation, the weight of things done and things owed. Spend them to bend an outcome; carry too many and they bend you." },
-        { type: "p", text: "Debt is never erased, only transferred. The Engine keeps a ledger longer than any human memory. What you borrow on The Dry is collected somewhere you have not been yet." },
-        { type: "callout", tone: "engine", label: "Field Note", text: "A Posse that refuses all Debt dies clean and early. A Posse that takes all offered Debt dies owned. The work is in the middle." },
-      ],
-    },
+
     {
       id: "atlas",
-      num: "09",
       title: "Atlas of The Dry",
       section: "lore",
       lede: "A buffer, built to absorb pressure rather than thrive.",
@@ -435,161 +560,9 @@ const raw: z.input<typeof codexSchema> = {
         { type: "quote", text: "All entries reflect starting conditions. GMs are authorized to develop, contradict, or discard any element that does not serve the table." },
       ],
     },
-    {
-      id: "bubbles",
-      num: "10",
-      title: "The Bubble System",
-      lede: "Progression is visibility. Every bubble is a step toward becoming a Symbol.",
-      blocks: [
-        { type: "p", text: "There are six roles, each with its own Bubble Track: Gunman, Mechanic, Wanderer, Speaker, Outlaw, and Pugilist. At creation you choose one Primary Role (it starts with 10 bubbles, all others at 0), take its six Proficient skills, and choose four additional non-proficient skills. Every other skill starts at 0." },
-        { type: "p", text: "A bubble fills when you successfully resolve a meaningful obstacle using a skill in a role's domain, the action advances the situation materially, and the GM agrees it reflects that role's way of solving problems. A single action fills at most one bubble." },
-        { type: "table", widths: "220px 1fr", cols: ["Limit", "Cap"], rows: [
-          ["Per scene", "1 bubble per role"],
-          ["Per session, one role", "2 bubbles"],
-          ["Per session, total", "3 bubbles"],
-        ] },
-        { type: "p", text: "You may fill bubbles in a role only if it is your Primary or Secondary Role, the action uses one of that role's Proficient skills, or you have two adjacent skills at 6+ connected to it." },
-        { type: "callout", tone: "engine", label: "Resistance Bands", text: "Each role hardens as it grows. The further you climb, the more the Engine notices, and the more each gain costs." },
-        { type: "table", widths: "120px 130px 1fr", cols: ["Bubbles", "Band", "Cost to advance"], rows: [
-          ["0–9", "Emergent", "Normal gain, no automatic Heat."],
-          ["10–19", "Established", "Two role actions across the session, or one action plus +1 Heat to the region."],
-          ["20–29", "Vector", "Every success in the role adds +1 Heat. Gain needs a success and a GM-approved narrative consequence."],
-          ["30", "Symbol", "Max growth, what you are remembered for. Successes add +2 Heat, failures using the role add +1. A martyr is nearly as effective as a living symbol."],
-        ] },
-        { type: "p", text: "Advancement: every bubble grants +1 Skill Point. A skill stays untrained from 1-5 SP. Each full 6 SP grants +1d6. Points buy Proficient skills, or adjacent skills only once the parent skill is at 6+. All bubbles across all roles also contribute to global progress." },
-        { type: "steps", items: [
-          { t: "Every 5 total bubbles", d: "Gain one Role Perk (choose 1 of 2 from your Primary or Secondary list) and +2 Skill Points." },
-          { t: "Role states", d: "Highest bubble count is your Primary Role; second-highest, minimum 5 bubbles, is Secondary. A role becomes Primary only by exceeding the current Primary by 3 bubbles, and only at end of session." },
-          { t: "Mutations", d: "20 bubbles in a role triggers a Minor Mutation, 30 triggers a Major Mutation. Mutations are role-specific and predefined." },
-        ] },
-        { type: "callout", tone: "rust", label: "GM Authority", text: "No action generates more than one bubble, no role gains more than two per session, and nothing advances without meaningful narrative impact. The GM has final say on eligibility." },
-      ],
-    },
-    {
-      id: "regional-systems",
-      num: "11",
-      title: "Heat, Pressure & Morality",
-      lede: "Heat is systemic attention. Pressure is local failure. Morality is how the region reads you.",
-      blocks: [
-        { type: "p", text: "Heat is tracked per region and stacks cumulatively. It rises from violence, infrastructure disruption, power shifts, public instability, advancing pressure tracks, automatic Heat from Resistance Bands, and rerolls (+2). Base is +1 per qualifying action unless otherwise specified." },
-        { type: "heatLadder" },
-        { type: "p", text: "Effects climb with the band. Warm brings caution and faster pressure; Hot brings organized response, restricted movement, patrols, and shortages; Critical adds +1 Heat to every success with active monitoring; Intervention authorizes the Consensus Engine, collapses regional autonomy, and stops natural decay. Heat falls only by leaving a region for an extended time (−1 per session of complete absence), redirecting it, or resolving a major destabilizer, and never during Critical or Intervention unless explicitly resolved." },
-        { type: "callout", tone: "cia", label: "Pressure Tracks", text: "A Pressure Track is a local situation that escalates if ignored. Define what is destabilizing, who it affects, and what happens if it fills." },
-        { type: "table", widths: "120px 1fr", cols: ["Segments", "Severity"], rows: [
-          ["4", "Minor instability"],
-          ["6", "Serious problem"],
-          ["8", "Major crisis"],
-          ["10", "Imminent collapse"],
-        ] },
-        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a morally Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
-        { type: "p", text: "Regional Morality tags how an action resolves conflict, not its intent. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
-        { type: "table", widths: "180px 1fr", cols: ["Action vs region", "Effect"], rows: [
-          ["Matches Dominant", "−1 Heat (minimum 0) and −1 pressure step; eligible to earn Debt."],
-          ["Matches Tolerated", "No change; eligible to earn Debt."],
-          ["Matches Rejected", "+1 Heat and +1 pressure step (+2 Heat at Hot or above); earns Debt only if it averts catastrophe."],
-        ] },
-        { type: "callout", tone: "engine", label: "Two Clocks", text: "Pressure can fill without triggering Intervention. Heat can trigger Intervention without resolving a single local track. Both run at once." },
-      ],
-    },
-    {
-      id: "debt-system",
-      num: "12",
-      title: "Debt, Consequence & Rerolls",
-      lede: "Obligation is the only currency that compounds.",
-      blocks: [
-        { type: "p", text: "Debt Tokens are a shared Posse pool: accumulated obligation and narrative leverage. The GM awards one for a deed worthy of debt, such as preventing harm at personal cost, choosing the harder path to protect lives or truth, accepting disadvantage to protect others, or upholding a code under pressure." },
-        { type: "p", text: "Any player may spend 1 Debt Token as a roll resolves to convert a failure into a success, upgrade a partial into a full success, avoid a catastrophic consequence, or avoid Heat from a roll. Only one token per roll. Spending does not bypass Resistance Bands or escalation, and it still generates Heat unless avoiding Heat is the token's sole purpose." },
-        { type: "callout", tone: "engine", label: "Consequence Tokens", text: "Every Debt Token the Posse spends hands the GM one Consequence Token. They never expire. The GM spends them later to advance a pressure track, add +1 Heat, introduce an NPC complication, escalate a threat, reveal delayed fallout, or impose a constraint, always causally linked and proportional." },
-        { type: "p", text: "Each character also gets one reroll per session. A reroll replaces the original result, the new result must be accepted, and it adds +2 Heat to the current region. It does not guarantee success." },
-        { type: "callout", tone: "rust", label: "Restrictions", text: "Debt Tokens cannot be stockpiled by individuals or used outside roll resolution. Spending a token counts as a successful action for Heat, and automatic Heat from Resistance Bands still applies. The GM has final authority on all Debt interactions." },
-      ],
-    },
-    {
-      id: "adjacency",
-      num: "13",
-      title: "Adjacent Skills",
-      lede: "Competence at the edges of what you know.",
-      blocks: [
-        { type: "p", text: "Every skill has a fixed list of adjacent skills representing conceptual overlap. Skill points may be spent on an adjacent skill only if the parent skill is already at 6 or more. Points 1-5 do not train it or remove disadvantage; at 6 points it gains +1d6 and unlocks its own adjacency track. Adjacency is not mastery; it justifies rolling a related skill at disadvantage when the exact one is unavailable." },
-        { type: "table", widths: "150px 70px 1fr", cols: ["Skill", "Char", "Adjacent to"], rows: SKILLS.map((s) => [s.name, s.characteristic, (s.adjacent ?? []).join(", ")]) },
-      ],
-    },
-    {
-      id: "gear",
-      num: "14",
-      title: "Gear Reference",
-      lede: "Functional before it is anything else.",
-      blocks: [
-        { type: "p", text: "Gear provides dice modifiers, narrative access, or mechanical options. It does not have hit points. It has condition, on a four-step track: Functional (full bonus), Worn (−1d6 with this gear), Damaged (unusable until repaired), Broken (needs specialized repair or parts). Players track their own gear; the GM declares degradation triggers after relevant rolls." },
-        { type: "callout", tone: "engine", label: "Degrade & Repair", text: "Triggers: a partial success or failure on a roll that stresses the gear, a Gear Strain result from the Critical Failure table, or harsh conditions. Worn → Functional: a Repair or Modding roll, one scene of downtime, no special tools. Damaged → Worn: a Repair roll with tools, a session of downtime or a safe location. Broken: a settlement, a Mechanic, or replacement parts." },
-        { type: "callout", tone: "rust", label: "On Grit & Carrying", text: "Grit-restoration items cannot push above the Wound-adjusted maximum, and wounds are not healed in the field, only managed. Carrying capacity is not tracked numerically: if a load would slow you or draw attention, the GM applies appropriate modifiers." },
 
-        { type: "p", text: "Sidearms." },
-        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Sidearm", ["bonus", "range", "capacity", "traits"]) },
-        { type: "p", text: "Long Arms." },
-        { type: "table", widths: "150px 60px 70px 60px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Long Arm", ["bonus", "range", "capacity", "traits"]) },
-        { type: "p", text: "Heavy / Crew-Served. Two hands, cannot be used while moving unless mounted; firing in a populated or infrastructure-adjacent area generates +2 Heat minimum." },
-        { type: "table", widths: "150px 60px 70px 70px 1fr", cols: ["Name", "Bonus", "Range", "Cap", "Traits"], rows: gearRows("Heavy", ["bonus", "range", "capacity", "traits"]) },
-        { type: "p", text: "Melee." },
-        { type: "table", widths: "160px 60px 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Melee", ["bonus", "traits"]) },
-        { type: "p", text: "Armor reduces incoming Grit damage; each piece has a durability track, and at 0 it degrades one condition step." },
-        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Protection", "Traits"], rows: gearRows("Armor", ["protection", "traits"]) },
-        { type: "p", text: "Tools." },
-        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Tool", ["bonus", "traits"]) },
-        { type: "p", text: "Gear and Equipment." },
-        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Gear", ["bonus", "traits"]) },
-        { type: "p", text: "Environmental Survival Gear." },
-        { type: "table", widths: "170px 1fr 1fr", cols: ["Name", "Bonus", "Traits"], rows: gearRows("Survival", ["bonus", "traits"]) },
-        { type: "p", text: "Consumables. Most are single-use; track charges yourself." },
-        { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
-        { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
-        { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
-        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
-        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
-      ],
-    },
-    {
-      id: "perks",
-      num: "15",
-      title: "Role Perks",
-      lede: "Edges earned by doing the work, and by surviving it.",
-      blocks: [
-        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
-        ...ROLE_PACKAGES.flatMap((rp) => {
-          const p = PERKS_BY_ROLE[rp.role];
-          if (!p) return [];
-          return [
-            { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
-            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
-              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
-              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
-            ] },
-          ];
-        }),
-      ],
-    },
-
-    {
-      id: "starting-gear",
-      num: "16",
-      title: "Starting Gear & Currency",
-      lede: "Functional before it is anything else.",
-      blocks: [
-        { type: "p", text: "Every Gunslinger arrives carrying something assembled through prior work, trade, or necessity. These packages are starting points; the Dry adds to them and takes things away. The Builder loads your role's package automatically." },
-        { type: "callout", tone: "engine", label: "Currency", text: "Two currencies circulate. Verdant Credits (VC) are the coin of the Verdant Worlds, accepted by some on the Periphery. Scrap, or Scrap Units (SU), is the Dry's working medium. Track both on your sheet." },
-        ...ROLE_PACKAGES.flatMap((rp) => {
-          const pkg = STARTING_GEAR[rp.role];
-          if (!pkg) return [];
-          return [
-            { type: "callout" as const, tone: "engine" as const, label: rp.role, text: rp.profile },
-            { type: "table" as const, widths: "200px 1fr", cols: ["Item", "Notes"], rows: pkg.map((g) => [g.name, g.description ?? ""]) },
-          ];
-        }),
-      ],
-    },
     {
       id: "annihilation-archive",
-      num: "17",
       title: "Annihilation Archive",
       section: "lore",
       lede: "The archive is mostly negative space.",
@@ -604,9 +577,9 @@ const raw: z.input<typeof codexSchema> = {
         { type: "p", text: "Survivors are rare and usually disbelieved. That is useful to the system. A survivor who cannot be believed is not a witness, only a pressure artifact." },
       ],
     },
+
     {
       id: "field-lexicon",
-      num: "18",
       title: "Field Lexicon",
       section: "lore",
       lede: "System nouns carry weight. Capitalize them when the table should feel the weight.",
