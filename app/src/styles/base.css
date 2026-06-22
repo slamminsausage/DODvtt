@@ -6,6 +6,14 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* Keyboard focus visibility — many controls are custom buttons with no border,
+   so without this keyboard users get no focus cue. Mouse clicks stay clean
+   thanks to :focus-visible. */
+:focus-visible {
+  outline: 2px solid var(--signal-amber);
+  outline-offset: 2px;
+}
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {
