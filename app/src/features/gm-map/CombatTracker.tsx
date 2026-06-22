@@ -1,6 +1,6 @@
 import React from "react";
 import { Panel, Button, Tag, Divider } from "@/ui";
-import { rollDie, rollPool, scoreSuccesses } from "@/game/dice";
+import { rollPool, scoreSuccesses } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { diceFor } from "@/game/characteristics";
 import { useCharacters } from "@/lib/characters/hooks";
@@ -18,8 +18,8 @@ function ceiling(baseMax: number, wounds: number): number {
   return Math.max(1, Math.floor(baseMax * (1 - 0.25 * wounds)));
 }
 
-function makeCombatant(name: string, baseMax: number, isPC: boolean, wil = 12): Combatant {
-  return { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, baseMax, hits: baseMax, wounds: 0, wil, initiative: 0, isPC };
+function makeCombatant(name: string, baseMax: number, isPC: boolean, wil = 12, iniDice = 2): Combatant {
+  return { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, baseMax, hits: baseMax, wounds: 0, wil, initiative: 0, iniDice, isPC };
 }
 
 export function CombatTracker() {
@@ -51,8 +51,9 @@ export function CombatTracker() {
   const shockCheck = (id: string) =>
     update(id, (c) => ({ ...c, shock: { sux: scoreSuccesses(rollPool(Math.max(1, diceFor(c.wil)))) } }));
 
+  // Initiative is the AGI pool (reflexes) summed; NPCs default to 2d6.
   const rollInitiative = () =>
-    setList([...list].map((c) => ({ ...c, initiative: rollDie() + rollDie() })));
+    setList([...list].map((c) => ({ ...c, initiative: rollPool(Math.max(2, c.iniDice ?? 2)).reduce((a, b) => a + b, 0) })));
 
   const ordered = [...list].sort((a, b) => b.initiative - a.initiative);
 
@@ -114,7 +115,7 @@ export function CombatTracker() {
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
               {characters.map((pc) => (
-                <Button key={pc.id} size="sm" variant="secondary" onClick={() => setList([...list, makeCombatant(pc.name, hitsCapacity(pc.characteristics), true, pc.characteristics.WIL)])}>
+                <Button key={pc.id} size="sm" variant="secondary" onClick={() => setList([...list, makeCombatant(pc.name, hitsCapacity(pc.characteristics), true, pc.characteristics.WIL, Math.max(2, diceFor(pc.characteristics.AGI)))])}>
                   + {pc.name}
                 </Button>
               ))}
