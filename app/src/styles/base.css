@@ -123,4 +123,20 @@ body::after {
   body::after { display: none !important; }
   body, #root { background: #fff !important; }
   .dod-main { padding: 0 !important; max-width: none !important; }
+
+  /* Character sheet: hide interactive controls, compact the token scale, and
+     keep the two-column layout so a standard starting sheet fits on one
+     double-sided page (two printed pages). Gear-heavy characters may spill to a
+     third, which is expected. */
+  .dod-print-hide { display: none !important; }
+  .dod-sheet {
+    --space-3: 4px; --space-4: 6px; --space-5: 8px; --space-6: 10px;
+    --space-7: 12px; --space-8: 14px; --space-9: 16px; --space-10: 18px;
+    --fs-display-m: 1.45rem; --fs-display-s: 1.05rem; --fs-title: 0.95rem;
+    --fs-body: 0.84rem; --fs-body-s: 0.74rem; --fs-caption: 0.66rem;
+    --lh-body: 1.3;
+  }
+  .dod-sheet .dod-responsive-grid { grid-template-columns: 1.6fr 1fr !important; }
+  .dod-sheet [style*="sticky"] { position: static !important; }
+  .dod-sheet section { break-inside: avoid; }
 }

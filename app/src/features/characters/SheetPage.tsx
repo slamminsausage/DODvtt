@@ -202,11 +202,11 @@ export function SheetPage() {
   const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
 
   return (
-    <div style={{ maxWidth: "var(--w-content)" }}>
+    <div className="dod-sheet" style={{ maxWidth: "var(--w-content)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-5)", marginBottom: "var(--space-6)", flexWrap: "wrap" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-5)" }}>
-          <Button variant="ghost" size="sm" onClick={() => navigate("/characters")} iconLeft={<span>←</span>}>Roster</Button>
-          <div style={{ width: 1, height: 34, background: "var(--ink-600)" }} />
+          <Button className="dod-print-hide" variant="ghost" size="sm" onClick={() => navigate("/characters")} iconLeft={<span>←</span>}>Roster</Button>
+          <div className="dod-print-hide" style={{ width: 1, height: 34, background: "var(--ink-600)" }} />
           <div>
             <h1 style={{ fontSize: "var(--fs-display-m)", lineHeight: 0.9 }}>{pc.name}</h1>
             <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)", flexWrap: "wrap" }}>
@@ -217,7 +217,7 @@ export function SheetPage() {
             </div>
           </div>
         </div>
-        <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+        <div className="dod-print-hide" style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
           <Button
             size="sm"
             variant="ghost"
@@ -292,7 +292,7 @@ export function SheetPage() {
                 </div>
               ))}
             </div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
+            <div className="dod-print-hide" style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
               Skills with fewer than {POINTS_PER_DIE} points are untrained and roll the Characteristic pool at disadvantage. Every {POINTS_PER_DIE} points is +1d6.
             </div>
           </Panel>
@@ -323,7 +323,7 @@ export function SheetPage() {
                 );
               })}
             </div>
-            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
+            <div className="dod-print-hide" style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
               Each bubble grants +1 Skill Point. Bands: Emergent 0–9, Established 10–19, Vector 20–29, Symbol 30.
             </div>
           </Panel>
@@ -349,7 +349,7 @@ export function SheetPage() {
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
                           {g.subtype === "Consumable"
-                            ? <Button size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
+                            ? <Button className="dod-print-hide" size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
                             : <span />}
                           <button
                             onClick={() => cycleGear(g.id)}
@@ -386,7 +386,7 @@ export function SheetPage() {
 
         {/* RIGHT RAIL */}
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-5)", position: "sticky", top: "var(--space-5)" }}>
-          <div className="dod-scanlines" style={{ background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", padding: "var(--space-5)" }}>
+          <div className="dod-scanlines dod-print-hide" style={{ background: "var(--ink-void)", border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", padding: "var(--space-5)" }}>
             <div style={{ position: "relative", zIndex: 2 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-4)" }}>
                 <span className="dod-label" style={{ color: "var(--signal-amber)" }}>Resolution</span>
@@ -448,7 +448,7 @@ export function SheetPage() {
                 </div>
               </div>
 
-              <div>
+              <div className="dod-print-hide">
                 <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)" }}>
                   <span className="dod-label">Scene Heat</span>
                   <span style={{ display: "flex", gap: "var(--space-2)" }}>
@@ -544,6 +544,6 @@ function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; a
 
 function Micro({ children, onClick, label }: { children: React.ReactNode; onClick: () => void; label?: string }) {
   return (
-    <button onClick={onClick} aria-label={label} title={label} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
+    <button className="dod-print-hide" onClick={onClick} aria-label={label} title={label} style={{ width: 20, height: 20, display: "grid", placeItems: "center", background: "var(--ink-800)", border: "1px solid var(--ink-600)", color: "var(--bone-200)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", cursor: "pointer", borderRadius: "var(--radius-sm)" }}>{children}</button>
   );
 }
