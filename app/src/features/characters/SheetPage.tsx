@@ -26,6 +26,16 @@ const GEAR_GROUPS: { key: GearCategory; label: string }[] = [
   { key: "gear", label: "Other Gear" },
 ];
 
+/** Trackable combat/status conditions (toggle on the sheet; effects are reference). */
+const CONDITIONS: { name: string; note: string }[] = [
+  { name: "Exposed", note: "−1d6 defense vs ranged until your next turn." },
+  { name: "Shocked", note: "Prone, disarmed, forced reposition, or lost reaction." },
+  { name: "Prone", note: "Movement halved; −1d6 ranged defense." },
+  { name: "Disarmed", note: "Primary weapon knocked away." },
+  { name: "Suppressed", note: "Pinned; acting draws fire." },
+  { name: "Dropped", note: "Out of the fight until recovered (Shock fail by 3+)." },
+];
+
 interface Roll { label: string; dice: number; baseDice: number; abbr: CharAbbr; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
 function outcomeText(sux: number): string {
@@ -47,6 +57,7 @@ function characterToText(pc: Character): string {
   for (const c of CHARACTERISTICS) L.push(`  ${c.abbr}  ${pc.characteristics[c.abbr]}  (${diceFor(pc.characteristics[c.abbr])}d6)`);
   L.push("");
   L.push(`Grit ${hitsCapacity(pc.characteristics)} · Wounds ${pc.wounds}/3 · Move ${pc.movement} sq`);
+  if (pc.conditions.length) L.push(`Conditions: ${pc.conditions.join(", ")}`);
   const trained = SKILLS.filter((s) => (pc.skillPoints[s.name] ?? 0) > 0);
   if (trained.length) {
     L.push("");
@@ -442,6 +453,27 @@ export function SheetPage() {
                           color: filled ? "var(--bone-50)" : "var(--text-faint)", fontFamily: "var(--font-mono)", fontSize: "9px", letterSpacing: "0.08em" }}
                       >
                         {label}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>Conditions</div>
+                <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+                  {CONDITIONS.map((cond) => {
+                    const on = pc.conditions.includes(cond.name);
+                    return (
+                      <button
+                        key={cond.name}
+                        onClick={() => patch({ conditions: on ? pc.conditions.filter((x) => x !== cond.name) : [...pc.conditions, cond.name] })}
+                        aria-pressed={on}
+                        title={cond.note}
+                        style={{ padding: "3px 8px", cursor: "pointer", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", letterSpacing: "0.06em", textTransform: "uppercase",
+                          background: on ? "rgba(181,71,31,0.25)" : "var(--ink-void)", border: `1px solid ${on ? "var(--heat-500)" : "var(--ink-600)"}`, color: on ? "var(--bone-50)" : "var(--text-faint)" }}
+                      >
+                        {cond.name}
                       </button>
                     );
                   })}

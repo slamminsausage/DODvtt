@@ -38,6 +38,8 @@ export const characterSchema = z.object({
   characteristics: characteristicsSchema,
   grit: z.number().int().min(0).default(0),
   wounds: z.number().int().min(0).max(3).default(0),
+  /** Active combat/status conditions by name (Exposed, Shocked, Prone, …). */
+  conditions: z.array(z.string()).default([]),
   movement: z.number().int().min(0).default(6),
   /** Trained-skill points by skill name. Every 6 points is worth +1d6. */
   skillPoints: z.record(z.string(), z.number()).default({}),
@@ -77,6 +79,7 @@ export function blankCharacter(): Character {
     characteristics: stats,
     grit: hitsCapacity(stats),
     wounds: 0,
+    conditions: [],
     movement: movementSquares(stats),
     skillPoints: pkg ? Object.fromEntries(pkg.skills.map((s) => [s, PROFICIENT_START_POINTS])) : {},
     bubbles: { [role]: PRIMARY_ROLE_START_BUBBLES },
