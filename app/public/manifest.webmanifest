@@ -1,0 +1,16 @@
+{
+  "name": "Dead Orbit Decay",
+  "short_name": "Dead Orbit",
+  "description": "Field companion for Dead Orbit Decay — rules, characters, the GM map, and the Periphery.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a0908",
+  "theme_color": "#12100d",
+  "categories": ["games", "entertainment", "utilities"],
+  "icons": [
+    { "src": "/dod-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
