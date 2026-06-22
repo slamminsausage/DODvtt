@@ -1,7 +1,7 @@
 import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, StatBlock, DicePool, HeatGauge } from "@/ui";
-import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
+import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
@@ -26,7 +26,7 @@ const GEAR_GROUPS: { key: GearCategory; label: string }[] = [
   { key: "gear", label: "Other Gear" },
 ];
 
-interface Roll { label: string; dice: number; values: number[]; sux: number; disadv: boolean; other?: number[] }
+interface Roll { label: string; dice: number; baseDice: number; abbr: CharAbbr; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
 function outcomeText(sux: number): string {
   if (sux >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
@@ -109,12 +109,12 @@ export function SheetPage() {
     );
   }
 
-  const woundPenalty = pc.wounds >= 2 ? 1 : 0;
   const mortal = pc.wounds >= 3;
 
-  /** Roll a pool; untrained skills roll the Characteristic pool at disadvantage. */
-  const doRoll = (label: string, baseDice: number, disadv = false) => {
-    const dice = Math.max(1, baseDice - woundPenalty);
+  /** Roll a pool; untrained skills roll the Characteristic pool at disadvantage.
+   * Wounds subtract dice by the governing Characteristic (physical hit first). */
+  const doRoll = (label: string, baseDice: number, abbr: CharAbbr, disadv = false) => {
+    const dice = Math.max(1, baseDice - woundDicePenalty(pc.wounds, abbr));
     let values: number[];
     let sux: number;
     let other: number[] | undefined;
@@ -132,7 +132,7 @@ export function SheetPage() {
       sux = scoreSuccesses(values);
     }
 
-    setRoll({ label, dice, values, sux, disadv, other });
+    setRoll({ label, dice, baseDice, abbr, values, sux, disadv, other });
 
     // Log to shared roll log so the table sees sheet rolls.
     const outcome = outcomeBand(sux);
@@ -247,7 +247,7 @@ export function SheetPage() {
               {CHARACTERISTICS.map((c) => (
                 <button
                   key={c.abbr}
-                  onClick={() => doRoll(`${c.name} Check`, diceFor(pc.characteristics[c.abbr]))}
+                  onClick={() => doRoll(`${c.name} Check`, diceFor(pc.characteristics[c.abbr]), c.abbr)}
                   aria-label={`Roll ${c.name} (${pc.characteristics[c.abbr]})`}
                   style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
                 >
@@ -255,9 +255,9 @@ export function SheetPage() {
                 </button>
               ))}
             </div>
-            {woundPenalty > 0 && (
+            {pc.wounds > 0 && (
               <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--heat-400)" }}>
-                WOUNDED · −1d6 to all pools{mortal ? " · MORTAL: out of action" : ""}
+                WOUNDED · −{pc.wounds >= 2 ? 2 : 1}d6 physical{pc.wounds >= 2 ? " · −1d6 all else" : ""}{mortal ? " · MORTAL: out of action" : ""}
               </div>
             )}
           </div>
@@ -285,7 +285,7 @@ export function SheetPage() {
                         canRefund={pts > 0}
                         onInvest={() => spendSkill(s.name)}
                         onRefund={() => refundSkill(s.name)}
-                        onRoll={() => doRoll(`${s.name} (${abbr})`, dice, skillDice(pts) === 0)}
+                        onRoll={() => doRoll(`${s.name} (${abbr})`, dice, abbr, skillDice(pts) === 0)}
                       />
                     );
                   })}
@@ -399,7 +399,7 @@ export function SheetPage() {
                   </div>
                   <DicePool values={roll.values} size={32} />
                   <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>{outcomeText(roll.sux)}</div>
-                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { bumpSceneHeat(2); doRoll(roll.label, roll.dice + woundPenalty, roll.disadv); }}>Re-roll (+2 Heat)</Button>
+                  <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { bumpSceneHeat(2); doRoll(roll.label, roll.baseDice, roll.abbr, roll.disadv); }}>Re-roll (+2 Heat)</Button>
                 </div>
               ) : (
                 <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", padding: "var(--space-5) 0", textAlign: "center" }}>
@@ -428,8 +428,8 @@ export function SheetPage() {
                 <div style={{ display: "flex", gap: "var(--space-3)" }}>
                   {[1, 2, 3].map((w) => {
                     const filled = pc.wounds >= w;
-                    const label = w === 1 ? "W1" : w === 2 ? "W2 · −1d6" : "W3 · MORTAL";
-                    const desc = w === 1 ? "Wound 1" : w === 2 ? "Wound 2 (−1d6 to all pools)" : "Wound 3 (Mortal — out of action)";
+                    const label = w === 1 ? "W1 · −1d6 phys" : w === 2 ? "W2 · −1d6 all" : "W3 · MORTAL";
+                    const desc = w === 1 ? "Wound 1 (−1d6 to physical pools)" : w === 2 ? "Wound 2 (−1d6 to all pools; physical now −2d6)" : "Wound 3 (Mortal — out of action)";
                     return (
                       <button
                         key={w}

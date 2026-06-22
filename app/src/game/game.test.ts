@@ -8,6 +8,7 @@ import {
   clampHeat,
   HEAT_CAP,
   diceFor,
+  woundDicePenalty,
   baselineCharacteristics,
   regionHeat,
   advanceTrack,
@@ -137,5 +138,20 @@ describe("point buy", () => {
     expect(hitsCapacity(b)).toBe(8);
     expect(movementSquares(b)).toBe(6);
     expect(movementSquares({ ...b, AGI: 18 })).toBe(8);
+  });
+
+  it("applies Wound dice penalties by Characteristic", () => {
+    // Wound 1: physical only.
+    expect(woundDicePenalty(1, "STR")).toBe(1);
+    expect(woundDicePenalty(1, "AGI")).toBe(1);
+    expect(woundDicePenalty(1, "INT")).toBe(0);
+    expect(woundDicePenalty(1, "CHA")).toBe(0);
+    // Wound 2: physical −2d6, everything else −1d6.
+    expect(woundDicePenalty(2, "STR")).toBe(2);
+    expect(woundDicePenalty(2, "AGI")).toBe(2);
+    expect(woundDicePenalty(2, "INT")).toBe(1);
+    expect(woundDicePenalty(2, "TEC")).toBe(1);
+    // No wounds, no penalty.
+    expect(woundDicePenalty(0, "STR")).toBe(0);
   });
 });

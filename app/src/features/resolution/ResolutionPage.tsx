@@ -1,6 +1,6 @@
 import React from "react";
 import { Panel, Button, ConfirmButton, Tag, Divider, Stamp, DicePool } from "@/ui";
-import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
+import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand, type Outcome } from "@/game/dice";
 import { skillDice } from "@/game/progression";
 import { SKILLS } from "@/content/data";
@@ -58,8 +58,8 @@ export function ResolutionPage() {
   // Untrained: a skill is named but it has fewer than 6 points.
   const untrained = Boolean(skillName) && skillDice(skillPts) === 0;
   const bonusDice = skillName ? skillDice(skillPts) : 0;
-  // Wounds bite the pool, mirroring the sheet's own roller (−1d6 from Wound 2+).
-  const woundPenalty = pc && pc.wounds >= 2 ? 1 : 0;
+  // Wounds bite the pool by the governing Characteristic (physical hit first).
+  const woundPenalty = pc ? woundDicePenalty(pc.wounds, abbr) : 0;
   const pool = Math.max(1, charDice + bonusDice + mods - woundPenalty);
   const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
 
