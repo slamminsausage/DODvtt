@@ -6,7 +6,7 @@ import { toast } from "@/lib/stores/toastStore";
 import { PREGENS } from "@/content/data";
 import { CHAR_ABBRS } from "@/game/characteristics";
 import { hitsCapacity } from "@/game/pointbuy";
-import { newId, type Character } from "@/lib/characters/schema";
+import { newId, normalizeCharacter, characterSchema, type Character } from "@/lib/characters/schema";
 
 /** Roster, saved Gunslingers plus the six pregens as ready-to-play templates. */
 export function RosterPage() {
@@ -15,6 +15,42 @@ export function RosterPage() {
   const save = useSaveCharacter();
   const del = useDeleteCharacter();
   const [confirmDeleteId, setConfirmDeleteId] = React.useState<string | null>(null);
+  const importRef = React.useRef<HTMLInputElement>(null);
+
+  /** Download every saved Gunslinger as a JSON backup. */
+  function exportAll() {
+    if (characters.length === 0) { toast.error("No characters to export."); return; }
+    const payload = { app: "dead-orbit-decay", kind: "characters", version: 1, exportedAt: new Date().toISOString(), characters };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `dead-orbit-decay-characters-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /** Import characters from a backup file, additively (fresh ids, never overwriting). */
+  async function importFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      const arr: unknown = Array.isArray(data) ? data : data?.characters;
+      if (!Array.isArray(arr)) throw new Error("no characters array in file");
+      let ok = 0, skipped = 0;
+      for (const raw of arr) {
+        const parsed = characterSchema.safeParse({ ...(raw as object), id: newId() });
+        if (!parsed.success) { skipped++; continue; }
+        await save.mutateAsync(normalizeCharacter(parsed.data));
+        ok++;
+      }
+      toast.ok(`Imported ${ok} character${ok === 1 ? "" : "s"}${skipped ? `, skipped ${skipped}` : ""}.`);
+    } catch (err) {
+      toast.error(`Import failed: ${err instanceof Error ? err.message : "invalid file"}`);
+    }
+  }
 
   async function playPregen(p: Character) {
     try {
@@ -73,7 +109,12 @@ export function RosterPage() {
           <Stamp color="rust" size="sm">Roster</Stamp>
           <h1 style={{ fontSize: "var(--fs-display-m)", marginTop: "var(--space-3)" }}>Your Gunslingers</h1>
         </div>
-        <Button size="lg" onClick={() => navigate("/characters/new")}>+ New Gunslinger</Button>
+        <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
+          <input ref={importRef} type="file" accept="application/json,.json" onChange={importFile} style={{ display: "none" }} />
+          <Button size="sm" variant="ghost" title="Import characters from a backup file" onClick={() => importRef.current?.click()}>Import</Button>
+          <Button size="sm" variant="ghost" title="Download all characters as a backup" onClick={exportAll}>Export</Button>
+          <Button size="lg" onClick={() => navigate("/characters/new")}>+ New Gunslinger</Button>
+        </div>
       </div>
 
       {isLoading ? (
