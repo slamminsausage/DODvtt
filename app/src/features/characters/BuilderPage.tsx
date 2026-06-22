@@ -346,10 +346,10 @@ export function BuilderPage() {
               </div>
             )}
             <div style={{ display: "grid", gridTemplateColumns: "auto 1.3fr 1fr 1fr auto", gap: "var(--space-2)", alignItems: "center" }}>
-              <Select value={gearForm.category} options={["weapon", "armor", "gear"]} onChange={(v) => setGearForm((f) => ({ ...f, category: v as GearCategory }))} />
-              <TextInput value={gearForm.name} onChange={(v) => setGearForm((f) => ({ ...f, name: v }))} placeholder="Name" />
-              <TextInput value={gearForm.rating} onChange={(v) => setGearForm((f) => ({ ...f, rating: v }))} placeholder="Type / rating" />
-              <TextInput value={gearForm.bonus} onChange={(v) => setGearForm((f) => ({ ...f, bonus: v }))} placeholder="Bonus" />
+              <Select value={gearForm.category} options={["weapon", "armor", "gear"]} onChange={(v) => setGearForm((f) => ({ ...f, category: v as GearCategory }))} ariaLabel="New gear category" />
+              <TextInput value={gearForm.name} onChange={(v) => setGearForm((f) => ({ ...f, name: v }))} placeholder="Name" ariaLabel="New gear name" />
+              <TextInput value={gearForm.rating} onChange={(v) => setGearForm((f) => ({ ...f, rating: v }))} placeholder="Type / rating" ariaLabel="New gear type or rating" />
+              <TextInput value={gearForm.bonus} onChange={(v) => setGearForm((f) => ({ ...f, bonus: v }))} placeholder="Bonus" ariaLabel="New gear bonus" />
               <Button size="sm" disabled={!gearForm.name.trim()} onClick={addGear}>Add</Button>
             </div>
           </Panel>
@@ -392,12 +392,13 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
   );
 }
 
-function TextInput({ value, onChange, placeholder, invalid }: { value: string; onChange: (v: string) => void; placeholder?: string; invalid?: boolean }) {
+function TextInput({ value, onChange, placeholder, invalid, ariaLabel }: { value: string; onChange: (v: string) => void; placeholder?: string; invalid?: boolean; ariaLabel?: string }) {
   return (
     <input
       value={value}
       onChange={(e) => onChange(e.target.value)}
       placeholder={placeholder}
+      aria-label={ariaLabel}
       style={{
         background: "var(--ink-void)",
         border: `1px solid ${invalid ? "var(--heat-500)" : "var(--ink-600)"}`,
@@ -411,11 +412,12 @@ function TextInput({ value, onChange, placeholder, invalid }: { value: string; o
   );
 }
 
-function Select({ value, options, labels, onChange }: { value: string; options: string[]; labels?: Record<string, string>; onChange: (v: string) => void }) {
+function Select({ value, options, labels, onChange, ariaLabel }: { value: string; options: string[]; labels?: Record<string, string>; onChange: (v: string) => void; ariaLabel?: string }) {
   return (
     <select
       value={value}
       onChange={(e) => onChange(e.target.value)}
+      aria-label={ariaLabel}
       style={{ background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-3) var(--space-4)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body)" }}
     >
       {options.map((o) => <option key={o} value={o}>{labels?.[o] ?? o}</option>)}

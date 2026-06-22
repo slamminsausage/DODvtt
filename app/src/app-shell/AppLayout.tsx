@@ -36,6 +36,7 @@ export function AppLayout() {
 
   return (
     <div style={{ minHeight: "100vh", display: "flex", flexDirection: "column", position: "relative", overflow: "hidden" }}>
+      <a href="#main-content" className="dod-skip-link">Skip to content</a>
       <BrandMark
         size={520}
         opacity={0.035}
@@ -109,7 +110,7 @@ export function AppLayout() {
         )}
       </header>
 
-      <main className="dod-main" style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
+      <main id="main-content" className="dod-main" style={{ flex: 1, padding: "var(--space-7)", width: "100%", maxWidth: "var(--w-wide)", margin: "0 auto", position: "relative", zIndex: 1 }}>
         <ErrorBoundary resetKey={pathname} surface="surface">
           <React.Suspense fallback={<span className="dod-label">Loading…</span>}>
             <Outlet />

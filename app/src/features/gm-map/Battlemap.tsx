@@ -160,6 +160,7 @@ export function Battlemap() {
               value={label}
               onChange={(e) => setLabel(e.target.value)}
               placeholder="Marker label"
+              aria-label="Battle token label"
               style={{ flex: 1, background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)" }}
             />
             <Button size="sm" disabled={!label.trim()} onClick={() => { placeToken({ id: newId(), label: label.trim(), color: "var(--rust-500)" }); setLabel(""); }}>Add</Button>

@@ -138,6 +138,7 @@ function TokenControls() {
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           placeholder="Marker label"
+          aria-label="Token marker label"
           style={{ flex: 1, background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)" }}
         />
         <Button size="sm" disabled={!label.trim()} onClick={() => { add({ id: newId(), label: label.trim(), x: 500, y: 500 }); setLabel(""); }}>Add</Button>

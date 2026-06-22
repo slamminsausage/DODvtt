@@ -123,10 +123,10 @@ export function CombatTracker() {
           )}
           <Divider label="Quick NPC" />
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
-            <input value={npcName} onChange={(e) => setNpcName(e.target.value)} placeholder="NPC name" style={inputStyle} />
+            <input value={npcName} onChange={(e) => setNpcName(e.target.value)} placeholder="NPC name" aria-label="NPC name" style={inputStyle} />
             <label style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "var(--ls-label)", textTransform: "uppercase" }}>
               Grit
-              <input type="number" min={1} value={npcHits} onChange={(e) => setNpcHits(Math.max(1, Number(e.target.value)))} style={{ ...inputStyle, width: 70 }} />
+              <input type="number" min={1} value={npcHits} onChange={(e) => setNpcHits(Math.max(1, Number(e.target.value)))} aria-label="NPC starting Grit" style={{ ...inputStyle, width: 70 }} />
             </label>
             <Button size="sm" disabled={!npcName.trim()} onClick={() => { setList([...list, makeCombatant(npcName.trim(), npcHits, false)]); setNpcName(""); }}>
               Add NPC

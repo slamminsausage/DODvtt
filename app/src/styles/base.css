@@ -14,6 +14,25 @@
   outline-offset: 2px;
 }
 
+/* Skip link — first tab stop jumps keyboard/screen-reader users past the nav. */
+.dod-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: var(--z-toast);
+  background: var(--rust-500);
+  color: var(--bone-50);
+  padding: var(--space-3) var(--space-4);
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.dod-skip-link:focus {
+  left: var(--space-4);
+  top: var(--space-4);
+}
+
 html { -webkit-text-size-adjust: 100%; }
 
 body {

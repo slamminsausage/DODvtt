@@ -63,14 +63,14 @@ function AddTrackForm({ locationId, onAdd }: { locationId: string; onAdd: (t: Cu
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "6px", padding: "10px", background: "var(--ink-900)", border: "1px solid var(--ink-700)" }}>
       <span style={mono({ fontSize: "9px", letterSpacing: "0.18em", textTransform: "uppercase", color: "var(--rust-400)" })}>New Pressure Track</span>
-      <input style={inp()} placeholder="Track name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
+      <input style={inp()} placeholder="Track name" aria-label="Pressure track name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} />
       <div style={{ display: "flex", gap: "6px", alignItems: "center" }}>
         <span style={mono({ fontSize: "10px", color: "var(--text-muted)", whiteSpace: "nowrap" })}>Segments</span>
-        <select value={total} onChange={(e) => setTotal(Number(e.target.value) as 4 | 6 | 8 | 10)} style={inp({ width: "auto" })}>
+        <select value={total} onChange={(e) => setTotal(Number(e.target.value) as 4 | 6 | 8 | 10)} aria-label="Track segments" style={inp({ width: "auto" })}>
           {([4, 6, 8, 10] as const).map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
       </div>
-      <input style={inp()} placeholder="Caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
+      <input style={inp()} placeholder="Caption (optional)" aria-label="Track caption (optional)" value={caption} onChange={(e) => setCaption(e.target.value)} maxLength={120} />
       <div style={{ display: "flex", gap: "6px" }}>
         <Button size="sm" onClick={submit} disabled={!name.trim()}>Add</Button>
         <Button size="sm" variant="secondary" onClick={() => setOpen(false)}>Cancel</Button>
