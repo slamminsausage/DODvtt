@@ -161,7 +161,7 @@ const raw: z.input<typeof codexSchema> = {
       lede: "Force is just advantage carried forward.",
       blocks: [
         { type: "p", text: "The exchange runs as a loop. Build both dice pools, roll and count successes, take the difference, read the outcome band, then apply force. The acting side defines the moment but never owns it: all rolls are opposed, and there are no unopposed actions." },
-        { type: "p", text: "Acting pool: relevant Characteristic plus relevant Skill, plus modifiers from gear, positioning, and situational pressure, minus 1d6 per Wound. Opposition pool: a defensive skill (Evasion, Melee, and so on) or a system/NPC pool." },
+        { type: "p", text: "Acting pool: relevant Characteristic plus relevant Skill, plus modifiers from gear, positioning, and situational pressure, minus the current Wound penalty (physical actions are hit first). Opposition pool: a defensive skill (Evasion, Melee, and so on) or a system/NPC pool." },
         { type: "diceLegend" },
         { type: "p", text: "Net Successes = Attacker minus Defender. That single number is the entire exchange, and it scales control rather than describing events." },
         { type: "table", widths: "150px 1fr", cols: ["Net Successes", "Outcome"], rows: [
@@ -175,7 +175,7 @@ const raw: z.input<typeof codexSchema> = {
         { type: "table", widths: "160px 1fr", cols: ["System", "Rule"], rows: [
           ["Hits", "⌊(STR + WIL) ÷ 3⌋. A capacity, not health: how long structure holds under pressure. Not restored mid-fight without intervention."],
           ["Wound trigger", "Damage ≥ current Hits → 1 Wound, Hits reset to the current ceiling, excess is ignored. No attack deals more than one Wound."],
-          ["Wound effects", "−1d6 to all physical actions and −1 movement tier each. Removed from combat at 3 Wounds."],
+          ["Wound effects", "Wound 1: −1d6 to physical (STR/AGI) actions. Wound 2: −1d6 to all actions (so physical is −2d6) and −1 movement tier. Removed from combat at Wound 3."],
           ["Hit degradation", "Each Wound cuts max Hits by 25% (round down). Base 12 → 9 → 6 → out. Hits reset after a Wound, but to a shrinking ceiling."],
           ["Shock Check", "On a Wound, roll WIL vs the triggering attack's net successes. Fail: Shocked (prone, disarmed, forced reposition, or lose your reaction). Fail by 3+: Dropped."],
           ["Recovery", "Stims, treatment, or safe rest restore Hits. Wounds need long-term care and may leave lasting complications."],

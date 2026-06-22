@@ -26,6 +26,16 @@ export function RosterPage() {
     }
   }
 
+  async function duplicate(c: Character) {
+    try {
+      const copy: Character = { ...c, id: newId(), name: `${c.name} (copy)`, updatedAt: undefined };
+      const saved = await save.mutateAsync(copy);
+      navigate(`/characters/${saved.id}/edit`);
+    } catch (err) {
+      toast.error(`Duplicate failed: ${err instanceof Error ? err.message : "unknown error"}`);
+    }
+  }
+
   function requestDelete(id: string) {
     setConfirmDeleteId(id);
   }
@@ -91,6 +101,7 @@ export function RosterPage() {
               <div style={{ display: "flex", gap: "var(--space-3)" }}>
                 <Button size="sm" onClick={() => navigate(`/characters/${c.id}`)}>Open Sheet</Button>
                 <Button size="sm" variant="secondary" onClick={() => navigate(`/characters/${c.id}/edit`)}>Edit</Button>
+                <Button size="sm" variant="ghost" onClick={() => duplicate(c)}>Duplicate</Button>
                 <Button size="sm" variant="ghost" onClick={() => requestDelete(c.id)}>Delete</Button>
               </div>
             </Panel>

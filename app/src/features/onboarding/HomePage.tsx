@@ -70,7 +70,6 @@ export function HomePage() {
               </div>
               <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>
                 NET {outcome.net >= 0 ? `+${outcome.net}` : outcome.net}
-                {outcome.raisesHeat ? " · RAISES HEAT" : ""}
               </div>
             </div>
           )}

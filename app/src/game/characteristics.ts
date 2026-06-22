@@ -41,6 +41,23 @@ export function diceFor(value: number): number {
 
 export type Characteristics = Record<CharAbbr, number>;
 
+/** The body-driven Characteristics. Wounds bite these first. */
+export const PHYSICAL_CHARS: ReadonlySet<CharAbbr> = new Set<CharAbbr>(["STR", "AGI"]);
+
+/**
+ * Dice a roll loses to Wounds, by the governing Characteristic.
+ * Wound 1: −1d6 to physical (STR/AGI). Wound 2: −1d6 to everything (so physical
+ * is −2d6, mental −1d6). Wound 3: out of action. Shared by the sheet and the
+ * resolution roller so the two surfaces never drift.
+ */
+export function woundDicePenalty(wounds: number, abbr: CharAbbr): number {
+  const w = Math.max(0, wounds);
+  let penalty = 0;
+  if (w >= 1 && PHYSICAL_CHARS.has(abbr)) penalty += 1;
+  if (w >= 2) penalty += 1;
+  return penalty;
+}
+
 /** A legal baseline spread (all 12 = 2d6 each). */
 export function baselineCharacteristics(): Characteristics {
   return { INT: 12, WIL: 12, STR: 12, AGI: 12, CHA: 12, TEC: 12 };

@@ -52,8 +52,6 @@ export interface Outcome {
   band: OutcomeBand;
   net: number;
   label: string;
-  /** Whether this result raises Heat (loud results are logged). */
-  raisesHeat: boolean;
 }
 
 const BAND_LABELS: Record<OutcomeBand, string> = {
@@ -64,6 +62,11 @@ const BAND_LABELS: Record<OutcomeBand, string> = {
   critical: "Critical Success",
 };
 
+/**
+ * Resolve a net-success total to its outcome band. Outcome bands do NOT
+ * mechanically raise Heat: Heat is a deliberate GM/story-and-character call
+ * (visibility, violence, Resistance Bands), never auto-derived from a roll.
+ */
 export function outcomeBand(net: number): Outcome {
   let band: OutcomeBand;
   if (net <= -3) band = "catastrophic";
@@ -76,7 +79,5 @@ export function outcomeBand(net: number): Outcome {
     band,
     net,
     label: BAND_LABELS[band],
-    // Catastrophes and loud/critical results draw the Engine's attention.
-    raisesHeat: band === "catastrophic" || band === "critical",
   };
 }

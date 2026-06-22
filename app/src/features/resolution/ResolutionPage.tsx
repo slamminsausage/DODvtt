@@ -1,6 +1,6 @@
 import React from "react";
-import { Panel, Button, Tag, Divider, Stamp, DicePool } from "@/ui";
-import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
+import { Panel, Button, ConfirmButton, Tag, Divider, Stamp, DicePool } from "@/ui";
+import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand, type Outcome } from "@/game/dice";
 import { skillDice } from "@/game/progression";
 import { SKILLS } from "@/content/data";
@@ -58,7 +58,9 @@ export function ResolutionPage() {
   // Untrained: a skill is named but it has fewer than 6 points.
   const untrained = Boolean(skillName) && skillDice(skillPts) === 0;
   const bonusDice = skillName ? skillDice(skillPts) : 0;
-  const pool = Math.max(1, charDice + bonusDice + mods);
+  // Wounds bite the pool by the governing Characteristic (physical hit first).
+  const woundPenalty = pc ? woundDicePenalty(pc.wounds, abbr) : 0;
+  const pool = Math.max(1, charDice + bonusDice + mods - woundPenalty);
   const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
 
   function roll() {
@@ -84,11 +86,18 @@ export function ResolutionPage() {
   }
 
   const selectedLoc = region.selected ? LOCATIONS_BY_ID[region.selected] : null;
-  // Suggested Heat by band: loud/critical and costly results draw the Engine.
-  const suggestedHeat = result ? (result.outcome.band === "catastrophic" ? 2 : result.outcome.band === "success" ? 0 : 1) : 0;
 
   return (
-    <div style={{ maxWidth: "var(--w-content)" }}>
+    <div
+      style={{ maxWidth: "var(--w-content)" }}
+      onKeyDown={(e) => {
+        // Enter rolls from anywhere but the intent textarea (where it means newline).
+        if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "TEXTAREA") {
+          e.preventDefault();
+          roll();
+        }
+      }}
+    >
       <Stamp color="rust" size="sm">Resolution</Stamp>
       <h1 style={{ fontSize: "var(--fs-display-m)", margin: "var(--space-3) 0 var(--space-6)" }}>The Golden Loop</h1>
 
@@ -129,6 +138,7 @@ export function ResolutionPage() {
                 </select>
               </Row>
               {untrained && <Tag variant="warn" size="sm" dot>Untrained · rolls at disadvantage (roll twice, keep worse)</Tag>}
+              {woundPenalty > 0 && <Tag variant="warn" size="sm" dot>Wounded · −{woundPenalty}d6 to the pool</Tag>}
               <Row label="Modifier dice">
                 <Stepperish value={mods} onChange={setMods} min={-5} max={6} label="modifier dice" />
               </Row>
@@ -180,13 +190,19 @@ export function ResolutionPage() {
               <Divider label="Move Systems, Step 5" tone="accent" />
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                 {selectedLoc ? (
-                  <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
-                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "var(--ls-label)", textTransform: "uppercase" }}>
-                      {selectedLoc.name} · Heat {locationHeat(region.heat, selectedLoc.id)}
+                  <>
+                    <div style={{ display: "flex", gap: "var(--space-3)", alignItems: "center", flexWrap: "wrap" }}>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "var(--ls-label)", textTransform: "uppercase" }}>
+                        {selectedLoc.name} · Heat {locationHeat(region.heat, selectedLoc.id)}
+                      </span>
+                      <Button size="sm" variant="secondary" onClick={() => region.bumpHeat(selectedLoc.id, 1)}>+1</Button>
+                      <Button size="sm" variant="secondary" onClick={() => region.bumpHeat(selectedLoc.id, 2)}>+2</Button>
+                      <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, 3)}>+3</Button>
+                    </div>
+                    <span style={{ fontFamily: "var(--font-body)", fontStyle: "italic", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>
+                      Heat is your call, not the roll's — raise it for visible, violent, or replicable acts, or from a Resistance Band.
                     </span>
-                    {suggestedHeat > 0 && <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, suggestedHeat)}>+{suggestedHeat} Heat (suggested)</Button>}
-                    <Button size="sm" variant="secondary" onClick={() => region.bumpHeat(selectedLoc.id, 1)}>+1</Button>
-                  </div>
+                  </>
                 ) : (
                   <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>
                     Select a location on the GM map to push Heat there.
@@ -230,7 +246,7 @@ export function ResolutionPage() {
                     </div>
                   );
                 })}
-                <Button size="sm" variant="ghost" onClick={log.clear}>Clear Log</Button>
+                <ConfirmButton size="sm" variant="ghost" confirmLabel="Confirm clear" onConfirm={log.clear}>Clear Log</ConfirmButton>
               </div>
             )}
           </Panel>

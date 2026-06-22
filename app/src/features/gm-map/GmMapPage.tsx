@@ -1,5 +1,6 @@
 import React from "react";
-import { Panel, Button, Stamp, Tag } from "@/ui";
+import { Panel, Button, ConfirmButton, Stamp, Tag } from "@/ui";
+import { toast } from "@/lib/stores/toastStore";
 import { MapDisc } from "./MapDisc";
 import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
@@ -18,7 +19,7 @@ type Tab = "region" | "battlemap" | "encounter";
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
   const [tab, setTab] = React.useState<Tab>("region");
-  const { heat, selected, selectedRegion, selectedIntrigue, select, selectIntrigue, reset } = useRegionStore();
+  const { heat, selected, selectedRegion, selectedIntrigue, select, selectIntrigue, reset, decayHeat } = useRegionStore();
   const { campaignId } = useActiveCampaign();
   const { online, status } = useCampaignSync(campaignId);
 
@@ -53,7 +54,22 @@ export function GmMapPage() {
             </Panel>
             <TokenControls />
             <PosseLedger />
-            <Button variant="ghost" size="sm" onClick={reset}>Reset Map State</Button>
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+              <Button
+                variant="secondary"
+                size="sm"
+                title="Heat falls −1 at every location, skipping anything at Critical or Intervention."
+                onClick={() => {
+                  const cooled = decayHeat();
+                  toast.ok(cooled > 0 ? `Session closed · Heat fell at ${cooled} location${cooled === 1 ? "" : "s"}.` : "No Heat to decay.");
+                }}
+              >
+                End Session · Heat −1
+              </Button>
+              <ConfirmButton variant="ghost" size="sm" confirmLabel="Confirm reset — wipes all state" onConfirm={reset}>
+                Reset Map State
+              </ConfirmButton>
+            </div>
           </div>
 
           <Panel tone="void" bodyStyle={{ padding: "var(--space-4)" }}>

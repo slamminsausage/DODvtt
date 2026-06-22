@@ -2,9 +2,10 @@ import React from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, Divider } from "@/ui";
 import { CHARACTERISTICS, diceFor, type CharAbbr } from "@/game/characteristics";
+import { rollDie } from "@/game/dice";
 import {
   pointsRemaining, pointsSpent, validatePointBuy, canRaise, canLower,
-  hitsCapacity, movementSquares, totalDice, POINT_BUY_TOTAL, STAT_CREATION_CAP, STAT_MIN,
+  hitsCapacity, movementSquares, totalDice, POINT_BUY_TOTAL, STAT_CREATION_CAP, STAT_MIN, STAT_ABSOLUTE_MAX,
 } from "@/game/pointbuy";
 import {
   skillDice, PROFICIENT_START_POINTS, ADDITIONAL_POINT_POOL, MAX_SKILL_POINTS_AT_CREATION, POINTS_PER_DIE,
@@ -30,6 +31,8 @@ export function BuilderPage() {
 
   const [draft, setDraft] = React.useState<Character | null>(null);
   const [gearForm, setGearForm] = React.useState<{ name: string; category: GearCategory; rating: string; bonus: string }>({ name: "", category: "gear", rating: "", bonus: "" });
+  // Characteristics method: 72-point buy (default) or the codex's chaotic 4d6 roll.
+  const [statMethod, setStatMethod] = React.useState<"pointbuy" | "random">("pointbuy");
 
   // Initialise from: existing record (edit) → template (new from pregen) → blank.
   React.useEffect(() => {
@@ -60,6 +63,20 @@ export function BuilderPage() {
     setDraft((d) => {
       if (!d) return d;
       const next = { ...d.characteristics, [abbr]: d.characteristics[abbr] + delta };
+      return withDerivedStats({ ...d, characteristics: next });
+    });
+  }
+
+  /** One 4d6 stat roll (range 4–24, raw, per the codex's Random Roll method). */
+  const roll4d6 = () => [0, 0, 0, 0].reduce((sum) => sum + rollDie(), 0);
+  function rerollStat(abbr: CharAbbr) {
+    setDraft((d) => d && withDerivedStats({ ...d, characteristics: { ...d.characteristics, [abbr]: roll4d6() } }));
+  }
+  function rollAllStats() {
+    setDraft((d) => {
+      if (!d) return d;
+      const next = { ...d.characteristics };
+      for (const c of CHARACTERISTICS) next[c.abbr] = roll4d6();
       return withDerivedStats({ ...d, characteristics: next });
     });
   }
@@ -137,7 +154,11 @@ export function BuilderPage() {
   }
 
   const nameError = draft.name.trim().length === 0;
-  const canSave = !nameError && remaining >= 0;
+  // Random spreads aren't bound to the 72-point budget; just keep stats in range.
+  const statsInRange = CHARACTERISTICS.every((c) => stats[c.abbr] >= 4 && stats[c.abbr] <= STAT_ABSOLUTE_MAX);
+  const canSave = !nameError && (statMethod === "random" ? statsInRange : remaining >= 0);
+  const raiseOk = (abbr: CharAbbr) => (statMethod === "random" ? stats[abbr] < STAT_ABSOLUTE_MAX : canRaise(stats, abbr));
+  const lowerOk = (abbr: CharAbbr) => (statMethod === "random" ? stats[abbr] > 4 : canLower(stats, abbr));
 
   return (
     <div style={{ maxWidth: "var(--w-content)" }}>
@@ -190,8 +211,15 @@ export function BuilderPage() {
             </div>
           </Panel>
 
-          {/* Point buy */}
-          <Panel tone="dark" title="Characteristics" label={`${POINT_BUY_TOTAL}-Point Buy`}>
+          {/* Characteristics */}
+          <Panel tone="dark" title="Characteristics" label={statMethod === "random" ? "Random · 4d6" : `${POINT_BUY_TOTAL}-Point Buy`}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", marginBottom: "var(--space-4)", flexWrap: "wrap" }}>
+              <div style={{ display: "flex", gap: "var(--space-2)" }}>
+                <Button size="sm" variant={statMethod === "pointbuy" ? "primary" : "secondary"} onClick={() => setStatMethod("pointbuy")}>Point Buy</Button>
+                <Button size="sm" variant={statMethod === "random" ? "primary" : "secondary"} onClick={() => setStatMethod("random")}>Random 4d6</Button>
+              </div>
+              {statMethod === "random" && <Button size="sm" variant="engine" onClick={rollAllStats}>⟳ Roll all (4d6 ×6)</Button>}
+            </div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: "var(--space-4)" }}>
               {CHARACTERISTICS.map((c) => (
                 <div key={c.abbr} style={{ border: "1px solid var(--ink-700)", borderTop: `2px solid ${c.colorVar}`, padding: "var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-2)", alignItems: "center" }}>
@@ -199,22 +227,31 @@ export function BuilderPage() {
                   <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-display-s)", color: "var(--bone-50)", lineHeight: 1 }}>{stats[c.abbr]}</span>
                   <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)" }}>{diceFor(stats[c.abbr])}d6</span>
                   <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
-                    <Stepper label={`Lower ${c.name}`} disabled={!canLower(stats, c.abbr)} onClick={() => setStat(c.abbr, -1)}>−</Stepper>
-                    <Stepper label={`Raise ${c.name}`} disabled={!canRaise(stats, c.abbr)} onClick={() => setStat(c.abbr, +1)}>+</Stepper>
+                    <Stepper label={`Lower ${c.name}`} disabled={!lowerOk(c.abbr)} onClick={() => setStat(c.abbr, -1)}>−</Stepper>
+                    <Stepper label={`Raise ${c.name}`} disabled={!raiseOk(c.abbr)} onClick={() => setStat(c.abbr, +1)}>+</Stepper>
+                    {statMethod === "random" && <Stepper label={`Reroll ${c.name}`} onClick={() => rerollStat(c.abbr)}>⟳</Stepper>}
                   </div>
                 </div>
               ))}
             </div>
             <Divider />
             <div style={{ display: "flex", gap: "var(--space-6)", flexWrap: "wrap", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)" }}>
-              <Stat label="Spent" value={`${pointsSpent(stats)} / ${POINT_BUY_TOTAL}`} />
-              <Stat label="Remaining" value={`${remaining}`} tone={remaining < 0 ? "bad" : remaining > 0 ? "warn" : "ok"} />
+              {statMethod === "pointbuy" ? (
+                <>
+                  <Stat label="Spent" value={`${pointsSpent(stats)} / ${POINT_BUY_TOTAL}`} />
+                  <Stat label="Remaining" value={`${remaining}`} tone={remaining < 0 ? "bad" : remaining > 0 ? "warn" : "ok"} />
+                </>
+              ) : (
+                <Stat label="Total" value={`${pointsSpent(stats)} pts`} />
+              )}
               <Stat label="Total Dice" value={`${totalDice(stats)}d6`} />
               <Stat label="Grit" value={`${hitsCapacity(stats)}`} />
               <Stat label="Move" value={`${movementSquares(stats)} sq`} />
             </div>
             <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
-              Each stat {STAT_MIN}–{STAT_CREATION_CAP} at creation. Baseline 12 = 2d6; every 6 points = 1d6.
+              {statMethod === "random"
+                ? "Random Roll: 4d6 per stat (range 4–24), use the raw score. Reroll a single stat or all six; the 72-point budget doesn't apply."
+                : `Each stat ${STAT_MIN}–${STAT_CREATION_CAP} at creation. Baseline 12 = 2d6; every 6 points = 1d6.`}
             </div>
           </Panel>
 
@@ -325,7 +362,7 @@ export function BuilderPage() {
               {draft.role && <Tag role={draft.role as never} size="sm">{draft.role}</Tag>}
               {draft.lineageId && <Tag variant="neutral" size="sm">{draft.lineageId}</Tag>}
             </div>
-            {!validation.valid && (
+            {statMethod === "pointbuy" && !validation.valid && (
               <ul style={{ margin: `0 0 var(--space-4)`, paddingLeft: "var(--space-5)", color: "var(--signal-amber)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)" }}>
                 {validation.errors.map((e) => <li key={e}>{e}</li>)}
               </ul>

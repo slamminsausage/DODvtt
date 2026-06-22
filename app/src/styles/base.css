@@ -114,3 +114,13 @@ body::after {
   opacity: 0.035;
   mix-blend-mode: overlay;
 }
+
+/* ---- Print: strip app chrome so a sheet prints clean ----
+   Hides the nav bar, grain/brand overlays, and toaster; drops the dark
+   background so the page doesn't flood ink. Content keeps its own colors. */
+@media print {
+  header, .dod-hamburger, .dod-mobile-nav, [aria-label="Notifications"] { display: none !important; }
+  body::after { display: none !important; }
+  body, #root { background: #fff !important; }
+  .dod-main { padding: 0 !important; max-width: none !important; }
+}

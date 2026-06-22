@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { LOCATIONS, LOCATIONS_BY_ID } from "@/content/data/regions";
-import { clampHeat } from "@/game/heat";
+import { clampHeat, heatState } from "@/game/heat";
 import { clampFill } from "@/game/pressure";
 import { regionHeat as deriveRegionHeat, regionPressure as deriveRegionPressure } from "@/game/region";
 import type { MoralProfile } from "@/game/morality";
@@ -71,6 +71,8 @@ interface RegionState {
   setNotesRemote: (r: NotesRemote | null) => void;
   setHeat: (id: string, v: number) => void;
   bumpHeat: (id: string, d: number) => void;
+  /** End-of-session decay: −1 Heat at every location, skipping Critical/Intervention. Returns how many locations cooled. */
+  decayHeat: () => number;
   setPressure: (trackId: string, v: number, total: number) => void;
   bumpPressure: (trackId: string, d: number, total: number) => void;
   reset: () => void;
@@ -137,6 +139,24 @@ export const useRegionStore = create<RegionState>()(
         get().remote?.heat(id, nv);
       },
       bumpHeat: (id, d) => get().setHeat(id, (get().heat[id] ?? 0) + d),
+      decayHeat: () => {
+        const { heat, remote } = get();
+        const next = { ...heat };
+        let cooled = 0;
+        for (const l of LOCATIONS) {
+          const cur = heat[l.id] ?? l.heat;
+          // Heat only falls during absence, and never under Critical/Intervention.
+          const state = heatState(cur).name;
+          if (cur > 0 && state !== "Critical" && state !== "Intervention") {
+            const nv = clampHeat(cur - 1);
+            next[l.id] = nv;
+            remote?.heat(l.id, nv);
+            cooled++;
+          }
+        }
+        if (cooled > 0) set({ heat: next });
+        return cooled;
+      },
       setPressure: (trackId, v, total) => {
         const nv = clampFill(v, total);
         set((s) => ({ pressure: { ...s.pressure, [trackId]: nv } }));
