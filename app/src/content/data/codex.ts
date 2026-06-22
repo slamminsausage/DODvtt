@@ -24,7 +24,6 @@ const raw: z.input<typeof codexSchema> = {
   chapters: [
     {
       id: "loop",
-      num: "01",
       title: "The Golden Loop",
       lede: "How intent enters the system, and how the system answers back.",
       blocks: [
@@ -54,7 +53,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "creation",
-      num: "02",
       title: "Creating a Gunslinger",
       lede: "You are not building a hero. You are selecting a liability.",
       blocks: [
@@ -104,7 +102,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "adjacency",
-      num: "03",
       title: "Adjacent Skills",
       lede: "Competence at the edges of what you know.",
       blocks: [
@@ -115,7 +112,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "perks",
-      num: "04",
       title: "Role Perks",
       lede: "Edges earned by doing the work, and by surviving it.",
       blocks: [
@@ -136,7 +132,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "starting-gear",
-      num: "05",
       title: "Starting Gear & Currency",
       lede: "Functional before it is anything else.",
       blocks: [
@@ -155,7 +150,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "bubbles",
-      num: "06",
       title: "The Bubble System",
       lede: "Progression is visibility. Every bubble is a step toward becoming a Symbol.",
       blocks: [
@@ -186,7 +180,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "combat",
-      num: "07",
       title: "Combat in the Periphery",
       lede: "Force is just advantage carried forward.",
       blocks: [
@@ -225,7 +218,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "heat",
-      num: "08",
       title: "Heat, Pressure & Morality",
       lede: "Heat is systemic attention. Pressure is local failure. Morality is how the region reads you.",
       blocks: [
@@ -255,7 +247,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "debt-system",
-      num: "09",
       title: "Debt, Consequence & Rerolls",
       lede: "Obligation is the only currency that compounds.",
       blocks: [
@@ -269,7 +260,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "gear",
-      num: "10",
       title: "Gear Reference",
       lede: "Functional before it is anything else.",
       blocks: [
@@ -304,7 +294,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "premise",
-      num: "00",
       title: "The Premise",
       section: "lore",
       lede: "The universe is not collapsing. It is calibrated.",
@@ -319,7 +308,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "excess-civilizations",
-      num: "00A",
       title: "The Fall of Excess Civilizations",
       section: "lore",
       lede: "Humanity did not leave because it was dying. It left because it could not stop growing.",
@@ -340,7 +328,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "gunslingers",
-      num: "02",
       title: "Gunslingers & Posses",
       section: "lore",
       lede: "Systems preserve the future. Gunslingers preserve the moment.",
@@ -360,7 +347,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "forces",
-      num: "06",
       title: "The Three Forces",
       section: "lore",
       lede: "Not enemies. Constraints.",
@@ -377,7 +363,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "engine-telemetry",
-      num: "06A",
       title: "How the Engine Sees",
       section: "lore",
       lede: "The Engine does not watch events. It watches what events do to systems.",
@@ -399,7 +384,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "cia-authority",
-      num: "06B",
       title: "The Consensus Interface Authority",
       section: "lore",
       lede: "The Engine was never meant to speak to people. The CIA exists because raw truth breaks confidence.",
@@ -424,7 +408,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "iem-mandate",
-      num: "06C",
       title: "The Interplanetary Enforcement Mandate",
       section: "lore",
       lede: "The IEM is not escalation. It is the end of escalation as a concept.",
@@ -448,7 +431,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "periphery",
-      num: "07",
       title: "Life on the Periphery",
       section: "lore",
       lede: "The Periphery is not a place. It is a status.",
@@ -480,7 +462,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "atlas",
-      num: "09",
       title: "Atlas of The Dry",
       section: "lore",
       lede: "A buffer, built to absorb pressure rather than thrive.",
@@ -582,7 +563,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "annihilation-archive",
-      num: "17",
       title: "Annihilation Archive",
       section: "lore",
       lede: "The archive is mostly negative space.",
@@ -600,7 +580,6 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "field-lexicon",
-      num: "18",
       title: "Field Lexicon",
       section: "lore",
       lede: "System nouns carry weight. Capitalize them when the table should feel the weight.",

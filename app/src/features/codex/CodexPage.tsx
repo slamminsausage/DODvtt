@@ -33,7 +33,7 @@ export function CodexPage() {
                     key={c.id}
                     onClick={() => navigate(`/codex/${c.id}`)}
                     style={{
-                      display: "flex", gap: "var(--space-3)", alignItems: "baseline", textAlign: "left", width: "100%",
+                      display: "flex", alignItems: "baseline", textAlign: "left", width: "100%",
                       padding: "var(--space-2) var(--space-3)",
                       background: on ? "var(--ink-800)" : "transparent",
                       border: "none",
@@ -44,7 +44,6 @@ export function CodexPage() {
                       letterSpacing: "0.04em", fontSize: "var(--fs-body-s)",
                     }}
                   >
-                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: on ? "var(--rust-300)" : "var(--text-faint)" }}>{c.num}</span>
                     {c.title}
                   </button>
                 );
@@ -56,7 +55,7 @@ export function CodexPage() {
 
       <article style={{ maxWidth: "var(--w-prose)", position: "relative" }}>
         <BrandMark size={132} opacity={0.08} style={{ position: "absolute", right: 0, top: 0, pointerEvents: "none" }} />
-        <div className="dod-label" style={{ marginBottom: "var(--space-2)" }}>{active.section === "lore" ? "Lore" : "Mechanics"} · Chapter {active.num}</div>
+        <div className="dod-label" style={{ marginBottom: "var(--space-2)" }}>{active.section === "lore" ? "Lore" : "Mechanics"}</div>
         <h1 style={{ fontSize: "var(--fs-display-m)", marginBottom: "var(--space-3)", position: "relative" }}>{active.title}</h1>
         <p style={{ fontFamily: "var(--font-body)", fontStyle: "italic", fontSize: "var(--fs-title)", color: "var(--bone-300)", marginBottom: "var(--space-7)" }}>
           {active.lede}
