@@ -21,11 +21,21 @@ const BELT = Array.from({ length: 26 }, (_, i) => {
   return { dx: (a - Math.floor(a)) * 30 - 15, dy: (b - Math.floor(b)) * 150 - 75, r: 1.2 + ((a - Math.floor(a)) * 2) };
 });
 
+const MOON_ANGLES = [205, 335, 25, 160, 95, 270, 50, 310];
+/** Decorative moon positions, flattened toward the orbital plane. */
+function moonDots(cx: number, r: number, n: number) {
+  return Array.from({ length: n }, (_, i) => {
+    const ang = (MOON_ANGLES[i % MOON_ANGLES.length] * Math.PI) / 180;
+    const dist = r + 11 + (i % 2) * 6;
+    return { x: cx + Math.cos(ang) * dist, y: ORBIT_Y + Math.sin(ang) * dist * 0.55, mr: 2.6 - (i % 2) * 0.7 };
+  });
+}
+
 function classChip(label: string, value: number | null) {
   return (
     <span style={{ display: "inline-flex", flexDirection: "column", gap: 2 }}>
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", letterSpacing: "var(--ls-label)", textTransform: "uppercase", color: "var(--text-muted)" }}>{label}</span>
-      <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color: value === null ? "var(--text-faint)" : "var(--signal-amber)" }}>{value === null ? "—" : value}</span>
+      <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color: value === null ? "var(--text-faint)" : "var(--signal-amber)" }}>{value === null ? "N/A" : value}</span>
     </span>
   );
 }
@@ -40,7 +50,7 @@ export function HeliosReach() {
   return (
     <div style={{ marginBottom: "var(--space-6)" }}>
       <div className="dod-scroll-x" style={{ border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", background: "var(--ink-void)" }}>
-        <svg viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" style={{ display: "block", minWidth: 560 }} role="group" aria-label="The Helios Reach, ordered star-outward">
+        <svg viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" style={{ display: "block", minWidth: 680 }} role="group" aria-label="The Helios Reach, ordered star-outward">
           <defs>
             <radialGradient id="helios-star" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#fff3d0" />
@@ -55,7 +65,7 @@ export function HeliosReach() {
             <rect x="0" y="0" width={VB_W} height={VB_H} fill="#0a0908" />
             {STARS.map((s, i) => <circle key={i} cx={s.x} cy={s.y} r={0.8} fill="#f4efe4" opacity={s.o} />)}
 
-            {/* Helios, the star — limb at the left edge */}
+            {/* Helios, the star, limb at the left edge */}
             <circle cx={-150} cy={ORBIT_Y} r={330} fill="url(#helios-star)" />
             <text x={150} y={ORBIT_Y - 150} style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: 26, letterSpacing: "0.04em", fill: "#f6d99a" }}>HELIOS</text>
 
@@ -65,12 +75,13 @@ export function HeliosReach() {
             {HELIOS_BODIES.map((b) => {
               const active = b.id === selectedId;
               const hot = b.id === hovered || active;
+              const labelY = ORBIT_Y - (b.belt ? 96 : b.r) - 12 - (b.labelDy ?? 0);
               return (
                 <g
                   key={b.id}
                   role="button"
                   tabIndex={0}
-                  aria-label={`${b.name} — ${b.epithet}`}
+                  aria-label={`${b.name}, ${b.epithet}`}
                   aria-pressed={active}
                   style={{ cursor: "pointer" }}
                   onClick={() => setSelectedId(b.id)}
@@ -81,8 +92,8 @@ export function HeliosReach() {
                   {/* label, angled like a survey chart */}
                   <text
                     x={b.cx - 2}
-                    y={ORBIT_Y - (b.belt ? 96 : b.r) - 12}
-                    transform={`rotate(-28 ${b.cx - 2} ${ORBIT_Y - (b.belt ? 96 : b.r) - 12})`}
+                    y={labelY}
+                    transform={`rotate(-28 ${b.cx - 2} ${labelY})`}
                     style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, letterSpacing: "0.03em", fill: hot ? "#f4efe4" : "#b9ab92", paintOrder: "stroke", stroke: "#0a0908", strokeWidth: 3, strokeLinejoin: "round" }}
                   >
                     {b.name}
@@ -98,9 +109,10 @@ export function HeliosReach() {
                     <>
                       {active && <circle cx={b.cx} cy={ORBIT_Y} r={b.r + 8} fill="none" stroke="#f4efe4" strokeWidth={1.4} strokeDasharray="3 3" opacity={0.9} />}
                       {b.ring && <ellipse cx={b.cx} cy={ORBIT_Y} rx={b.r + 10} ry={b.r * 0.42} fill="none" stroke="#9fc0d8" strokeWidth={2} opacity={0.8} transform={`rotate(-18 ${b.cx} ${ORBIT_Y})`} />}
-                      <circle cx={b.cx} cy={ORBIT_Y} r={b.r} fill={b.fill} stroke="#0a0908" strokeWidth={1.5} />
+                      <circle className={b.id === "eidolon" ? "dod-flicker" : undefined} cx={b.cx} cy={ORBIT_Y} r={b.r} fill={b.fill} stroke="#0a0908" strokeWidth={1.5} />
                       {/* soft terminator shading */}
                       <circle cx={b.cx + b.r * 0.32} cy={ORBIT_Y} r={b.r} fill="#0a0908" opacity={0.22} />
+                      {b.moons ? moonDots(b.cx, b.r, b.moons).map((m, i) => <circle key={i} cx={m.x} cy={m.y} r={m.mr} fill="#d8cdb8" stroke="#0a0908" strokeWidth={0.6} />) : null}
                     </>
                   )}
                 </g>

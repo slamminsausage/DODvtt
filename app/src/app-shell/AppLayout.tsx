@@ -79,7 +79,7 @@ export function AppLayout() {
                 </button>
               </>
             )}
-            {/* Hamburger — mobile only */}
+            {/* Hamburger, mobile only */}
             <button
               className="dod-hamburger"
               onClick={() => setMenuOpen((o) => !o)}

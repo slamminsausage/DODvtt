@@ -89,7 +89,7 @@ export type TerrainShape =
   | { kind: "circle"; cx: number; cy: number; r: number }
   | { kind: "rect"; x: number; y: number; w: number; h: number; transform: string };
 export interface TerrainDef { id: string; name: string; info: string; shape: TerrainShape; label: { x: number; y: number; rot?: number } }
-/** Large "areas of intrigue" — selectable like locations, but information-only
+/** Large "areas of intrigue", selectable like locations, but information-only
  * (no Heat or Pressure). Descriptions distilled from the Codex world entries. */
 export const TERRAIN: TerrainDef[] = [
   { id: "watching-plain", name: "The Watching Plain", info: "Empty terrain where travelers feel watched from all sides and Heat never rises. Even witnessed violence triggers no response. Used to move things through unlogged ground, for a price.", shape: { kind: "rect", x: 532.8, y: 186.31, w: 54.66, h: 29.53, transform: "translate(18.75 -46.09) rotate(4.79)" }, label: { x: 552.58, y: 191.76, rot: 4.83 } },
@@ -109,7 +109,7 @@ type Raw = [id: string, name: string, type: LocationType, region: string, px: nu
 // px,py are native coordinates read directly off the source survey SVG.
 const RAW: Raw[] = [
   ["black-step", "The Black Step", "anomalous", "nhd", 385.92, 74.56, 2, "A seamless slab of dark stone that swallows light and signal. Carvings surface during stellar alignments and fade before anyone can document them."],
-  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "The Dry's first arcology, still powered and self-maintaining. Its population is simply gone — no bodies, no signals — and sound carries impossibly far."],
+  ["white-echo", "White Echo", "settlement", "nhd", 310.6, 110.83, 5, "The Dry's first arcology, still powered and self-maintaining. Its population is simply gone, no bodies, no signals, and sound carries impossibly far."],
   ["spinewatch", "Spinewatch", "settlement", "nhd", 392.02, 143.59, 4, "An unofficial caravan watchtower over a critical northern route. Never empty, never in charge of itself; its crew trades what it sees."],
   ["gunmetal-row", "Gunmetal Row", "disputed", "nhd", 482.54, 95.65, 8, "A black-market caravan city that assembles for trade windows and disperses before it can be mapped. Two decades real, with no stable telemetry signature.", [{ id: "gr-raid", name: "Inspection Sweep", total: 4, filled: 1, caption: "Track fills → Compact seizes the cache; +3 Heat and a severed northern supplier." }]],
   ["cold-scar", "Cold Scar", "settlement", "ntm", 580, 124, 3, "A twelve-kilometer strip that stays permanently, inexplicably cold. Crops fail far more often, and two edge settlements share a water truce that holds only while neither tests it.", [{ id: "cs-truce", name: "Water Agreement Breakdown", total: 4, filled: 0, caption: "Track fills → the unenforceable water truce collapses; both edge settlements move on the same table at once." }]],
@@ -124,12 +124,12 @@ const RAW: Raw[] = [
   ["sunken-array", "The Sunken Array", "technological", "cab", 469.82, 259.55, 7, "A buried sensor field on reserve power, older than any institution that could have built it, still detecting something below the crust. One person can read it, and will not."],
   ["amberline", "Amberline", "dead", "cab", 301.91, 291.61, 2, "An oasis on the old spine between Old Kestrel and Glasswake, powered by a buried grid of scavenged capacitors no one fully understands. When a sector fails, that part of town goes dark until the fault is found by hand. A waypoint for traffic bypassing the New Spine."],
   ["old-kestrel", "Old Kestrel", "dead", "cab", 396.26, 293.48, 5, "The original Kestrel site, half-buried and officially non-viable. It still emits faint system pings. No one goes to find out why."],
-  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "A settlement at the dead end of a transit corridor that has not carried traffic in years. It functions, but everyone here is waiting — and not for the same thing."],
+  ["last-mile", "Last Mile", "dead", "cab", 572.58, 316.14, 3, "A settlement at the dead end of a transit corridor that has not carried traffic in years. It functions, but everyone here is waiting, and not for the same thing."],
   ["the-ledger", "The Ledger", "disputed", "cab", 328.48, 327.27, 6, "A hidden settlement that survives on falsified maintenance data tuned to pass Engine checks without drawing support or scrutiny. The CIA suspects it exists but cannot find it."],
   ["iron-mesa", "Iron Mesa", "settlement", "sab", 387.72, 379.69, 9, "A fortified mining outpost. Officially neutral. Unofficially armed to the teeth. One of the few places Verdant World ships still land.", [{ id: "im-arms", name: "Arms Escalation", total: 8, filled: 4, caption: "Track fills → the Mesa's neutrality ends; it picks a buyer and the Belt arms around it." }]],
   ["horizon-lock", "Horizon Lock", "technological", "cab", 176.42, 282.83, 4, "A sealed terraforming hub, its doors fused shut and its systems still running. No one agrees whether opening it would stabilize the region or doom it, which has blocked every attempt."],
   ["glasswake", "Glasswake", "dead", "cab", 176.42, 396, 3, "A vitrified dead oasis, the sand fused to glass by something nobody recorded. Start of the western dead-line."],
-  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A formation casting a shadow longer and colder than any sun angle allows. Equipment ages faster inside it, yet people shelter there anyway — the cold beats the wind."],
+  ["long-shade", "The Long Shade", "anomalous", "wes", 66.78, 427.83, 1, "A formation casting a shadow longer and colder than any sun angle allows. Equipment ages faster inside it, yet people shelter there anyway, the cold beats the wind."],
   ["pale-loom", "The Pale Loom", "anomalous", "sab", 154.28, 433.32, 2, "A subterranean growth of bone-white fiber that extends and retracts on no observable cycle. Samples decay within hours of extraction, and it offers nothing retrievable."],
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A scrap-built outpost around an intact, sealed orbital cargo pod that simply came down. The speculation about what's inside is the economy, and the Sealed Interest works to keep it shut."],
   ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A canyon of harmonic vibration resembling layered voices that, over days, synchronizes group heart rates. Its high-variance telemetry gives a local noise immunity like the Watching Plain."],
@@ -138,7 +138,7 @@ const RAW: Raw[] = [
   ["relay-7k", "Relay 7-K", "settlement", "ebd", 473.09, 463.42, 8, "A communications relay in the eastern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole badlands acts on lies." }]],
   ["null-point", "Null Point", "disputed", "sdf", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
   ["quiet-vault", "The Quiet Vault", "disputed", "sdd", 214.03, 629.99, 4, "An underground facility rumored to store unfiltered Consensus Engine telemetry. Entry is described as a death sentence. Or worse.", [{ id: "qv-breach", name: "Containment Breach", total: 10, filled: 1, caption: "Track fills → raw telemetry leaks to the surface; the Engine reclassifies the whole Deep Desert as a correction zone." }]],
-  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it — an environment to navigate, not a puzzle to solve."],
+  ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it, an environment to navigate, not a puzzle to solve."],
 ];
 
 /** Condensed dossier detail per location, distilled from the location reference.

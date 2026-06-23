@@ -69,7 +69,7 @@ export function GmMapPage() {
               >
                 End Session · Heat −1
               </Button>
-              <ConfirmButton variant="ghost" size="sm" confirmLabel="Confirm reset — wipes all state" onConfirm={reset}>
+              <ConfirmButton variant="ghost" size="sm" confirmLabel="Confirm reset, wipes all state" onConfirm={reset}>
                 Reset Map State
               </ConfirmButton>
             </div>

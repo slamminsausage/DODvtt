@@ -200,7 +200,7 @@ export function ResolutionPage() {
                       <Button size="sm" variant="danger" onClick={() => region.bumpHeat(selectedLoc.id, 3)}>+3</Button>
                     </div>
                     <span style={{ fontFamily: "var(--font-body)", fontStyle: "italic", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>
-                      Heat is your call, not the roll's — raise it for visible, violent, or replicable acts, or from a Resistance Band.
+                      Heat is your call, not the roll's, raise it for visible, violent, or replicable acts, or from a Resistance Band.
                     </span>
                   </>
                 ) : (

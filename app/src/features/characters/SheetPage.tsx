@@ -64,14 +64,14 @@ function characterToText(pc: Character): string {
     L.push("SKILLS");
     for (const s of trained) {
       const p = pc.skillPoints[s.name] ?? 0;
-      L.push(`  ${s.name} (${s.characteristic}) — ${p} pts${skillDice(p) > 0 ? ` (+${skillDice(p)}d6)` : " (untrained)"}`);
+      L.push(`  ${s.name} (${s.characteristic}), ${p} pts${skillDice(p) > 0 ? ` (+${skillDice(p)}d6)` : " (untrained)"}`);
     }
   }
   const roleBubbles = Object.entries(pc.bubbles).filter(([, n]) => n > 0);
   if (roleBubbles.length) {
     L.push("");
     L.push("ROLES");
-    for (const [role, n] of roleBubbles) L.push(`  ${role} — ${n} bubbles`);
+    for (const [role, n] of roleBubbles) L.push(`  ${role}, ${n} bubbles`);
   }
   if (pc.perks.length) {
     L.push("");
@@ -440,7 +440,7 @@ export function SheetPage() {
                   {[1, 2, 3].map((w) => {
                     const filled = pc.wounds >= w;
                     const label = w === 1 ? "W1 · −1d6 phys" : w === 2 ? "W2 · −1d6 all" : "W3 · MORTAL";
-                    const desc = w === 1 ? "Wound 1 (−1d6 to physical pools)" : w === 2 ? "Wound 2 (−1d6 to all pools; physical now −2d6)" : "Wound 3 (Mortal — out of action)";
+                    const desc = w === 1 ? "Wound 1 (−1d6 to physical pools)" : w === 2 ? "Wound 2 (−1d6 to all pools; physical now −2d6)" : "Wound 3 (Mortal, out of action)";
                     return (
                       <button
                         key={w}

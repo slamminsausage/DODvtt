@@ -33,7 +33,7 @@ function pathFromPublicUrl(url: string | null | undefined): string | null {
 export async function uploadBattlemapImage(campaignId: string, file: File, previousUrl?: string | null): Promise<string> {
   if (!supabase) throw new Error("Cloud sync is not configured.");
   // Validate type and size before touching Storage. The <input accept> is only
-  // a UI hint, so this is the real gate — never trust the client-supplied type
+  // a UI hint, so this is the real gate, never trust the client-supplied type
   // blindly, and never serve attacker-chosen extensions/content-types.
   const ext = ALLOWED_TYPES[file.type];
   if (!ext) throw new Error("Unsupported image type. Use PNG, JPEG, WebP, GIF, or AVIF.");
