@@ -1,6 +1,7 @@
 import React from "react";
 import type { CodexBlock, CalloutTone } from "../schema/codex";
 import { HEAT_ZONES } from "@/game/heat";
+import { HeliosReach } from "@/features/codex/HeliosReach";
 
 /**
  * Block renderer registry. Each Codex block type maps to a renderer here;
@@ -145,6 +146,8 @@ export function renderBlock(block: CodexBlock, key: React.Key): React.ReactNode 
       return <DiceLegend key={key} />;
     case "heatLadder":
       return <HeatLadder key={key} />;
+    case "heliosReach":
+      return <HeliosReach key={key} />;
     default:
       return null;
   }

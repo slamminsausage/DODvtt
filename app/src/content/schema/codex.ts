@@ -34,6 +34,7 @@ export const codexBlockSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("mono"), text: z.string() }),
   z.object({ type: z.literal("diceLegend") }),
   z.object({ type: z.literal("heatLadder") }),
+  z.object({ type: z.literal("heliosReach") }),
 ]);
 export type CodexBlock = z.infer<typeof codexBlockSchema>;
 export type CodexBlockType = CodexBlock["type"];

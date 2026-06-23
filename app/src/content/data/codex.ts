@@ -461,6 +461,21 @@ const raw: z.input<typeof codexSchema> = {
     },
 
     {
+      id: "helios-reach",
+      title: "The Helios Reach",
+      section: "lore",
+      lede: "A map of what is accounted for, not what is true.",
+      blocks: [
+        { type: "p", text: "The Helios Reach is the inhabited volume around the star Helios as the Consensus Interface Authority has chosen to weight it. Every priority value here is a CIA classification, not a Consensus Engine output: the Engine does not rank worlds, it models trajectories and adjusts conditions. The numbers are a human layer placed on top of that math to make it administrable — and therefore contested, periodically revised, and occasionally gamed. Read the table the way the Authority reads it: as a budget, not a judgment." },
+        { type: "p", text: "Select a body to read its file. Ordered star-outward; the two Verdant Pairs bracket the Dry on either side, and the Fracture Ring closes the system past Hyperion." },
+        { type: "heliosReach" },
+        { type: "callout", tone: "cia", label: "Two Axes", text: "Continuity measures how much a world's function matters to the system. Population measures how protected its people are. They were never meant to be the same number. The Engine protects functions; the Authority is the layer that pretends it protects worlds." },
+        { type: "p", text: "The Dry's continuity value is the single most-questioned entry in the table. A poorly terraformed desert buffer should not outrank raw resource extraction. It does, and the Authority has not explained the figure — exactly the shape a settlement gaming its inputs, or a stale number no one revised, would produce. There may be no one behind it at all." },
+        { type: "callout", tone: "heat", label: "Closing Note", text: "The Reach does not collapse. It is administered. Worlds are not condemned; they are de-prioritized. People are not killed; they become inputs the system stops accounting for. The horror is not that someone is doing this — it is that the curtain has nothing behind it. Only math, and the rate at which things are allowed to keep working." },
+      ],
+    },
+
+    {
       id: "atlas",
       title: "Atlas of The Dry",
       section: "lore",
