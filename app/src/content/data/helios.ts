@@ -88,7 +88,7 @@ export const HELIOS_BODIES: HeliosBody[] = [
     population: 3,
     populationCount: "~250,000, though no one is certain anymore.",
     body: [
-      "The Dry was meant to be the fifth garden. It never received the investment, and it became a transit world instead, thousands of oasis settlements connected by caravans and fragile infrastructure, stabilized by the Engine but never elevated by it.",
+      "The Dry was meant to be the fifth garden. It never received the investment, and it became a transit world instead, a dozen oasis settlements connected by caravans and fragile infrastructure, stabilized by the Engine but never elevated by it.",
       "Its history is the throttle in slow motion. Terraforming was pushed harder than the model allowed; intake exceeded capacity; atmospheric draw crept upward. When the numbers stopped fitting, the Dry reported differently, draw smoothed, forecasts padded, overages reclassified. Then the variance crossed a line the Engine could not ignore, and the Dry was flagged not as dangerous but as unreliable, which is worse. What followed was restraint: narrowed transit, flattened budgets, raised thresholds. It failed because the system stopped believing it.",
       "The Dry is the only inhabited place in the Reach that has felt both of the system's mechanisms, throttle and erasure. Most of it was throttled. One node, Old Kestrel, was not.",
     ],
