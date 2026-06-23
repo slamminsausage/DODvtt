@@ -68,7 +68,7 @@ function Node({ loc, heat, selected, hovered, showLabel, onSelect, onHover }: {
 }
 
 /** Area of intrigue (native SVG coords; rendered inside the SVG_TO_VB group).
- * Selectable like a location, but information-only — no Heat or Pressure. */
+ * Selectable like a location, but information-only, no Heat or Pressure. */
 function TerrainFeature({ t, active, onSelect, onHover }: {
   t: (typeof TERRAIN)[number]; active: boolean;
   onSelect: (id: string | null) => void; onHover: (id: string | null) => void;

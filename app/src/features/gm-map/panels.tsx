@@ -168,7 +168,7 @@ export function DetailPanel() {
   if (custom) return <CustomLocationDetail loc={custom} />;
 
   // Guard against a stale persisted id pointing at a location that no longer
-  // exists in the seed data — otherwise the deref below white-screens the tab.
+  // exists in the seed data, otherwise the deref below white-screens the tab.
   if (!selected || !LOCATIONS_BY_ID[selected]) {
     return (
       <div style={{ padding: "28px 18px", textAlign: "center" }}>
@@ -327,7 +327,7 @@ function NotesEditor({ entityId }: { entityId: string }) {
       value={draft}
       rows={5}
       aria-label="Notes"
-      placeholder="Track what happens here — events, deals, deaths, leads…"
+      placeholder="Track what happens here, events, deals, deaths, leads…"
       onFocus={() => { editing.current = true; }}
       onBlur={() => { editing.current = false; setNote(entityId, draft); }}
       onChange={(e) => setDraft(e.target.value)}

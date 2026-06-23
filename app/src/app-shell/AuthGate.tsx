@@ -59,7 +59,7 @@ function SignIn() {
         const { error, needsConfirmation } = await signUp(email, password);
         if (error) setError(error);
         else if (needsConfirmation) setNeedsConfirmation(true);
-        // else: Supabase returned a session — AuthProvider picks it up and
+        // else: Supabase returned a session, AuthProvider picks it up and
         // AuthGate re-renders automatically; no manual state needed.
       } else {
         const { error } = await signIn(email, password);

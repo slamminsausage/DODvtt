@@ -179,7 +179,7 @@ export function useCampaignSync(campaignId: string | null) {
 
     // Pull authoritative state into the stores. Run on first join and again on
     // every reconnect so changes missed while offline are caught up. Each table
-    // is applied independently — a single failed query won't blank other stores.
+    // is applied independently, a single failed query won't blank other stores.
     const hydrate = async () => {
       const [heatRes, pressRes, tokenRes, rollRes, combatRes, bmapRes, customTrackRes, hiddenTrackRes, notesRes] = await Promise.all([
         db.from("map_state").select("location_id,heat").eq("campaign_id", campaignId),

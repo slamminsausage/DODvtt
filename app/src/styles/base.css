@@ -6,7 +6,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-/* Keyboard focus visibility — many controls are custom buttons with no border,
+/* Keyboard focus visibility, many controls are custom buttons with no border,
    so without this keyboard users get no focus cue. Mouse clicks stay clean
    thanks to :focus-visible. */
 :focus-visible {
@@ -14,7 +14,17 @@
   outline-offset: 2px;
 }
 
-/* Skip link — first tab stop jumps keyboard/screen-reader users past the nav. */
+/* Eidolon, the quiet world, a slow, uneasy flicker. Disabled under
+   prefers-reduced-motion by the global rule above. */
+@keyframes dod-flicker {
+  0%, 100% { opacity: 1; }
+  45% { opacity: 0.5; }
+  55% { opacity: 0.72; }
+  72% { opacity: 0.34; }
+}
+.dod-flicker { animation: dod-flicker 4.5s ease-in-out infinite; }
+
+/* Skip link, first tab stop jumps keyboard/screen-reader users past the nav. */
 .dod-skip-link {
   position: absolute;
   left: -9999px;
