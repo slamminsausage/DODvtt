@@ -184,6 +184,6 @@ export const HELIOS_BODIES: HeliosBody[] = [
     ],
     settlements: "Drift (largest freeport); Blackwake (salvager city inside a hollow asteroid); Mercy's End (outlaw port).",
     function: "Mining, salvage, illegal trade, frontier expansion.",
-    cx: 958, r: 0, fill: "#8a7b66", belt: true,
+    cx: 1010, r: 0, fill: "#8a7b66", belt: true,
   },
 ];
