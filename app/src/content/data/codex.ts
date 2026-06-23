@@ -517,6 +517,7 @@ const raw: z.input<typeof codexSchema> = {
           ["The Whisper Dunes", "Sand formations that emit low-frequency vibration and, over days, produce shared dreams with consistent elements. Tracked by an academic network that never meets in person."],
           ["The Pale Loom", "A subterranean growth of bone-white fiber that extends and retracts on no observable cycle. Samples decay within hours. No purpose, no marks, no organized interest."],
           ["Iron Mesa", "A fortified, officially neutral mining outpost, unofficially the most armed site in the belt. The Engine protects its output. The Mesa Extraction Authority is operational, not ideological."],
+          ["Black Tin", "A scrap outpost around an intact, sealed orbital cargo pod that simply came down. The Sealed Interest works to keep it shut, since its mystery is what keeps the town relevant."],
         ] },
 
         { type: "callout", tone: "cia", label: "Eastern Badlands, Fault Canyon", text: "Geological instability scrambles signal fidelity, so the Engine treats the region as probabilistically noisy and weights it lightly." },
@@ -530,7 +531,6 @@ const raw: z.input<typeof codexSchema> = {
         { type: "table", widths: "150px 1fr", cols: ["Location", "What it is, why it matters"], rows: [
           ["The Mirror Flats", "A salt desert that breaks compasses and depth perception past about thirty meters. Guides keep separate routes as advantage; one has been removing competitors' markers for years."],
           ["The Salt Yards", "Evaporated basins and rusting machinery from a failed extraction project where entire crews once vanished. Now off-the-books storage for several groups unaware of each other."],
-          ["Black Tin", "A scrap outpost around an intact, sealed orbital cargo pod that simply came down. The Sealed Interest works to keep it shut, since its mystery is what keeps the town relevant."],
         ] },
 
         { type: "callout", tone: "heat", label: "Southern Deep Desert", text: "The desert here is indifferent to your survival. Sandstorms, uncatalogued fauna, few returns with surplus." },
