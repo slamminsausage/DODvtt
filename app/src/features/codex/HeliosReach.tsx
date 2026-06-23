@@ -2,7 +2,7 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import { HELIOS_BODIES } from "@/content/data/helios";
 
-const VB_W = 1000;
+const VB_W = 1160;
 const VB_H = 380;
 const ORBIT_Y = 200;
 
@@ -50,7 +50,7 @@ export function HeliosReach() {
   return (
     <div style={{ marginBottom: "var(--space-6)" }}>
       <div className="dod-scroll-x" style={{ border: "1px solid var(--ink-700)", borderTop: "2px solid var(--signal-amber-dim)", background: "var(--ink-void)" }}>
-        <svg viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" style={{ display: "block", minWidth: 680 }} role="group" aria-label="The Helios Reach, ordered star-outward">
+        <svg viewBox={`0 0 ${VB_W} ${VB_H}`} width="100%" style={{ display: "block" }} role="group" aria-label="The Helios Reach, ordered star-outward">
           <defs>
             <radialGradient id="helios-star" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stopColor="#fff3d0" />
@@ -67,7 +67,7 @@ export function HeliosReach() {
 
             {/* Helios, the star, limb at the left edge */}
             <circle cx={-150} cy={ORBIT_Y} r={330} fill="url(#helios-star)" />
-            <text x={150} y={ORBIT_Y - 150} style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: 26, letterSpacing: "0.04em", fill: "#f6d99a" }}>HELIOS</text>
+            <text x={150} y={ORBIT_Y - 150} style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: 30, letterSpacing: "0.04em", fill: "#f6d99a" }}>HELIOS</text>
 
             {/* Orbit line */}
             <line x1={120} y1={ORBIT_Y} x2={VB_W} y2={ORBIT_Y} stroke="#5a4a36" strokeWidth={1} />
@@ -89,12 +89,13 @@ export function HeliosReach() {
                   onMouseEnter={() => setHovered(b.id)}
                   onMouseLeave={() => setHovered(null)}
                 >
-                  {/* label, angled like a survey chart */}
+                  {/* label: horizontal + centered for the belt (its name is long), angled like a survey chart otherwise */}
                   <text
-                    x={b.cx - 2}
+                    x={b.belt ? b.cx : b.cx - 2}
                     y={labelY}
-                    transform={`rotate(-28 ${b.cx - 2} ${labelY})`}
-                    style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 15, letterSpacing: "0.03em", fill: hot ? "#f4efe4" : "#b9ab92", paintOrder: "stroke", stroke: "#0a0908", strokeWidth: 3, strokeLinejoin: "round" }}
+                    textAnchor={b.belt ? "middle" : "start"}
+                    transform={b.belt ? undefined : `rotate(-28 ${b.cx - 2} ${labelY})`}
+                    style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 17, letterSpacing: "0.03em", fill: hot ? "#f4efe4" : "#b9ab92", paintOrder: "stroke", stroke: "#0a0908", strokeWidth: 3, strokeLinejoin: "round" }}
                   >
                     {b.name}
                   </text>
