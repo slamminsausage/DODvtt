@@ -1,4 +1,5 @@
 import type { Gear, GearCondition } from "@/content/schema/world";
+import type { CharAbbr } from "./characteristics";
 
 /**
  * Gear rules: turning catalog stat strings into live, mechanical values.
@@ -75,6 +76,52 @@ export function withGearCounters(g: Gear): Gear {
 export function fireWeapon(g: Gear): Gear {
   if (!tracksAmmo(g) || (g.ammo ?? 0) <= 0) return g;
   return { ...g, ammo: (g.ammo ?? 0) - 1 };
+}
+
+/** Spend `n` rounds at once (burst/suppression). Never goes below 0. */
+export function spendAmmo(g: Gear, n: number): Gear {
+  if (!tracksAmmo(g) || n <= 0) return g;
+  return { ...g, ammo: Math.max(0, (g.ammo ?? 0) - n) };
+}
+
+/** A way to attack with a weapon: its ammunition cost and bonus dice. */
+export interface FireMode {
+  name: string;      // "Strike" | "Fire" | "Burst"
+  ammoCost: number;  // rounds spent
+  bonusDice: number; // extra dice this mode grants
+}
+
+/** Is this a melee weapon (no ammunition track)? */
+export function isMelee(g: Gear): boolean {
+  return (g.rating ?? "").trim().toLowerCase() === "melee" || (g.category === "weapon" && !tracksAmmo(g));
+}
+
+/**
+ * Attack modes for a weapon. Melee weapons Strike for no ammo. Ranged weapons
+ * Fire for 1 round; a Burst-trait weapon adds a Burst mode that spends 2 rounds
+ * for +1d6 (Core Rulebook Burst). Detected from the item's trait text.
+ */
+export function weaponFireModes(g: Gear): FireMode[] {
+  if (g.category !== "weapon") return [];
+  if (isMelee(g)) return [{ name: "Strike", ammoCost: 0, bonusDice: 0 }];
+  const modes: FireMode[] = [{ name: "Fire", ammoCost: 1, bonusDice: 0 }];
+  const traits = `${g.bonus ?? ""} ${g.description ?? ""}`;
+  if (/\bBurst\b/i.test(traits) && (g.ammoMax ?? 0) >= 2) {
+    modes.push({ name: "Burst", ammoCost: 2, bonusDice: 1 });
+  }
+  return modes;
+}
+
+/** Whether a mode can be used right now (usable condition + enough ammo). */
+export function canFire(g: Gear, mode: FireMode): boolean {
+  if (!isUsable(g.condition)) return false;
+  if (mode.ammoCost === 0) return true;
+  return (g.ammo ?? 0) >= mode.ammoCost;
+}
+
+/** The Characteristic + Skill a weapon attacks with (melee = STR/Melee). */
+export function weaponAttack(g: Gear): { char: CharAbbr; skill: string } {
+  return isMelee(g) ? { char: "STR", skill: "Melee" } : { char: "AGI", skill: "Firearms" };
 }
 
 /** Reload to full capacity. */

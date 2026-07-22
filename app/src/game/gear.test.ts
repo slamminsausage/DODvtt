@@ -3,6 +3,7 @@ import type { Gear } from "@/content/schema/world";
 import {
   parseLeadingInt, weaponCapacity, usesCount, withGearCounters,
   fireWeapon, reloadWeapon, spendUse, parseBonus, rollContribution,
+  spendAmmo, weaponFireModes, canFire, weaponAttack, isMelee,
 } from "./gear";
 
 const SKILLS = ["Firearms", "Repair", "Engineering", "Deception", "Persuasion", "Intimidation", "Stealth", "Infiltration", "Medicine"];
@@ -112,5 +113,46 @@ describe("roll contribution", () => {
     expect(parseBonus("+1d6", SKILLS)).toEqual({ dice: 1, conditions: [] });
     expect(parseBonus("Required", SKILLS)).toEqual({ dice: 0, conditions: [] });
     expect(parseBonus("+2d6 Stealth / Infiltration", SKILLS).conditions).toEqual(["Stealth", "Infiltration"]);
+  });
+});
+
+describe("fire modes", () => {
+  const pistol = withGearCounters(gear({ category: "weapon", rating: "Medium · 6", bonus: "+1d6", description: "Reliable." }));
+  const smg = withGearCounters(gear({ category: "weapon", rating: "Close · 6", bonus: "+1d6", description: "Burst, Suppressive, Loud." }));
+  const blade = gear({ category: "weapon", rating: "Melee", bonus: "+0" });
+
+  it("gives a single Fire mode to an ordinary firearm", () => {
+    const modes = weaponFireModes(pistol);
+    expect(modes.map((m) => m.name)).toEqual(["Fire"]);
+    expect(modes[0].ammoCost).toBe(1);
+  });
+
+  it("adds a Burst mode (2 rounds, +1d6) to a Burst weapon", () => {
+    const modes = weaponFireModes(smg);
+    expect(modes.map((m) => m.name)).toEqual(["Fire", "Burst"]);
+    const burst = modes.find((m) => m.name === "Burst")!;
+    expect(burst.ammoCost).toBe(2);
+    expect(burst.bonusDice).toBe(1);
+  });
+
+  it("melee weapons Strike for no ammo", () => {
+    expect(isMelee(blade)).toBe(true);
+    const modes = weaponFireModes(blade);
+    expect(modes).toEqual([{ name: "Strike", ammoCost: 0, bonusDice: 0 }]);
+    expect(weaponAttack(blade)).toEqual({ char: "STR", skill: "Melee" });
+    expect(weaponAttack(pistol)).toEqual({ char: "AGI", skill: "Firearms" });
+  });
+
+  it("gates Burst on having enough rounds", () => {
+    const modes = weaponFireModes(smg);
+    const burst = modes.find((m) => m.name === "Burst")!;
+    const low = spendAmmo(smg, 5); // 1 round left
+    expect(low.ammo).toBe(1);
+    expect(canFire(low, burst)).toBe(false);
+    expect(canFire(low, modes[0])).toBe(true); // single fire still ok
+  });
+
+  it("spendAmmo never drops below zero", () => {
+    expect(spendAmmo(pistol, 99).ammo).toBe(0);
   });
 });

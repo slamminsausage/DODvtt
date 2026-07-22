@@ -5,7 +5,11 @@ import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/gam
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
-import { fireWeapon, reloadWeapon, spendUse, tracksAmmo, tracksUses } from "@/game/gear";
+import {
+  reloadWeapon, spendUse, spendAmmo, tracksAmmo, tracksUses,
+  weaponFireModes, canFire, weaponAttack, rollContribution, type FireMode,
+} from "@/game/gear";
+import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
@@ -127,9 +131,19 @@ export function SheetPage() {
   const mortal = pc.wounds >= 3;
 
   /** Roll a pool; untrained skills roll the Characteristic pool at disadvantage.
-   * Wounds subtract dice by the governing Characteristic (physical hit first). */
-  const doRoll = (label: string, baseDice: number, abbr: CharAbbr, disadv = false) => {
-    const dice = Math.max(1, baseDice - woundDicePenalty(pc.wounds, abbr));
+   * Wounds subtract dice by the governing Characteristic (physical hit first).
+   * Primed item effects that match `abbr` add dice and single-use ones are then
+   * spent; a weapon fire also passes extra dice and an ammunition cost. */
+  const doRoll = (
+    label: string,
+    baseDice: number,
+    abbr: CharAbbr,
+    disadv = false,
+    opts?: { extraDice?: number; gearId?: string; ammoCost?: number },
+  ) => {
+    const eff = rollEffectBonus(pc.activeEffects, abbr);
+    const extra = (opts?.extraDice ?? 0) + eff.bonus;
+    const dice = Math.max(1, baseDice + extra - woundDicePenalty(pc.wounds, abbr));
     let values: number[];
     let sux: number;
     let other: number[] | undefined;
@@ -147,12 +161,19 @@ export function SheetPage() {
       sux = scoreSuccesses(values);
     }
 
-    setRoll({ label, dice, baseDice, abbr, values, sux, disadv, other });
+    const effLabel = eff.bonus > 0 ? ` +${eff.bonus}d6 primed` : "";
+    setRoll({ label: label + effLabel, dice, baseDice, abbr, values, sux, disadv, other });
+
+    // Persist spent ammunition and consumed single-use effects in one write.
+    const changes: Partial<Character> = {};
+    if (eff.consumeIds.length) changes.activeEffects = (pc.activeEffects ?? []).filter((e) => !eff.consumeIds.includes(e.id));
+    if (opts?.gearId && opts.ammoCost) changes.gear = pc.gear.map((x) => (x.id === opts.gearId ? spendAmmo(x, opts.ammoCost!) : x));
+    if (Object.keys(changes).length) patch(changes);
 
     // Log to shared roll log so the table sees sheet rolls.
     const outcome = outcomeBand(sux);
     rollLog.add({
-      intent: label,
+      intent: label + effLabel,
       pool: dice,
       values,
       successes: sux,
@@ -160,6 +181,19 @@ export function SheetPage() {
       net: sux,
       band: outcome.band,
       bandLabel: outcome.label,
+    });
+  };
+
+  /** Fire a weapon: roll its attack pool for the chosen mode and spend ammo. */
+  const fireWeaponAttack = (g: Character["gear"][number], mode: FireMode) => {
+    const { char, skill } = weaponAttack(g);
+    const pts = pc.skillPoints[skill] ?? 0;
+    const weaponDice = rollContribution(g, skill, skillNames).dice;
+    const base = diceFor(pc.characteristics[char]) + skillDice(pts) + weaponDice + mode.bonusDice;
+    const disadv = skillDice(pts) === 0;
+    doRoll(`${g.name} · ${mode.name}`, base, char, disadv, {
+      gearId: g.id,
+      ammoCost: mode.ammoCost,
     });
   };
 
@@ -177,21 +211,27 @@ export function SheetPage() {
   const gritMax = hitsCapacity(pc.characteristics);
   const woundCeiling = Math.max(1, Math.floor(gritMax * (1 - 0.25 * pc.wounds)));
   const proficient = ROLE_PACKAGE_BY_NAME[pc.role ?? ""]?.skills ?? [];
+  const skillNames = SKILLS.map((s) => s.name);
 
   const applyGearConsumable = (g: Character["gear"][number]) => {
     const r = applyConsumable(g.name, { grit: Math.min(pc.grit, woundCeiling), ceiling: woundCeiling });
+    const primed = effectFromConsumable(g);
     const spent = spendUse(g);
     const depleted = tracksUses(spent) && (spent.usesRemaining ?? 0) <= 0;
     const left = tracksUses(spent) ? ` (${spent.usesRemaining} left)` : "";
-    setUseMsg(depleted ? `${r.message} Last charge used.` : `${r.message}${left}`);
+    setUseMsg(primed ? `${g.name}: ${primed.label} primed until used.${left}` : (depleted ? `${r.message} Last charge used.` : `${r.message}${left}`));
     const gear = depleted
       ? pc.gear.filter((x) => x.id !== g.id)
       : pc.gear.map((x) => (x.id === g.id ? spent : x));
-    patch({ grit: r.grit, gear });
+    patch({
+      grit: r.grit,
+      gear,
+      ...(primed ? { activeEffects: [...(pc.activeEffects ?? []), primed] } : {}),
+    });
   };
 
-  const fireGear = (gearId: string) =>
-    patch({ gear: pc.gear.map((x) => (x.id === gearId ? fireWeapon(x) : x)) });
+  const clearEffect = (id: string) =>
+    patch({ activeEffects: (pc.activeEffects ?? []).filter((e) => e.id !== id) });
   const reloadGear = (gearId: string) =>
     patch({ gear: pc.gear.map((x) => (x.id === gearId ? reloadWeapon(x) : x)) });
 
@@ -372,7 +412,9 @@ export function SheetPage() {
                         const hasAmmo = tracksAmmo(g);
                         const hasUses = tracksUses(g);
                         const empty = hasAmmo && (g.ammo ?? 0) <= 0;
-                        const isConsumable = g.subtype === "Consumable" || (hasUses && !hasAmmo);
+                        const isWeapon = (g.category ?? "gear") === "weapon";
+                        const isConsumable = !isWeapon && (g.subtype === "Consumable" || hasUses);
+                        const modes = isWeapon ? weaponFireModes(g) : [];
                         return (
                           <div key={g.id} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", justifyContent: "space-between", borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-2)" }}>
                             <div style={{ minWidth: 0, flex: 1 }}>
@@ -382,12 +424,25 @@ export function SheetPage() {
                               </div>
                             </div>
                             <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                              {isWeapon && modes.map((m) => (
+                                <Button
+                                  key={m.name}
+                                  className="dod-print-hide"
+                                  size="sm"
+                                  variant={m.name === "Burst" ? "secondary" : "engine"}
+                                  disabled={mortal || !canFire(g, m)}
+                                  title={m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost} round${m.ammoCost > 1 ? "s" : ""}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
+                                  aria-label={`${m.name} ${g.name}`}
+                                  onClick={() => fireWeaponAttack(g, m)}
+                                >
+                                  {m.name}
+                                </Button>
+                              ))}
                               {hasAmmo && (
                                 <span className="dod-print-hide" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
                                   <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: empty ? "var(--heat-400)" : "var(--signal-amber)", minWidth: 46, textAlign: "right" }}>
                                     ⦿ {g.ammo}/{g.ammoMax}
                                   </span>
-                                  <Button size="sm" variant="secondary" disabled={empty} aria-label={`Fire ${g.name}`} onClick={() => fireGear(g.id)}>Fire</Button>
                                   <Button size="sm" variant="ghost" disabled={(g.ammo ?? 0) >= (g.ammoMax ?? 0)} aria-label={`Reload ${g.name}`} onClick={() => reloadGear(g.id)}>Reload</Button>
                                 </span>
                               )}
@@ -416,6 +471,25 @@ export function SheetPage() {
               })
             )}
           </Panel>
+
+          {(pc.activeEffects ?? []).length > 0 && (
+            <Panel tone="dark" title="Primed Effects" label="Applied to the next matching roll">
+              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                {(pc.activeEffects ?? []).map((e) => (
+                  <div key={e.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
+                    <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>
+                      {e.source}
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", marginLeft: "var(--space-3)" }}>{e.label}</span>
+                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginLeft: "var(--space-3)" }}>
+                        {e.consumeOnUse ? "next roll" : "until cleared"}
+                      </span>
+                    </span>
+                    <Button className="dod-print-hide" size="sm" variant="ghost" aria-label={`Clear ${e.source}`} onClick={() => clearEffect(e.id)}>Clear</Button>
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          )}
 
           {pc.perks.length > 0 && (
             <Panel tone="dark" title="Perks">

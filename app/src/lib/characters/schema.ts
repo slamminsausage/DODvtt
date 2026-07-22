@@ -28,6 +28,16 @@ export const perkSchema = z.object({
 });
 export type Perk = z.infer<typeof perkSchema>;
 
+/** A primed roll buff from a used item (see game/effects.ts). */
+export const activeEffectSchema = z.object({
+  id: z.string(),
+  source: z.string(),
+  bonus: z.number(),
+  chars: z.array(z.enum(["INT", "WIL", "STR", "AGI", "CHA", "TEC"])),
+  consumeOnUse: z.boolean(),
+  label: z.string(),
+});
+
 export const characterSchema = z.object({
   id: z.string(),
   name: z.string().min(1, "Every Gunslinger needs a name."),
@@ -56,6 +66,8 @@ export const characterSchema = z.object({
   additionalSkills: z.array(z.string()).default([]),
   gear: z.array(gearSchema).default([]),
   perks: z.array(perkSchema).default([]),
+  /** Primed roll buffs from used items; applied to matching rolls, then spent. */
+  activeEffects: z.array(activeEffectSchema).default([]),
   notes: z.string().default(""),
   updatedAt: z.string().optional(),
 });
@@ -91,6 +103,7 @@ export function blankCharacter(): Character {
     additionalSkills: [],
     gear: startingGearFor(role),
     perks: [],
+    activeEffects: [],
     notes: "",
   };
 }

@@ -998,7 +998,16 @@ Character
     wound: 0..3
   perks: { primary: [...up to 3], secondary: [...up to 3] }   # by supported slots
   mutations: [ {role, tier: minor|major, name} ]              # permanent
-  gear: [ { name, category, condition: F|W|D|B, durability?, capacity?, traits[] } ]
+  gear: [ {
+    name, category, condition: F|W|D|B, bonus?,
+    ammo?, ammoMax?,        # weapons: rounds loaded / capacity (1 attack spends 1)
+    usesRemaining?,         # supplies: charges left (rations, doses)
+  } ]
+  activeEffects: [ {        # primed roll buffs from used items
+    source, bonus,          # e.g. +1 die
+    chars: [WIL|INT|...],   # which governing Characteristics it applies to
+    consumeOnUse,           # true = spent by next matching roll; false = scene-long
+  } ]
   currency: { SU, VC }
   pools:                                         # shared, Posse-level
     debt_tokens: 0..5
@@ -1030,6 +1039,10 @@ NPC
 - **Movement** = `6 + 2 * floor((AGI - 12) / 6)` for AGI > 12, then penalties
 - **Combat critical damage** at +N Net (N≥3): base N + cumulative tier bonuses (3rd-5th +1 each, 6th-8th +2, 9th-11th +3...). Quick: +3→4, +6→11, +9→21.
 - **Characteristic → dice** = `floor(score / 6)`; **Skill → dice** = `floor(points / 6)` (0 if <6).
+
+### Firing weapons & primed effects
+- **Fire modes:** melee weapons **Strike** (0 ammo). Ranged weapons **Fire** (1 round). A **Burst**-trait weapon adds **Burst** (2 rounds, **+1d6**), available only with ≥2 rounds loaded. Firing rolls the attack pool (Characteristic + weapon skill + weapon dice + mode bonus) and spends the mode's rounds.
+- **Primed effects:** using a buff consumable parses its bonus text into an active effect (e.g. "+1d6 to one WIL-based roll" → +1 die on WIL rolls). It applies to the next matching roll and, if single-use, clears once spent; "for one scene" makes it persist until cleared. `physical` → STR+AGI, `mental` → INT+WIL.
 
 ---
 
