@@ -5,3 +5,4 @@ export * from "./characteristics";
 export * from "./region";
 export * from "./pressure";
 export * from "./pointbuy";
+export * from "./gear";

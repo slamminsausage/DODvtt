@@ -22,6 +22,10 @@ This document covers the **mechanics** the VTT must implement. Setting, lore, an
 14. [Opposition & NPCs](#14-opposition--npcs)
 15. [The Signature Loadout (Perks & Mutations)](#15-the-signature-loadout-perks--mutations)
 16. [Character Sheet Data Model](#16-character-sheet-data-model)
+17. [Travelling the Dry](#17-travelling-the-dry)
+18. [Running the Game (GM)](#18-running-the-game-gm)
+19. [Settlements, Factions & Campaign State](#19-settlements-factions--campaign-state)
+20. [Powers of the Reach](#20-powers-of-the-reach)
 
 ---
 
@@ -1030,3 +1034,211 @@ NPC
 ---
 
 *Compiled from the Dead Orbit Decay Core Rulebook. This reference covers the mechanical systems; the setting chapters (Welcome to the Reach, Lineages lore, The Helios Reach, Powers of the Reach, The Dry, Atlas of the Dry, Kestrel Oasis) and GM guidance (Running Dead Orbit Decay, Settlements & Campaign State, Travelling the Dry) remain in the rulebook and `lore.md` for narrative content.*
+
+---
+
+## 17. Travelling the Dry
+
+*Pages 127-137.* Travel is resolved in **Legs**, not one journey roll. A leg completes unless something meaningfully resists it (then use the Golden Loop).
+
+### Route → Legs
+Count **Standard Spans** (intervals between adjacent route nodes), then convert by route type.
+
+**Spans by map distance:** within one location = 0 · adjacent node = 1 · substantial part of a region = 2 · most of a region = 3 · edge-to-edge of a region = 4 · each further full region = +4.
+
+| Route type | Legs | Meaning |
+|---|---|---|
+| Maintained | 1 per span | Direct, serviced, legible. |
+| Caravan | 1 per span | Used but unreliable support. |
+| Abandoned | spans × 1.5 (round up) | Broken infrastructure, detours. |
+| Open Wilds | spans × 2 | No intended stops. |
+| Anomalous | spans × 2 | Wilds calc; navigation may add legs. |
+
+**Legs per travel day:** on foot/heavy/slow = 1 · ordinary mounts/vehicles = 2 · fast vehicle on clear terrain = 3 · severe/hostile/anomalous = ~1 regardless of Speed. *Careful pace:* -1 leg/day (min 1), +1d6 first hazard-detection roll. *Forced pace:* +1 leg, then Endurance/strain tests.
+
+### The Leg procedure
+1. Confirm route type, conditions, pace, who is prepared.
+2. Roll **Route Risk** (or choose a fiction-demanded challenge).
+3. If a challenge occurs, generate/choose from the D66 table.
+4. Resolve only the uncertain, consequential resistance via the Golden Loop.
+5. **Spend 1 vehicle Range and 1 mount supply per completed leg;** apply time/consequences.
+6. Reach the endpoint, an altered position, or a discovery.
+7. Continue, enter the location, or make a Field Camp.
+
+### Route Risk (per leg)
+| Route | Challenge occurs on 1d6 |
+|---|---|
+| Maintained | 1 |
+| Caravan | 1-2 |
+| Abandoned | 1-3 |
+| Open Wilds | 1-4 |
+| Anomalous | always (no roll) |
+
+A Hot/Critical region, active search, or travel-affecting Pressure widens the range by 1 (max 1-5). Only one ordinary random challenge per leg.
+
+### General Challenge Generator (D66)
+Roll two d6 in order: first die = family, second = prompt. The result is a **situation**, not an automatic Skill check.
+
+| Roll | Family | Challenge |
+|---|---|---|
+| 11 | Environment | A weather front arrives earlier/faster/stronger than expected. |
+| 12 | Environment | Temperature, air pressure, or atmospheric stability shifts sharply. |
+| 13 | Environment | Dust/ash/salt/static/glare degrades sight, signals, instruments. |
+| 14 | Environment | The ground shifts, collapses, floods, fractures, or becomes unsafe. |
+| 15 | Environment | Exposure threatens gear, cargo, mounts, or an injured traveler. |
+| 16 | Environment | Roll the region table; make it an environmental hazard. |
+| 21 | Navigation | A route marker is missing, altered, duplicated, or false. |
+| 22 | Navigation | The route divides: slower safe line vs faster dangerous line. |
+| 23 | Navigation | Map, telemetry, and terrain disagree about the Posse's position. |
+| 24 | Navigation | An obstruction forces a detour (+1 leg unless overcome). |
+| 25 | Navigation | Tracks/signals suggest pursuit, bait, or an unlisted route. |
+| 26 | Navigation | Roll the region table; distort/complicate navigation. |
+| 31 | Infrastructure | A service point/well/charger/station is dry, dead, locked, or occupied. |
+| 32 | Infrastructure | A bridge/pylon/rail/roadway/lift has partially failed. |
+| 33 | Infrastructure | An automated system/toll/gate refuses passage or demands proof. |
+| 34 | Infrastructure | A failing system can be repaired/bypassed/stripped before it worsens. |
+| 35 | Infrastructure | Useful infrastructure/salvage present, but reaching it is hazardous. |
+| 36 | Infrastructure | Roll the region table; express through local infrastructure. |
+| 41 | People | Stranded travelers need help, trade, transport, care, or silence. |
+| 42 | People | A patrol/inspection/toll crew wants identification or compliance. |
+| 43 | People | A rival caravan/claimant competes for passage, shelter, salvage, water. |
+| 44 | People | Refugees/pilgrims/workers move through the route under pressure. |
+| 45 | People | Raiders/armed scouts/handled predators/hostile claimants test the Posse. |
+| 46 | People | Roll the region table; define local customs, fears, or motives. |
+| 51 | Resource | Fuel/water/feed/medicine is leaking, spoiled, or short. |
+| 52 | Resource | Cargo shifts, overload becomes dangerous, a burden must be redistributed. |
+| 53 | Resource | A vehicle/mount/traveler develops a repair/treatment/rest need. |
+| 54 | Resource | A cache/salvage field is available but claimed, unstable, or hard to recover. |
+| 55 | Resource | Resupply/service appears at a cost in currency, time, labor, or obligation. |
+| 56 | Resource | Roll the region table; make its result a scarce/valuable resource. |
+| 61 | Discovery | An abandoned camp/wreck preserves evidence of an unresolved event. |
+| 62 | Discovery | A hidden route/shortcut/protected camp becomes visible. |
+| 63 | Discovery | A sealed machine/facility/buried installation can be approached or ignored. |
+| 64 | Discovery | Signs of an unlisted settlement, mobile camp, or concealed traffic. |
+| 65 | Discovery | Roll the region table; treat the result as a discovery. |
+| 66 | Discovery | Roll Hidden & Disputed Places, or reveal a major unknown anomaly. |
+
+### Resources & delay
+| Resource | Spent when |
+|---|---|
+| Vehicle Range | 1 per completed leg (+1 for severe terrain/tow/overload/pursuit). |
+| Mount supply | 1 feed+water per mount per leg (unless foraged). |
+| Personal provisions | 1 day per traveler at the end of each travel day, regardless of legs. |
+| Delay | A full day waiting/repairing/hiding spends provisions + mount supply. |
+
+A traveler ending a day without provisions becomes **Fatigued** (STR/WIL -1d6, no Grit rest; then Endurance/Survival vs Regulated 3d6 each day or take a Wound). A vehicle at 0 Range may be pushed one extra leg (drops one condition state + guaranteed mechanical challenge; a Damaged vehicle cannot be pushed).
+
+---
+
+## 18. Running the Game (GM)
+
+*Pages 138-148.* Prepare **problems, not plots.** Present a place under pressure, ask what the Posse does, resolve honest resistance, continue from what changed.
+
+### The one-page situation
+Immediate need · Why now · Without intervention · Interested parties (2-4) · What each wants · Assets & limits · Place & route · Pressure (one 4/6-segment track if already worsening) · Heat & evidence · Reward · Opening decision.
+
+**Prepare** what is happening / what each party wants / what each can risk / what worsens with time / what several approaches could affect / likely costs. **Do not pre-decide** which clue comes first, who is correct, which faction to support, which scene is next, which Skill solves it, or whether the Posse succeeds.
+
+### Minimum useful notes
+| Subject | Notes |
+|---|---|
+| NPC | Want, fear, leverage, limit, one visible behavior. |
+| Faction | Goal, assets, method, limit, cheapest next move. |
+| Settlement | Essential function, dependent resource, internal division, failure state. |
+| Route/installation | What it provides, who depends on it, who controls access, failure effect. |
+
+### Missions & contracts
+| Mission frame | Central question |
+|---|---|
+| Contract work | What is purchased, who defines completion, which costs are excluded? |
+| Settlement crisis | What function is failing, who is hit first, who benefits from failure? |
+| Escort/caravan | What must arrive, what route, who wants it delayed/taxed/stopped? |
+| Investigation | What happened, what evidence survived, who can act on the truth? |
+| Retrieval | Who claims the target, and what changed since it was lost? |
+| Arbitration | What can each side accept, and what happens with no agreement? |
+| Exploration | What is unknown, what makes reaching it costly, who cares once found? |
+| Player objective | What does the Posse want badly enough to spend on? |
+
+### Reward scale (starting points, mostly in survival value)
+| Contract scale | Typical total | Common additions |
+|---|---|---|
+| Small local work | 50-150 SU | Days of food/water, fuel, lodging, ammo, a basic repair. |
+| Serious settlement work | 200-600 SU | Scarce parts, medicine, workshop access, credentials, a contact, Local Heat mitigation. |
+| Regional operation | 800-2,500 SU | Vehicle service, weaponry, route rights, controlled access, faction backing, salvage share. |
+| Campaign-defining | 3,000+ SU or a major asset | Ownership, water/production rights, transport, office, settlement authority, alliance. |
+
+State which expenses are covered; a fee is not profit if the Posse must buy its own water/fuel/ammo/repairs.
+
+### Running a scene / choosing resistance
+Frame place-people-problem-danger → ask what the Posse does (intent + approach before Skill) → decide if anything uncertain+consequential resists → declare opposition and the consequence at risk → resolve, protecting the outcome band → move every system that changed → continue.
+
+| Source of resistance | Use |
+|---|---|
+| A person actively resisting | Their Characteristic+Skill pool, a role pool, or the scene's NPC tier. |
+| Infrastructure/automation/hazard | System ladder: Simple 1d6 / Managed 2d6 / Regulated 3d6 / Critical 4d6+. |
+| Cover / physical obstruction | Circumstance opposition. |
+| Range/movement/visibility/injury/poor tools | A concrete acting-pool modifier. |
+| Armor / structural protection | Damage reduction after a hit. |
+| Impossible scale / missing permission | No roll; change approach, tools, access, or situation first. |
+
+Do not raise resistance merely because a plan is clever or the stakes are high. Danger is not balanced around the Posse, but must be **communicated** so preparation/negotiation/retreat/violence are knowing choices.
+
+---
+
+## 19. Settlements, Factions & Campaign State
+
+*Pages 161-171.* Track the map only where it makes the next decision legible.
+
+### Settlement profile
+Name & region (with its Local + Regional Heat) · Purpose · Scale · ~3 Essential systems · Exports/leverage · Dependencies · Governance · Doctrine (Dominant/Tolerated/Rejected) · Campaign state (Heat, Pressure, evidence, searches, restrictions) · Factions & people · Immediate need · Without intervention.
+
+| Scale | Ordinary reach |
+|---|---|
+| Outpost | One task/route function; a serious failure may end it. |
+| Hamlet | Small community, few specialists, little redundancy. |
+| Town | Several services/factions; absorbs local loss, not a regional break. |
+| City | Multiple districts, institutions, competing power centers. |
+| Regional Hub | Its condition changes routes/production/survival beyond itself (Kestrel-scale). |
+
+**Essential systems** (pick ~3; these become Pressure Tracks/rewards/vulnerabilities): Water · Food production · Power · Shelter & atmosphere · Medicine · Transport · Communication · Security · Waste & reclamation · Trade access.
+
+**Mission improvements change facts directly:** restored clinic → local Wound treatment; reliable well → water at price, scarcity track closes; working workshop → gear/vehicle repair; secured route → hazard/hostile control removed; comms relay → info moves farther; public agreement → factions accept a boundary.
+
+### Faction profile
+Name & scale · Goal · Immediate objective · Resources · Methods (and evidence left) · Limit · Leadership · Relationships · Current position · Likely next move.
+
+| Faction scale | Plausible reach |
+|---|---|
+| Local | One district/settlement/crew/route stop. |
+| Regional | Several settlements/routes/markets in one region. |
+| Planetary | Influence across The Dry (still needs routes, agents, time). |
+| Reach-wide | Across worlds and major institutions (not perfect knowledge). |
+
+**Relationships** (may differ by subject): Allied · Cooperative · Transactional · Suspicious · Hostile · Open Conflict. Use a faction's *Likely next move* as a forecast, not an automatic turn.
+
+### Influence, followers, assets
+- **Influence** is recorded as *specific standing* per community, not one score (trusted by pump crews; blamed by merchants; feared by raiders; unidentified by the Authority - all at once). Gives permission or a +1d6 circumstance bonus only when directly relevant.
+- **Followers/hired crews** use NPC profiles (Ch.12) - motives, Wounds, Reactions, Breaking Points, and the ability to leave; not permanent bonus dice. Record why they follow, what they provide, what the Posse must provide, their limit, and what breaks the arrangement.
+- **Assets** (safe house, workshop, vehicle/caravan share, water claim, business, route/salvage rights, office) each carry a benefit **and** an obligation, and give enemies something stationary to threaten.
+
+---
+
+## 20. Powers of the Reach
+
+*Pages 200-213 (narrative detail in `lore.md`).* The institutional constraints the campaign operates under. They are not enemies to defeat but the ceiling that Heat escalates toward (see §11 Intervention).
+
+| Power | Mechanical role in play |
+|---|---|
+| **Consensus Engine** | Sets survival limits and priority. The ultimate arbiter of what and who a region "can afford." Rarely acts directly; encountered through restricted options and disappeared futures. |
+| **Consensus Interface Authority (CIA)** | Interprets, delays, and reframes outcomes. The visible bureaucratic face: checkpoints, advisories, procedure. Governs how Heat becomes response. |
+| **Interplanetary Enforcement Mandate (IEM)** | Defines the termination ceiling. Appears at **Intervention** Heat (20+): direct containment, autonomy collapse, objective shifts to ending propagation risk. |
+| **The Authority** | On-the-ground governance/enforcement beneath Consensus. Local law, patrols, dispute enforcement. |
+| **Orbital Denial Network** | Controls movement and access above The Dry; a reason off-world escape/support is not freely available. |
+| **The Annihilation Archive** | The whispered ultimate sanction (see `lore.md`): the record of what the system has chosen to end. |
+| **The Maintained** | **Not a lineage.** Machine-persons/collectives who keep infrastructure alive; may be NPCs with Grit+Wounds or Hull+condition (see §14). Motives center on preservation, assigned work, or recognized personhood. |
+
+Regional **Doctrine** (Dominant / Tolerated / Rejected) is how these constraints express as local values, adjusting witnesses, cooperation, and consequences without a morality calculation after every roll.
+
+---
+
+*Reference compiled from the Dead Orbit Decay Core Rulebook. Mechanics sections (1-16) are for VTT implementation; GM/world sections (17-20) support running and content-authoring. Narrative lore lives in `lore.md` and the `guidelines/` lore cards.*

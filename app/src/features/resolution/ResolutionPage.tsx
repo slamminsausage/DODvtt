@@ -3,8 +3,9 @@ import { Panel, Button, ConfirmButton, Tag, Divider, Stamp, DicePool } from "@/u
 import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand, type Outcome } from "@/game/dice";
 import { skillDice } from "@/game/progression";
+import { rollContribution, fireWeapon, tracksAmmo } from "@/game/gear";
 import { SKILLS } from "@/content/data";
-import { useCharacters } from "@/lib/characters/hooks";
+import { useCharacters, useSaveCharacter } from "@/lib/characters/hooks";
 import { useRegionStore, locationHeat } from "@/lib/stores/regionStore";
 import { LOCATIONS_BY_ID } from "@/content/data/regions";
 import { useRollLog } from "@/lib/stores/rollLog";
@@ -27,6 +28,7 @@ const SYSTEM_TIERS = [
  */
 export function ResolutionPage() {
   const { data: characters = [] } = useCharacters();
+  const saveCharacter = useSaveCharacter();
   const region = useRegionStore();
   const log = useRollLog();
   const { campaignId } = useActiveCampaign();
@@ -43,6 +45,8 @@ export function ResolutionPage() {
   const [charId, setCharId] = React.useState("");
   const [abbr, setAbbr] = React.useState<CharAbbr>("AGI");
   const [skillName, setSkillName] = React.useState("");
+  const [gearId, setGearId] = React.useState("");
+  const [spendAmmo, setSpendAmmo] = React.useState(true);
   const [mods, setMods] = React.useState(0);
   const [tierIdx, setTierIdx] = React.useState(1);
   const [oppMods, setOppMods] = React.useState(0);
@@ -60,7 +64,20 @@ export function ResolutionPage() {
   const bonusDice = skillName ? skillDice(skillPts) : 0;
   // Wounds bite the pool by the governing Characteristic (physical hit first).
   const woundPenalty = pc ? woundDicePenalty(pc.wounds, abbr) : 0;
-  const pool = Math.max(1, charDice + bonusDice + mods - woundPenalty);
+
+  // Equipped gear: weapons and tools that can add dice when actually used.
+  const skillNames = React.useMemo(() => SKILLS.map((s) => s.name), []);
+  const usableGear = React.useMemo(
+    () => (pc?.gear ?? []).filter((g) => (g.category ?? "gear") !== "armor"),
+    [pc],
+  );
+  const selectedGear = usableGear.find((g) => g.id === gearId);
+  const gearContribution = selectedGear ? rollContribution(selectedGear, skillName || undefined, skillNames) : null;
+  const gearDice = gearContribution?.dice ?? 0;
+  const weaponEmpty = Boolean(selectedGear && tracksAmmo(selectedGear) && (selectedGear.ammo ?? 0) <= 0);
+  const willSpendAmmo = Boolean(selectedGear && tracksAmmo(selectedGear) && spendAmmo && !weaponEmpty);
+
+  const pool = Math.max(1, charDice + bonusDice + gearDice + mods - woundPenalty);
   const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
 
   function roll() {
@@ -79,8 +96,16 @@ export function ResolutionPage() {
     const net = sux - oppSux;
     const outcome = outcomeBand(net);
     setResult({ values: chosen, otherValues, sux, oppValues, oppSux, outcome, disadv: untrained });
+
+    // Spend a round when firing a tracked weapon, and persist to the sheet.
+    if (pc && selectedGear && willSpendAmmo) {
+      const gear = pc.gear.map((x) => (x.id === selectedGear.id ? fireWeapon(x) : x));
+      saveCharacter.mutate({ ...pc, gear });
+    }
+
+    const gearNote = selectedGear && gearDice > 0 ? ` · ${selectedGear.name} +${gearDice}d6` : "";
     log.add({
-      intent: intent.trim() || `${skillName || abbr} action`,
+      intent: (intent.trim() || `${skillName || abbr} action`) + gearNote,
       pool, values: chosen, successes: sux, difficulty: oppSux, net, band: outcome.band, bandLabel: outcome.label,
     });
   }
@@ -118,7 +143,7 @@ export function ResolutionPage() {
           <Panel tone="dark" title="Build Pools" label="Step 2">
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
               <Row label="Gunslinger">
-                <select value={charId} onChange={(e) => setCharId(e.target.value)} style={selectStyle}>
+                <select value={charId} onChange={(e) => { setCharId(e.target.value); setGearId(""); }} style={selectStyle}>
                   <option value="">none (baseline 12)</option>
                   {characters.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </select>
@@ -139,6 +164,36 @@ export function ResolutionPage() {
               </Row>
               {untrained && <Tag variant="warn" size="sm" dot>Untrained · rolls at disadvantage (roll twice, keep worse)</Tag>}
               {woundPenalty > 0 && <Tag variant="warn" size="sm" dot>Wounded · −{woundPenalty}d6 to the pool</Tag>}
+              {pc && usableGear.length > 0 && (
+                <Row label="Weapon / Tool">
+                  <select value={gearId} onChange={(e) => setGearId(e.target.value)} style={selectStyle}>
+                    <option value="">none</option>
+                    {usableGear.map((g) => {
+                      const c = rollContribution(g, skillName || undefined, skillNames);
+                      const ammo = tracksAmmo(g) ? ` [${g.ammo}/${g.ammoMax}]` : "";
+                      const tag = c.unusable ? "unusable" : c.applies ? `+${c.dice}d6` : c.conditional ? `+${parseInt(g.bonus ?? "0") || 0}d6 if ${c.conditions.join("/")}` : "+0";
+                      return <option key={g.id} value={g.id}>{g.name}{ammo} · {tag}</option>;
+                    })}
+                  </select>
+                </Row>
+              )}
+              {selectedGear && (
+                <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", alignItems: "center" }}>
+                  {gearContribution?.unusable && <Tag variant="danger" size="sm" dot>{selectedGear.name} is {selectedGear.condition} · adds nothing</Tag>}
+                  {!gearContribution?.unusable && gearDice > 0 && <Tag variant="ok" size="sm" dot>{selectedGear.name} · +{gearDice}d6{selectedGear.condition === "Worn" ? " (Worn −1d6)" : ""}</Tag>}
+                  {!gearContribution?.unusable && gearContribution && gearContribution.conditional && !gearContribution.applies && (
+                    <Tag variant="warn" size="sm" dot>Applies only with {gearContribution.conditions.join(" / ")}</Tag>
+                  )}
+                  {tracksAmmo(selectedGear) && (
+                    weaponEmpty
+                      ? <Tag variant="danger" size="sm" dot>Empty · reload on the sheet</Tag>
+                      : <label style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", cursor: "pointer" }}>
+                          <input type="checkbox" checked={spendAmmo} onChange={(e) => setSpendAmmo(e.target.checked)} />
+                          Spend 1 round on roll ({selectedGear.ammo}/{selectedGear.ammoMax})
+                        </label>
+                  )}
+                </div>
+              )}
               <Row label="Modifier dice">
                 <Stepperish value={mods} onChange={setMods} min={-5} max={6} label="modifier dice" />
               </Row>

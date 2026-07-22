@@ -5,6 +5,7 @@ import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/gam
 import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
+import { fireWeapon, reloadWeapon, spendUse, tracksAmmo, tracksUses } from "@/game/gear";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
@@ -81,7 +82,10 @@ function characterToText(pc: Character): string {
   if (pc.gear.length) {
     L.push("");
     L.push("GEAR");
-    for (const g of pc.gear) L.push(`  ${g.name}${g.rating ? ` [${g.rating}]` : ""}${g.bonus ? ` ${g.bonus}` : ""} · ${g.condition}`);
+    for (const g of pc.gear) {
+      const counter = g.ammoMax != null ? ` ammo ${g.ammo}/${g.ammoMax}` : g.usesRemaining != null ? ` ${g.usesRemaining} use(s)` : "";
+      L.push(`  ${g.name}${g.rating ? ` [${g.rating}]` : ""}${g.bonus ? ` ${g.bonus}` : ""}${counter} · ${g.condition}`);
+    }
   }
   L.push("");
   L.push(`Credits ${pc.credits} VC · Scrap ${pc.scrap} SU`);
@@ -176,10 +180,20 @@ export function SheetPage() {
 
   const applyGearConsumable = (g: Character["gear"][number]) => {
     const r = applyConsumable(g.name, { grit: Math.min(pc.grit, woundCeiling), ceiling: woundCeiling });
-    setUseMsg(r.message);
-    const gear = g.uses === "1" ? pc.gear.filter((x) => x.id !== g.id) : pc.gear;
+    const spent = spendUse(g);
+    const depleted = tracksUses(spent) && (spent.usesRemaining ?? 0) <= 0;
+    const left = tracksUses(spent) ? ` (${spent.usesRemaining} left)` : "";
+    setUseMsg(depleted ? `${r.message} Last charge used.` : `${r.message}${left}`);
+    const gear = depleted
+      ? pc.gear.filter((x) => x.id !== g.id)
+      : pc.gear.map((x) => (x.id === g.id ? spent : x));
     patch({ grit: r.grit, gear });
   };
+
+  const fireGear = (gearId: string) =>
+    patch({ gear: pc.gear.map((x) => (x.id === gearId ? fireWeapon(x) : x)) });
+  const reloadGear = (gearId: string) =>
+    patch({ gear: pc.gear.map((x) => (x.id === gearId ? reloadWeapon(x) : x)) });
 
   const unlockedAdjacent = new Set<string>();
   for (const s of SKILLS) {
@@ -340,7 +354,7 @@ export function SheetPage() {
           </Panel>
 
           {/* Equipment */}
-          <Panel tone="dark" title="Equipment" label="Use consumables · click durability">
+          <Panel tone="dark" title="Equipment" label="Track ammo · use supplies · click durability">
             {useMsg && (
               <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", margin: "0 0 var(--space-3)" }}>{useMsg}</p>
             )}
@@ -353,24 +367,49 @@ export function SheetPage() {
                 return (
                   <div key={key} style={{ marginBottom: "var(--space-4)" }}>
                     <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>{label}</div>
-                    <div style={{ display: "grid", gridTemplateColumns: "1.3fr 0.9fr 0.8fr auto auto", gap: "4px var(--space-3)", alignItems: "center" }}>
-                      {items.map((g) => (
-                        <React.Fragment key={g.id}>
-                          <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
-                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.rating ?? "-"}</span>
-                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>{g.bonus ?? ""}</span>
-                          {g.subtype === "Consumable"
-                            ? <Button className="dod-print-hide" size="sm" variant="engine" onClick={() => applyGearConsumable(g)}>Use</Button>
-                            : <span />}
-                          <button
-                            onClick={() => cycleGear(g.id)}
-                            aria-label={`${g.name} condition: ${g.condition ?? g.durability}. Click to cycle.`}
-                            style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer", justifySelf: "end" }}
-                          >
-                            <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
-                          </button>
-                        </React.Fragment>
-                      ))}
+                    <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+                      {items.map((g) => {
+                        const hasAmmo = tracksAmmo(g);
+                        const hasUses = tracksUses(g);
+                        const empty = hasAmmo && (g.ammo ?? 0) <= 0;
+                        const isConsumable = g.subtype === "Consumable" || (hasUses && !hasAmmo);
+                        return (
+                          <div key={g.id} style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", justifyContent: "space-between", borderBottom: "1px solid var(--ink-800)", paddingBottom: "var(--space-2)" }}>
+                            <div style={{ minWidth: 0, flex: 1 }}>
+                              <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{g.name}</span>
+                              <div style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", marginTop: 2 }}>
+                                {[g.rating, g.bonus].filter(Boolean).join(" · ") || "-"}
+                              </div>
+                            </div>
+                            <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                              {hasAmmo && (
+                                <span className="dod-print-hide" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+                                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: empty ? "var(--heat-400)" : "var(--signal-amber)", minWidth: 46, textAlign: "right" }}>
+                                    ⦿ {g.ammo}/{g.ammoMax}
+                                  </span>
+                                  <Button size="sm" variant="secondary" disabled={empty} aria-label={`Fire ${g.name}`} onClick={() => fireGear(g.id)}>Fire</Button>
+                                  <Button size="sm" variant="ghost" disabled={(g.ammo ?? 0) >= (g.ammoMax ?? 0)} aria-label={`Reload ${g.name}`} onClick={() => reloadGear(g.id)}>Reload</Button>
+                                </span>
+                              )}
+                              {isConsumable && (
+                                <span className="dod-print-hide" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+                                  {hasUses && (
+                                    <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.usesRemaining} left</span>
+                                  )}
+                                  <Button size="sm" variant="engine" aria-label={`Use ${g.name}`} onClick={() => applyGearConsumable(g)}>Use</Button>
+                                </span>
+                              )}
+                              <button
+                                onClick={() => cycleGear(g.id)}
+                                aria-label={`${g.name} condition: ${g.condition ?? g.durability}. Click to cycle.`}
+                                style={{ background: "transparent", border: "none", padding: 0, cursor: g.condition === "Falsified" ? "default" : "pointer" }}
+                              >
+                                <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
                 );
