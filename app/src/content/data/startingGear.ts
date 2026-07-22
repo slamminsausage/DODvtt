@@ -10,8 +10,8 @@ type GearSpec = Omit<Gear, "id">;
 
 export const STARTING_GEAR: Record<string, GearSpec[]> = {
   Gunman: [
-    { name: "Service Pistol", category: "weapon", rating: "Medium · 12", bonus: "+1d6", condition: "Functional", description: "Reliable mid-range sidearm. Suppressor-compatible. 12 rounds standard load." },
-    { name: "Bolt-Action Carbine", category: "weapon", rating: "Long · 10", bonus: "+2d6", condition: "Functional", description: "Long-range accuracy. Requires a Minor Action to cycle between shots." },
+    { name: "Service Pistol", category: "weapon", rating: "Medium · 6", bonus: "+1d6", condition: "Functional", description: "Reliable mid-range sidearm. Suppressor-compatible. 6 rounds standard load." },
+    { name: "Bolt-Action Carbine", category: "weapon", rating: "Long · 5", bonus: "+2d6", condition: "Functional", description: "Long-range accuracy. Single-Shot: requires a Minor Action to cycle between shots." },
     { name: "Reinforced Duster", category: "armor", rating: "-1 Grit once per scene", condition: "Functional", description: "Treated composite-woven coat. Reduces incoming Grit damage by 1 once per scene before the Wound check. Does not stack." },
     { name: "Combat Blade", category: "weapon", rating: "Melee", bonus: "+0", condition: "Functional", description: "Heavy utility knife. Counts as proper equipment for Melee, removing untrained disadvantage." },
     { name: "Field Toolkit (Basic)", category: "gear", subtype: "Tool", bonus: "Required", condition: "Functional", description: "Cleaning kit, basic tools, spare parts for standard firearms. Required for field maintenance on personal weapons." },
@@ -29,7 +29,7 @@ export const STARTING_GEAR: Record<string, GearSpec[]> = {
   ],
   Wanderer: [
     { name: "Drifter's Pack", category: "gear", bonus: "Narrative", condition: "Functional", description: "Ultralight carry system. No movement penalty during chase, pursuit, or endurance march checks." },
-    { name: "Hunting Rifle (Worn)", category: "weapon", rating: "Long · 8", bonus: "+1d6", condition: "Worn", description: "Long-range weapon, clearly used but well-maintained. Suppressor mount present. 8-round capacity." },
+    { name: "Hunting Rifle (Worn)", category: "weapon", rating: "Long · 6", bonus: "+1d6", condition: "Worn", description: "Long-range weapon, clearly used but well-maintained. Suppressor mount present. 6-round capacity." },
     { name: "Survival Kit", category: "gear", subtype: "Survival", bonus: "+1d6 Survival", condition: "Functional", description: "Filtration membrane, shelter sheeting, fire tools, signal suppressor. Without it, harsh environment rolls are at -1d6." },
     { name: "Terrain Maps (Regional)", category: "gear", bonus: "+1d6 Tracking / Navigation", condition: "Functional", description: "Hand-annotated maps of the Central Spine and surrounding regions." },
     { name: "Weathered Knife", category: "weapon", rating: "Melee", bonus: "+0", condition: "Functional", description: "Long single-edge blade. A tool first, a weapon second. Has never let you down." },
@@ -38,7 +38,7 @@ export const STARTING_GEAR: Record<string, GearSpec[]> = {
   ],
   Speaker: [
     { name: "Tailored Coat (Composite-Lined)", category: "gear", bonus: "+1d6 Charm / Persuasion (formal)", condition: "Functional", description: "Reads as civilian wealth without advertising it. Conceals a sidearm at standard inspection." },
-    { name: "Concealable Pistol", category: "weapon", rating: "Close · 5", bonus: "+0", condition: "Functional", description: "Small-frame, low-profile sidearm. Passes casual inspection if the coat is on. 5-round capacity." },
+    { name: "Concealable Pistol", category: "weapon", rating: "Close · 4", bonus: "+0", condition: "Functional", description: "Small-frame, low-profile sidearm. Passes casual inspection if the coat is on. 4-round capacity." },
     { name: "Negotiation Files", category: "gear", bonus: "+1d6 Persuasion / Leadership", condition: "Functional", description: "Contracts, precedents, faction dispute records, caravan agreements. When the documentation is directly relevant." },
     { name: "Personal Communicator (Encrypted)", category: "gear", bonus: "Narrative", condition: "Functional", description: "Short-range secure comms with known parties, off monitored public channels." },
     { name: "Forged Credentials", category: "gear", bonus: "+1d6 Deception", condition: "Falsified", description: "A plausible professional identity of your choice. Holds below formal verification." },
@@ -46,8 +46,8 @@ export const STARTING_GEAR: Record<string, GearSpec[]> = {
     { name: "3 Days Rations + Filtered Water", category: "gear", subtype: "Consumable", uses: "3 days", condition: "Functional", description: "You eat what is available. You drink what is clean." },
   ],
   Outlaw: [
-    { name: "Suppressed Sidearm", category: "weapon", rating: "Close · 10", bonus: "+1d6", condition: "Functional", description: "Mid-frame pistol with integrated suppressor. Reduces Heat by 1 on successful attacks from stealth or concealment. 10-round capacity." },
-    { name: "Compact Submachine Gun (Folded)", category: "weapon", rating: "Close · 25", bonus: "+1d6", condition: "Functional", description: "High rate of fire, short range. +1 Heat when used in populated or infrastructure-adjacent areas. 25-round magazine." },
+    { name: "Suppressed Sidearm", category: "weapon", rating: "Close · 6", bonus: "+1d6", condition: "Functional", description: "Mid-frame pistol with integrated suppressor. Silent: reduces Heat by 1 on attacks from stealth or concealment. 6-round capacity." },
+    { name: "Compact Submachine Gun (Folded)", category: "weapon", rating: "Close · 6", bonus: "+1d6", condition: "Functional", description: "High rate of fire, short range. Burst, Suppressive. +1 Heat in populated or infrastructure-adjacent areas." },
     { name: "Infiltration Rig", category: "gear", bonus: "+1d6 Stealth", condition: "Functional", description: "Dark-fabric layered clothing with signal-dampening panels. Does not function as armor." },
     { name: "Bypass Tools", category: "gear", subtype: "Tool", bonus: "+1d6 Infiltration", condition: "Functional", description: "Lock picks, signal spoofers, a cloned access card template, a short-range jammer. Does not affect Critical or regulated systems." },
     { name: "Safe House Key", category: "gear", bonus: "Narrative", condition: "Functional", description: "Access to a pre-arranged location outside the Inner City. 3 days of provisions and a change of clothing. One guaranteed use per settlement." },
@@ -56,7 +56,7 @@ export const STARTING_GEAR: Record<string, GearSpec[]> = {
   ],
   Pugilist: [
     { name: "Reinforced Gauntlets", category: "weapon", rating: "Melee", bonus: "+1d6", condition: "Functional", description: "Heavy-knuckle work gloves with composite striking surface. Reduces hand injury against armored targets." },
-    { name: "Heavy Sidearm", category: "weapon", rating: "Medium · 6", bonus: "+1d6 Intimidation when drawn", condition: "Functional", description: "Large-frame revolver. Loud. Reliable. No Firearms modifier (functional but not the point). 6-round capacity." },
+    { name: "Heavy Sidearm", category: "weapon", rating: "Medium · 5", bonus: "+1d6", condition: "Functional", description: "Large-frame revolver. Loud, Slow Reload. +1d6 Intimidation when visibly drawn. 5-round capacity." },
     { name: "Trauma Plate Vest", category: "armor", rating: "-1 Grit, first Wound check each combat", condition: "Functional", description: "Rigid front and back panels over a soft carrier. Reduces movement by 1m." },
     { name: "Combat Stimulant (x2)", category: "gear", subtype: "Consumable", uses: "2", bonus: "Delays Wound penalties one scene", condition: "Functional", description: "Penalties apply in full at scene end. Two uses. Dependency risk with regular use at GM discretion." },
     { name: "Work Belt (Loaded)", category: "gear", bonus: "Narrative", condition: "Functional", description: "Short-handled tool usable as a bludgeon, a folding knife, restraints, and a basic first aid pouch. Everything on it has a purpose." },
