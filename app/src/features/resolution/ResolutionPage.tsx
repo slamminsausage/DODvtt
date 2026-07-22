@@ -3,7 +3,8 @@ import { Panel, Button, ConfirmButton, Tag, Divider, Stamp, DicePool } from "@/u
 import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
 import { rollPool, scoreSuccesses, outcomeBand, type Outcome } from "@/game/dice";
 import { skillDice } from "@/game/progression";
-import { rollContribution, fireWeapon, tracksAmmo } from "@/game/gear";
+import { rollContribution, tracksAmmo, spendAmmo, weaponFireModes, canFire } from "@/game/gear";
+import { rollEffectBonus } from "@/game/effects";
 import { SKILLS } from "@/content/data";
 import { useCharacters, useSaveCharacter } from "@/lib/characters/hooks";
 import { useRegionStore, locationHeat } from "@/lib/stores/regionStore";
@@ -46,7 +47,7 @@ export function ResolutionPage() {
   const [abbr, setAbbr] = React.useState<CharAbbr>("AGI");
   const [skillName, setSkillName] = React.useState("");
   const [gearId, setGearId] = React.useState("");
-  const [spendAmmo, setSpendAmmo] = React.useState(true);
+  const [fireModeName, setFireModeName] = React.useState("Fire");
   const [mods, setMods] = React.useState(0);
   const [tierIdx, setTierIdx] = React.useState(1);
   const [oppMods, setOppMods] = React.useState(0);
@@ -74,10 +75,18 @@ export function ResolutionPage() {
   const selectedGear = usableGear.find((g) => g.id === gearId);
   const gearContribution = selectedGear ? rollContribution(selectedGear, skillName || undefined, skillNames) : null;
   const gearDice = gearContribution?.dice ?? 0;
-  const weaponEmpty = Boolean(selectedGear && tracksAmmo(selectedGear) && (selectedGear.ammo ?? 0) <= 0);
-  const willSpendAmmo = Boolean(selectedGear && tracksAmmo(selectedGear) && spendAmmo && !weaponEmpty);
 
-  const pool = Math.max(1, charDice + bonusDice + gearDice + mods - woundPenalty);
+  // Attack mode (Fire / Burst / Strike) for the selected weapon.
+  const fireModes = selectedGear ? weaponFireModes(selectedGear) : [];
+  const fireMode = fireModes.find((m) => m.name === fireModeName) ?? fireModes[0];
+  const modeDice = fireMode?.bonusDice ?? 0;
+  const cannotFire = Boolean(selectedGear && fireMode && !canFire(selectedGear, fireMode));
+  const willSpendAmmo = Boolean(selectedGear && fireMode && fireMode.ammoCost > 0 && !cannotFire);
+
+  // Primed item effects for the chosen Characteristic.
+  const effect = pc ? rollEffectBonus(pc.activeEffects, abbr) : { bonus: 0, consumeIds: [] };
+
+  const pool = Math.max(1, charDice + bonusDice + gearDice + modeDice + effect.bonus + mods - woundPenalty);
   const oppPool = Math.max(0, SYSTEM_TIERS[tierIdx].dice + oppMods);
 
   function roll() {
@@ -97,15 +106,22 @@ export function ResolutionPage() {
     const outcome = outcomeBand(net);
     setResult({ values: chosen, otherValues, sux, oppValues, oppSux, outcome, disadv: untrained });
 
-    // Spend a round when firing a tracked weapon, and persist to the sheet.
-    if (pc && selectedGear && willSpendAmmo) {
-      const gear = pc.gear.map((x) => (x.id === selectedGear.id ? fireWeapon(x) : x));
-      saveCharacter.mutate({ ...pc, gear });
+    // Persist spent rounds and consumed single-use effects to the sheet.
+    if (pc && (willSpendAmmo || effect.consumeIds.length)) {
+      let gear = pc.gear;
+      if (selectedGear && willSpendAmmo && fireMode) {
+        gear = pc.gear.map((x) => (x.id === selectedGear.id ? spendAmmo(x, fireMode.ammoCost) : x));
+      }
+      const activeEffects = effect.consumeIds.length
+        ? (pc.activeEffects ?? []).filter((e) => !effect.consumeIds.includes(e.id))
+        : pc.activeEffects;
+      saveCharacter.mutate({ ...pc, gear, activeEffects });
     }
 
-    const gearNote = selectedGear && gearDice > 0 ? ` · ${selectedGear.name} +${gearDice}d6` : "";
+    const modeNote = selectedGear && fireMode ? ` · ${selectedGear.name} ${fireMode.name}` : "";
+    const effNote = effect.bonus > 0 ? ` +${effect.bonus}d6 primed` : "";
     log.add({
-      intent: (intent.trim() || `${skillName || abbr} action`) + gearNote,
+      intent: (intent.trim() || `${skillName || abbr} action`) + modeNote + effNote,
       pool, values: chosen, successes: sux, difficulty: oppSux, net, band: outcome.band, bandLabel: outcome.label,
     });
   }
@@ -184,15 +200,35 @@ export function ResolutionPage() {
                   {!gearContribution?.unusable && gearContribution && gearContribution.conditional && !gearContribution.applies && (
                     <Tag variant="warn" size="sm" dot>Applies only with {gearContribution.conditions.join(" / ")}</Tag>
                   )}
+                  {fireModes.length > 1 && (
+                    <span style={{ display: "inline-flex", gap: "var(--space-1)", alignItems: "center" }}>
+                      {fireModes.map((m) => (
+                        <button
+                          key={m.name}
+                          onClick={() => setFireModeName(m.name)}
+                          disabled={!canFire(selectedGear, m)}
+                          style={{
+                            fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", padding: "2px 8px", cursor: canFire(selectedGear, m) ? "pointer" : "not-allowed",
+                            background: fireMode?.name === m.name ? "var(--signal-amber-dim)" : "transparent",
+                            color: fireMode?.name === m.name ? "var(--ink-void)" : "var(--bone-300)",
+                            border: "1px solid var(--ink-600)", opacity: canFire(selectedGear, m) ? 1 : 0.4,
+                          }}
+                          title={m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
+                        >
+                          {m.name}{m.bonusDice ? ` +${m.bonusDice}` : ""}
+                        </button>
+                      ))}
+                    </span>
+                  )}
                   {tracksAmmo(selectedGear) && (
-                    weaponEmpty
-                      ? <Tag variant="danger" size="sm" dot>Empty · reload on the sheet</Tag>
-                      : <label style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", cursor: "pointer" }}>
-                          <input type="checkbox" checked={spendAmmo} onChange={(e) => setSpendAmmo(e.target.checked)} />
-                          Spend 1 round on roll ({selectedGear.ammo}/{selectedGear.ammoMax})
-                        </label>
+                    cannotFire
+                      ? <Tag variant="danger" size="sm" dot>Not enough rounds · reload on the sheet</Tag>
+                      : <Tag variant="engine" size="sm" dot>{fireMode?.name} spends {fireMode?.ammoCost} ({selectedGear.ammo}/{selectedGear.ammoMax})</Tag>
                   )}
                 </div>
+              )}
+              {effect.bonus > 0 && (
+                <Tag variant="ok" size="sm" dot>Primed · +{effect.bonus}d6 on this {abbr} roll</Tag>
               )}
               <Row label="Modifier dice">
                 <Stepperish value={mods} onChange={setMods} min={-5} max={6} label="modifier dice" />
