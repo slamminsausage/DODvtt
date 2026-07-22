@@ -1,5 +1,6 @@
 import type { GearCategory } from "../schema/world";
 import type { Gear } from "../schema/world";
+import { withGearCounters } from "@/game/gear";
 
 /**
  * Gear Reference catalog (Quickstart). Each item is a template; adding one to a
@@ -157,7 +158,7 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
       : item.uses
         ? `${item.uses} use`
         : item.subtype;
-  return {
+  return withGearCounters({
     id: gearId(),
     name: item.name,
     category: item.category,
@@ -167,5 +168,5 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
     bonus: item.bonus || undefined,
     condition: "Functional",
     description: item.traits,
-  };
+  });
 }

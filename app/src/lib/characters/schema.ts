@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { gearSchema } from "@/content/schema/world";
 import { baselineCharacteristics, type Characteristics } from "@/game/characteristics";
+import { withGearCounters } from "@/game/gear";
 import { hitsCapacity, movementSquares } from "@/game/pointbuy";
 import { PRIMARY_ROLE_START_BUBBLES, PROFICIENT_START_POINTS } from "@/game/progression";
 import { ROLE_PACKAGE_BY_NAME } from "@/content/data/roles";
@@ -115,5 +116,7 @@ export function normalizeCharacter(c: Character): Character {
   if (!next.bubbles || Object.keys(next.bubbles).length === 0) {
     next.bubbles = next.role ? { [next.role]: PRIMARY_ROLE_START_BUBBLES } : {};
   }
+  // Backfill live ammo / supply counters onto gear saved before they existed.
+  if (Array.isArray(next.gear)) next.gear = next.gear.map(withGearCounters);
   return next;
 }

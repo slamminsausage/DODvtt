@@ -1,0 +1,147 @@
+import type { Gear, GearCondition } from "@/content/schema/world";
+
+/**
+ * Gear rules: turning catalog stat strings into live, mechanical values.
+ *
+ * Two jobs, both pure so they are easy to test:
+ *  1. Live consumption counters, weapon ammunition (`ammo`/`ammoMax`) and
+ *     multi-use supply charges (`usesRemaining`), parsed from the catalog's
+ *     free-text `capacity`/`rating`/`uses` labels.
+ *  2. Roll contribution, how much an item adds to an acting pool when it is
+ *     actually used, respecting conditional bonuses (a tool's "+1d6 Repair")
+ *     and the Worn condition penalty.
+ */
+
+/** Parse a leading integer out of a label ("Medium · 12" → 12, "3 days" → 3). */
+export function parseLeadingInt(s?: string): number | null {
+  if (!s) return null;
+  const m = s.match(/(\d+)/);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * A weapon's magazine/charge capacity. Prefer an explicit trailing number in
+ * the rating ("Medium · 12" → 12), then any leading number ("100-belt" → 100).
+ * Non-numeric capacities (Mounted, Melee) return null: no ammo track.
+ */
+export function weaponCapacity(g: Gear): number | null {
+  if ((g.category ?? "gear") !== "weapon") return null;
+  const rating = g.rating ?? "";
+  const tail = rating.includes("·") ? rating.split("·").pop()?.trim() : rating;
+  const fromTail = parseLeadingInt(tail);
+  if (fromTail != null) return fromTail;
+  return parseLeadingInt(rating);
+}
+
+/** Charges for a multi-use supply ("3 days" → 3, "Refillable" → null). */
+export function usesCount(g: Gear): number | null {
+  if ((g.category ?? "gear") === "weapon") return null;
+  return parseLeadingInt(g.uses);
+}
+
+/** Does this instance track ammunition? */
+export function tracksAmmo(g: Gear): boolean {
+  return g.ammoMax != null && g.ammoMax > 0;
+}
+
+/** Does this instance track finite supply charges? */
+export function tracksUses(g: Gear): boolean {
+  return g.usesRemaining != null;
+}
+
+/**
+ * Stamp live counters onto a gear instance. Idempotent: existing counters are
+ * preserved, so this is safe to run on load to backfill older records.
+ */
+export function withGearCounters(g: Gear): Gear {
+  const next: Gear = { ...g };
+  if (next.ammoMax == null) {
+    const cap = weaponCapacity(next);
+    if (cap != null && cap > 0) {
+      next.ammoMax = cap;
+      next.ammo = cap;
+    }
+  } else if (next.ammo == null) {
+    next.ammo = next.ammoMax;
+  }
+  if (next.usesRemaining == null) {
+    const uses = usesCount(next);
+    if (uses != null && uses > 0) next.usesRemaining = uses;
+  }
+  return next;
+}
+
+/** Fire once: spend a round. Returns the item unchanged when empty/untracked. */
+export function fireWeapon(g: Gear): Gear {
+  if (!tracksAmmo(g) || (g.ammo ?? 0) <= 0) return g;
+  return { ...g, ammo: (g.ammo ?? 0) - 1 };
+}
+
+/** Reload to full capacity. */
+export function reloadWeapon(g: Gear): Gear {
+  if (!tracksAmmo(g)) return g;
+  return { ...g, ammo: g.ammoMax };
+}
+
+/** Spend one supply charge. Returns the item unchanged when empty/untracked. */
+export function spendUse(g: Gear): Gear {
+  if (!tracksUses(g) || (g.usesRemaining ?? 0) <= 0) return g;
+  return { ...g, usesRemaining: (g.usesRemaining ?? 0) - 1 };
+}
+
+/** Worn gear is -1d6 when actively used; Damaged/Broken cannot be used at all. */
+export function conditionDicePenalty(condition?: GearCondition): number {
+  return condition === "Worn" ? 1 : 0;
+}
+export function isUsable(condition?: GearCondition): boolean {
+  return condition !== "Damaged" && condition !== "Broken";
+}
+
+/**
+ * Parse a bonus string into its dice value and any Skill conditions.
+ * "+1d6" → { dice: 1, conditions: [] } (unconditional)
+ * "+1d6 Repair / Engineering" → { dice: 1, conditions: ["Repair", "Engineering"] }
+ * "+1d6 vs system failure" → { dice: 1, conditions: [] } (no known skill named)
+ * "Required" / "Narrative" / "+0" → { dice: 0, conditions: [] }
+ */
+export function parseBonus(bonus: string | undefined, knownSkills: string[]): { dice: number; conditions: string[] } {
+  if (!bonus) return { dice: 0, conditions: [] };
+  const m = bonus.match(/\+(\d+)d6/i);
+  const dice = m ? Number(m[1]) : 0;
+  const rest = m ? bonus.slice((m.index ?? 0) + m[0].length) : bonus;
+  const skillSet = new Set(knownSkills.map((s) => s.toLowerCase()));
+  const conditions: string[] = [];
+  for (const word of rest.split(/[^A-Za-z/]+/)) {
+    const w = word.trim();
+    if (w && skillSet.has(w.toLowerCase())) conditions.push(knownSkills.find((s) => s.toLowerCase() === w.toLowerCase())!);
+  }
+  return { dice, conditions };
+}
+
+export interface RollContribution {
+  /** Net dice added to the acting pool (bonus minus any Worn penalty, min 0). */
+  dice: number;
+  /** True when the item names a Skill that must match to apply. */
+  conditional: boolean;
+  /** Skills the bonus is gated on (empty when unconditional). */
+  conditions: string[];
+  /** Whether the bonus applies given the selected Skill and condition. */
+  applies: boolean;
+  /** True when Damaged/Broken makes the item unusable. */
+  unusable: boolean;
+}
+
+/**
+ * How much this item contributes to an acting pool for the given approach Skill.
+ * Weapons and tools alike: a bare "+Nd6" applies to any use; a Skill-qualified
+ * bonus applies only when that Skill drives the roll. Worn shaves a die.
+ */
+export function rollContribution(g: Gear, selectedSkill: string | undefined, knownSkills: string[]): RollContribution {
+  const { dice, conditions } = parseBonus(g.bonus, knownSkills);
+  const conditional = conditions.length > 0;
+  const unusable = !isUsable(g.condition);
+  const skillOk = !conditional || (selectedSkill != null && conditions.includes(selectedSkill));
+  const applies = dice > 0 && skillOk && !unusable;
+  const net = applies ? Math.max(0, dice - conditionDicePenalty(g.condition)) : 0;
+  return { dice: net, conditional, conditions, applies, unusable };
+}

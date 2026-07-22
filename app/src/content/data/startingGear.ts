@@ -1,4 +1,5 @@
 import type { Gear } from "@/content/schema/world";
+import { withGearCounters } from "@/game/gear";
 
 /**
  * Starting gear packages by role (Quickstart). Encoded as gear templates with
@@ -71,5 +72,5 @@ function gearId(): string {
 
 /** Instantiate a role's starting gear package (fresh ids). */
 export function startingGearFor(role: string): Gear[] {
-  return (STARTING_GEAR[role] ?? []).map((g) => ({ ...g, id: gearId() }));
+  return (STARTING_GEAR[role] ?? []).map((g) => withGearCounters({ ...g, id: gearId() }));
 }

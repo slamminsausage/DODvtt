@@ -41,6 +41,11 @@ export const gearSchema = z.object({
   subtype: z.string().optional(),
   /** Consumable charges/uses label from the catalog (e.g. "1", "Refillable"). */
   uses: z.string().optional(),
+  /** Live weapon ammunition: rounds currently loaded and full capacity. */
+  ammo: z.number().int().min(0).optional(),
+  ammoMax: z.number().int().min(0).optional(),
+  /** Live supply charges remaining (rations, medkits, doses). */
+  usesRemaining: z.number().int().min(0).optional(),
   /** Type or rating, e.g. "Pistol · 2d6" or "Composite · −1d6 incoming". */
   rating: z.string().optional(),
   /** Additional bonus an item confers. */

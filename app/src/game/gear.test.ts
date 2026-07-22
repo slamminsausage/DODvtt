@@ -1,0 +1,116 @@
+import { describe, it, expect } from "vitest";
+import type { Gear } from "@/content/schema/world";
+import {
+  parseLeadingInt, weaponCapacity, usesCount, withGearCounters,
+  fireWeapon, reloadWeapon, spendUse, parseBonus, rollContribution,
+} from "./gear";
+
+const SKILLS = ["Firearms", "Repair", "Engineering", "Deception", "Persuasion", "Intimidation", "Stealth", "Infiltration", "Medicine"];
+
+function gear(p: Partial<Gear>): Gear {
+  return { id: "g1", name: "x", condition: "Functional", ...p } as Gear;
+}
+
+describe("gear parsing", () => {
+  it("parses leading integers from labels", () => {
+    expect(parseLeadingInt("Medium · 12")).toBe(12);
+    expect(parseLeadingInt("3 days")).toBe(3);
+    expect(parseLeadingInt("100-belt")).toBe(100);
+    expect(parseLeadingInt("Refillable")).toBeNull();
+    expect(parseLeadingInt(undefined)).toBeNull();
+  });
+
+  it("reads weapon capacity from the rating tail", () => {
+    expect(weaponCapacity(gear({ category: "weapon", rating: "Medium · 12" }))).toBe(12);
+    expect(weaponCapacity(gear({ category: "weapon", rating: "Melee" }))).toBeNull();
+    expect(weaponCapacity(gear({ category: "gear", rating: "Close · 6" }))).toBeNull();
+  });
+
+  it("reads supply charges from the uses label (non-weapons)", () => {
+    expect(usesCount(gear({ category: "gear", uses: "3 days" }))).toBe(3);
+    expect(usesCount(gear({ category: "gear", uses: "Refillable" }))).toBeNull();
+    expect(usesCount(gear({ category: "weapon", uses: "5" }))).toBeNull();
+  });
+});
+
+describe("counter initialization", () => {
+  it("stamps ammo on a weapon with numeric capacity", () => {
+    const g = withGearCounters(gear({ category: "weapon", rating: "Medium · 12", bonus: "+1d6" }));
+    expect(g.ammoMax).toBe(12);
+    expect(g.ammo).toBe(12);
+  });
+
+  it("stamps usesRemaining on a multi-use supply", () => {
+    const g = withGearCounters(gear({ category: "gear", subtype: "Consumable", uses: "4" }));
+    expect(g.usesRemaining).toBe(4);
+  });
+
+  it("is idempotent and preserves partial counters", () => {
+    const once = withGearCounters(gear({ category: "weapon", rating: "Long · 10" }));
+    const fired = fireWeapon(once);
+    const twice = withGearCounters(fired);
+    expect(twice.ammo).toBe(9); // not reset to max
+    expect(twice.ammoMax).toBe(10);
+  });
+});
+
+describe("consumption", () => {
+  it("fires down to empty and no further", () => {
+    let g = withGearCounters(gear({ category: "weapon", rating: "Medium · 1" }));
+    g = fireWeapon(g);
+    expect(g.ammo).toBe(0);
+    g = fireWeapon(g); // empty
+    expect(g.ammo).toBe(0);
+  });
+
+  it("reloads to full", () => {
+    let g = withGearCounters(gear({ category: "weapon", rating: "Medium · 6" }));
+    g = fireWeapon(fireWeapon(g));
+    expect(g.ammo).toBe(4);
+    expect(reloadWeapon(g).ammo).toBe(6);
+  });
+
+  it("spends supply charges down to zero", () => {
+    let g = withGearCounters(gear({ category: "gear", uses: "3 days" }));
+    g = spendUse(g);
+    expect(g.usesRemaining).toBe(2);
+    g = spendUse(spendUse(spendUse(g)));
+    expect(g.usesRemaining).toBe(0);
+  });
+});
+
+describe("roll contribution", () => {
+  it("applies an unconditional weapon bonus to any use", () => {
+    const c = rollContribution(gear({ category: "weapon", bonus: "+2d6" }), "Firearms", SKILLS);
+    expect(c.dice).toBe(2);
+    expect(c.applies).toBe(true);
+    expect(c.conditional).toBe(false);
+  });
+
+  it("gates a tool bonus on its named skill", () => {
+    const rig = gear({ category: "gear", bonus: "+1d6 Repair / Engineering" });
+    expect(rollContribution(rig, "Repair", SKILLS).dice).toBe(1);
+    expect(rollContribution(rig, "Firearms", SKILLS).applies).toBe(false);
+    expect(rollContribution(rig, "Firearms", SKILLS).dice).toBe(0);
+  });
+
+  it("treats a non-skill qualifier as unconditional", () => {
+    const kit = gear({ category: "gear", bonus: "+1d6 vs system failure" });
+    const c = rollContribution(kit, "Engineering", SKILLS);
+    expect(c.conditional).toBe(false);
+    expect(c.dice).toBe(1);
+  });
+
+  it("shaves a die when Worn and blocks Damaged/Broken", () => {
+    expect(rollContribution(gear({ category: "weapon", bonus: "+2d6", condition: "Worn" }), "Firearms", SKILLS).dice).toBe(1);
+    const broken = rollContribution(gear({ category: "weapon", bonus: "+2d6", condition: "Broken" }), "Firearms", SKILLS);
+    expect(broken.applies).toBe(false);
+    expect(broken.unusable).toBe(true);
+  });
+
+  it("parses bonus dice and conditions", () => {
+    expect(parseBonus("+1d6", SKILLS)).toEqual({ dice: 1, conditions: [] });
+    expect(parseBonus("Required", SKILLS)).toEqual({ dice: 0, conditions: [] });
+    expect(parseBonus("+2d6 Stealth / Infiltration", SKILLS).conditions).toEqual(["Stealth", "Infiltration"]);
+  });
+});
