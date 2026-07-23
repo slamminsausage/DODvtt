@@ -4,9 +4,9 @@ import { regionHeatFor, locationHeat } from "@/lib/stores/regionStore";
 import { regionPressure, PRESSURE_REGION_CAP } from "@/game/region";
 
 describe("region map data", () => {
-  it("loads all 31 locations across 9 regions", () => {
-    expect(LOCATIONS.length).toBe(31);
-    expect(REGIONS.length).toBe(9);
+  it("loads all 36 locations across 10 regions", () => {
+    expect(LOCATIONS.length).toBe(36);
+    expect(REGIONS.length).toBe(10);
   });
 
   it("maps every location inside the viewBox disc", () => {

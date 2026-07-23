@@ -30,7 +30,7 @@ export const REGION_SHAPES: RegionShape[] = [
   { id: "nhd", tint: "#cdb079", d: "M52.79,258.95c33.95-81.15,99.03-139.99,109.12-146.21,131.2,49.38,352.88,43.11,455.95,8.05,72.54,60.93,100.11,135.45,103.78,145.37s-579.43-43.98-668.86-7.2Z" },
   { id: "cif", tint: "#c4a06a", d: "M142.89,429.4s-.55,6.7.33,8.5c17.5-2.85,30.73-2.23,294.2-10.06,128.84.74,204.3-4.32,304.51,1.15,7.96,1.25,3.85-45.02.62-45.02-210.82,7.77-287.66-21.87-319.37-24.49-27.36-2.26-58.56-1.91-91.37,3.88-95.93,16.91-188.92,66.05-188.92,66.05Z" },
   { id: "cab", tint: "#b89a72", d: "M142.83,438.95c-2.46,6.39,2.88,13.35-.6,17.51s391.46,8.04,593.17,25.71c5.45-18.75,5.1-40.59,9-54.62-67.84-2.8-564.35,2.06-601.57,11.41Z" },
-  { id: "sdf", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
+  { id: "ndd", tint: "#c9ab78", d: "M123.67,569.73s24.78-73.5,18.56-113.27c16.32-2,513.27,18.75,593.17,25.71-9.66,48.66-41.85,100.68-41.85,100.68l-569.89-13.12Z" },
   { id: "sdd", tint: "#ad8f60", d: "M123.67,569.73s-16.91,34.49-24.82,43.71c33.38,45.31,131.16,142.33,281.64,142.56,123.52-.68,242.63-57.8,313.07-173.15l-569.89-13.12Z" },
   // Northern Terraform Margin: a cap in the top-right corner, bounded by the
   // disc rim on the north/east and a hand-traced curve on the south-west.
@@ -49,11 +49,12 @@ export const REGION_LABELS: RegionLabel[] = [
   { text: "NORTHERN TERRAFORM", line2: "MARGIN", x: 470, y: 150 },
   { text: "CENTRAL INTERIOR FLATS", x: 86.69, y: 226.68 },
   { text: "WESTERN RIFT", line2: "ESCARPMENT", x: 33.21, y: 379.69 },
-  { text: "CENTRAL AOLIAN", line2: "BELT", x: 598, y: 352 },
-  { text: "SOUTHERN AOLIAN", line2: "BELT", x: 520, y: 402 },
+  { text: "CENTRAL AEOLIAN", line2: "BELT", x: 598, y: 352 },
+  { text: "SOUTHERN AEOLIAN", line2: "BELT", x: 520, y: 402 },
   { text: "EASTERN", line2: "BADLANDS", x: 640, y: 446 },
-  { text: "SOUTHERN DESERT", line2: "FLATS", x: 562.97, y: 528.06 },
+  { text: "NORTHERN DEEP", line2: "DESERT", x: 562.97, y: 528.06 },
   { text: "SOUTHERN", line2: "DEEP DESERT", x: 457.44, y: 659.16 },
+  { text: "SOUTHERN VOLCANIC", line2: "DRIFT", x: 476, y: 596 },
 ];
 
 export type NodeShape = "dot" | "ring" | "diamond";
@@ -73,11 +74,12 @@ export const REGION_BANDS: RegionBandDef[] = [
   { id: "nhd", name: "Northern High Desert", band: [0, 0.235], tint: "#cdb079" },
   { id: "ntm", name: "Northern Terraform Margin", band: null, tint: "#c8b58a" },
   { id: "cif", name: "Central Interior Flats", band: [0.235, 0.41], tint: "#8fa59c" },
-  { id: "cab", name: "Central Aolian Belt", band: [0.41, 0.565], tint: "#c49682" },
-  { id: "sab", name: "Southern Aolian Belt", band: [0.565, 0.655], tint: "#a394a1" },
+  { id: "cab", name: "Central Aeolian Belt", band: [0.41, 0.565], tint: "#c49682" },
+  { id: "sab", name: "Southern Aeolian Belt", band: [0.565, 0.655], tint: "#a394a1" },
   { id: "ebd", name: "Eastern Badlands", band: null, tint: "#b59a86" },
-  { id: "sdf", name: "Southern Desert Flats", band: [0.655, 0.8], tint: "#c4a675" },
+  { id: "ndd", name: "Northern Deep Desert", band: [0.655, 0.8], tint: "#c4a675" },
   { id: "sdd", name: "Southern Deep Desert", band: [0.8, 1.0], tint: "#94a3ad" },
+  { id: "svd", name: "Southern Volcanic Drift", band: null, tint: "#b06a4a" },
   { id: "wes", name: "Western Rift Escarpment", band: null, wedge: true, tint: "#9aa37c" },
 ];
 
@@ -134,11 +136,18 @@ const RAW: Raw[] = [
   ["black-tin", "Black Tin", "settlement", "sab", 282.28, 425.27, 5, "A scrap-built outpost around an intact, sealed orbital cargo pod that simply came down. The speculation about what's inside is the economy, and the Sealed Interest works to keep it shut."],
   ["deep-choir", "The Deep Choir", "anomalous", "ebd", 463.55, 438.3, 2, "A canyon of harmonic vibration resembling layered voices that, over days, synchronizes group heart rates. Its high-variance telemetry gives a local noise immunity like the Watching Plain."],
   ["spinefall", "Spinefall", "technological", "ebd", 548.3, 436.37, 6, "Collapsed Spine pylons fallen across a canyon, where gravity behaves slightly wrong near the wreckage. Used by traffic that prefers not to be tracked."],
-  ["salt-yards", "The Salt Yards", "settlement", "sdf", 328.82, 481.4, 5, "Miles of evaporated basins and rusting machinery from a failed extraction project where whole crews once vanished. Now off-the-books storage for groups who need things to stay not-found."],
+  ["salt-yards", "The Salt Yards", "settlement", "ndd", 328.82, 481.4, 5, "Miles of evaporated basins and rusting machinery from a failed extraction project where whole crews once vanished. Now off-the-books storage for groups who need things to stay not-found."],
   ["relay-7k", "Relay 7-K", "settlement", "ebd", 473.09, 463.42, 8, "A communications relay in the eastern badlands. CIA advisories arrive here first. Sometimes altered.", [{ id: "r7k-tamper", name: "Signal Tampering", total: 6, filled: 2, caption: "Track fills → the relay starts editing advisories at scale; the whole badlands acts on lies." }]],
-  ["null-point", "Null Point", "disputed", "sdf", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
+  ["null-point", "Null Point", "disputed", "ndd", 213.94, 538.71, 0, "A location where Heat never rises. Either nothing happens here, or nothing is recorded. Its position is never the same when people describe it."],
   ["quiet-vault", "The Quiet Vault", "disputed", "sdd", 214.03, 629.99, 4, "An underground facility rumored to store unfiltered Consensus Engine telemetry. Entry is described as a death sentence. Or worse.", [{ id: "qv-breach", name: "Containment Breach", total: 10, filled: 1, caption: "Track fills → raw telemetry leaks to the surface; the Engine reclassifies the whole Deep Desert as a correction zone." }]],
   ["silent-geometry", "The Silent Geometry", "anomalous", "sdd", 385.92, 690.39, 1, "A field of impossibly angled stone shapes that no two observers map alike. The Engine flags it non-convergent and declines to model it, an environment to navigate, not a puzzle to solve."],
+  // Region 08 Southern Deep Desert, new Atlas settlements.
+  ["hard-stop", "Hard Stop", "settlement", "sdd", 300, 662, 3, "The last outpost before the deep desert stops promising a return. About 640 people, a fuel cache, and one hard rule: log your route out, or no one comes looking.", [{ id: "hs-fuel", name: "Fuel Cache Runs Dry", total: 4, filled: 1, caption: "Track fills → the last resupply before the deep desert closes; anyone already out there is on their own reserves." }]],
+  ["driftgrave", "Driftgrave", "anomalous", "sdd", 250, 700, 1, "A slow-moving field of caravan hulls, survey frames, and collapsed shelters that the sand keeps re-burying and re-exposing. What it surrenders one season, it takes back the next."],
+  // Region 09 Southern Volcanic Drift, entirely new to the map.
+  ["cinderhouse", "Cinderhouse", "settlement", "svd", 470, 610, 5, "A sealed geothermal settlement of roughly 4,100 that runs on the heat it sits over. One superintendent holds authority no charter defines, because a single open door can vent an entire gallery.", [{ id: "ch-seal", name: "Gallery Seal Failure", total: 6, filled: 2, caption: "Track fills → a seal gives; a gallery vents and the superintendent's emergency powers become permanent, or the settlement burns proving they should not be." }]],
+  ["furnace-mile", "Furnace Mile", "settlement", "svd", 525, 645, 6, "A line of thermal exchangers, vent caps, and temporary housing strung across an active heat field. Crews move constantly as one section turns unsafe and another cools back into tolerance.", [{ id: "fm-field", name: "Heat Field Shift", total: 6, filled: 3, caption: "Track fills → the tolerable corridor moves faster than the crews can; a work camp is stranded on ground that is no longer safe." }]],
+  ["red-aperture", "Red Aperture", "disputed", "svd", 445, 662, 4, "A line of superheated vents whose glow carries through ash for kilometers. Officially a denied worksite. Unofficially worked anyway, by crews who never file what they pull out of it."],
 ];
 
 /** Condensed dossier detail per location, distilled from the location reference.
@@ -275,6 +284,29 @@ const DOSSIER: Record<string, DossierEntry> = {
   },
   "silent-geometry": {
     gm: "Impossible stone angles that no two observers map the same way; the Engine flags the field non-convergent and declines to model it. Not resolvable by investigation. Treat it as an environment to navigate, not a puzzle to solve.",
+  },
+  "hard-stop": {
+    generates: "Last-chance resupply, route logging, and the quiet economy of people betting on their own return.",
+    faction: "No governing body, only a keeper of the fuel cache and the route log whose word is followed because everyone needs the next tank and the promise that someone will come looking.",
+    gm: "The threshold to the deep desert. Use it to make the players commit: what they buy, log, and leave behind here is what they have when the map stops promising anything.",
+  },
+  "driftgrave": {
+    faction: "None. Scavengers work it individually and warily; the field's slow movement means a claim marked one week is buried the next, and two crews rarely agree on where anything is.",
+    gm: "A moving wreck-field that re-buries and re-exposes on no schedule. Good for a recovery under time pressure, or for surfacing something from an earlier session the players thought was gone.",
+  },
+  "cinderhouse": {
+    generates: "Geothermal power, sealed shelter during ash events, and dependence on a maintenance authority that outgrew its charter.",
+    faction: "The superintendent holds emergency sealing authority no charter fully defines. Workers accept strict procedure because one open door endangers a gallery, and resist every attempt to make that emergency power permanent ownership.",
+    gm: "Dependence creates politics. The seals that keep everyone alive also give one office leverage no one voted for. Decide what the superintendent wants before the players arrive.",
+  },
+  "furnace-mile": {
+    generates: "Industrial output, hazard pay, and constant relocation as the safe corridor drifts across the heat field.",
+    faction: "Work crews organized around section bosses who read the heat field by instinct and reputation. No single authority; the corridor is governed by whoever last called a section right.",
+    gm: "A settlement that never stops moving. Use the shifting heat field as a clock: the ground the players are standing on has a countdown they cannot see.",
+  },
+  "red-aperture": {
+    faction: "Officially denied, so no one admits to working it. In practice several crews pull material from the vent margins and never file it, each pretending the others are not there.",
+    gm: "A worksite that does not officially exist, which makes everything recovered from it deniable and everyone present a liability to everyone else. Denial is the leverage.",
   },
 };
 
