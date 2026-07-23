@@ -14,6 +14,10 @@ export interface Combatant {
   iniDice?: number;
   isPC: boolean;
   shock?: { sux: number };
+  /** NPC opposition tier (1/2/3); sets the Wound count that removes them. */
+  tier?: 1 | 2 | 3;
+  /** Profile summary shown in the tracker (final pools, gear, trick). */
+  note?: string;
 }
 
 export interface Encounter {

@@ -9,3 +9,4 @@ export { ROLE_PACKAGES, ROLE_PACKAGE_BY_NAME, ADDITIONAL_SKILL_COUNT, type RoleP
 export { GEAR_CATALOG, GEAR_SUBTYPES, VEHICLES, gearFromCatalog, type GearCatalogItem, type GearSubtype, type VehicleItem } from "./gear";
 export { LOADOUTS, CREATION_PRIMARY_PERKS, PERK_TEXT, makePerk, type RoleLoadout, type PerkOption } from "./perks";
 export { STARTING_GEAR, startingGearFor } from "./startingGear";
+export { NPC_PROFILES, NPC_BY_ID, removalThreshold, type NpcProfile, type NpcTier, type NpcKind } from "./npcs";

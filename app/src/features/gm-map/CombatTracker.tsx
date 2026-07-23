@@ -5,6 +5,7 @@ import { hitsCapacity } from "@/game/pointbuy";
 import { diceFor } from "@/game/characteristics";
 import { useCharacters } from "@/lib/characters/hooks";
 import { useCombatStore, type Combatant } from "@/lib/stores/combatStore";
+import { NPC_PROFILES, removalThreshold, type NpcProfile } from "@/content/data";
 
 /**
  * Encounter tracker, initiative order plus Grit/Wounds per the combat rules:
@@ -22,6 +23,16 @@ function makeCombatant(name: string, baseMax: number, isPC: boolean, wil = 12, i
   return { id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, name, baseMax, hits: baseMax, wounds: 0, wil, initiative: 0, iniDice, isPC };
 }
 
+/** WIL score that yields a tier-appropriate Shock/Resist pool. */
+const tierWil = (tier: 1 | 2 | 3) => (tier === 1 ? 6 : tier === 2 ? 12 : 14);
+
+/** Instantiate a bestiary profile as an encounter combatant. */
+function fromProfile(p: NpcProfile): Combatant {
+  const c = makeCombatant(p.name, p.grit, false, tierWil(p.tier), p.init);
+  const note = [p.pools, p.gear, p.trick ? `Trick: ${p.trick}` : "", p.wantBreak].filter(Boolean).join(" · ");
+  return { ...c, tier: p.tier, note };
+}
+
 export function CombatTracker() {
   const { data: characters = [] } = useCharacters();
   const list = useCombatStore((s) => s.combatants);
@@ -29,6 +40,7 @@ export function CombatTracker() {
   const setEncounter = useCombatStore((s) => s.setEncounter);
   const [npcName, setNpcName] = React.useState("");
   const [npcHits, setNpcHits] = React.useState(8);
+  const [pick, setPick] = React.useState("");
 
   const setList = (next: Combatant[]) => setEncounter({ combatants: next });
   const update = (id: string, fn: (c: Combatant) => Combatant) =>
@@ -36,7 +48,7 @@ export function CombatTracker() {
 
   const applyDamage = (id: string, amount: number) =>
     update(id, (c) => {
-      if (c.wounds >= 3 || amount <= 0) return c;
+      if (c.wounds >= removalThreshold(c.tier) || amount <= 0) return c;
       if (amount >= c.hits) {
         const wounds = c.wounds + 1;
         return { ...c, wounds, hits: ceiling(c.baseMax, wounds) };
@@ -67,7 +79,8 @@ export function CombatTracker() {
         ) : (
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
             {ordered.map((c) => {
-              const out = c.wounds >= 3;
+              const removeAt = removalThreshold(c.tier);
+              const out = c.wounds >= removeAt;
               const cap = ceiling(c.baseMax, c.wounds);
               return (
                 <div key={c.id} style={{ border: "1px solid var(--ink-700)", borderLeft: `3px solid ${out ? "var(--status-dead)" : c.isPC ? "var(--rust-500)" : "var(--ink-500)"}`, padding: "var(--space-4)", opacity: out ? 0.55 : 1 }}>
@@ -77,8 +90,8 @@ export function CombatTracker() {
                       <div>
                         <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-50)" }}>{c.name}</div>
                         <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 4, flexWrap: "wrap", alignItems: "center" }}>
-                          {c.isPC && <Tag variant="rust" size="sm">PC</Tag>}
-                          {out ? <Tag variant="dead" size="sm" dot>Out · Mortal</Tag> : <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{c.wounds} Wounds</Tag>}
+                          {c.isPC ? <Tag variant="rust" size="sm">PC</Tag> : c.tier && <Tag variant="neutral" size="sm">Tier {c.tier}</Tag>}
+                          {out ? <Tag variant="dead" size="sm" dot>{c.isPC ? "Out · Mortal" : "Removed"}</Tag> : <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{c.wounds} / {removeAt} Wounds</Tag>}
                           {c.wounds >= 2 && !out && <Tag variant="danger" size="sm">−1d6 pools</Tag>}
                           <Tag variant="neutral" size="sm">Grit {c.hits}/{cap}</Tag>
                           {c.shock && <Tag variant="engine" size="sm" dot>Shock {c.shock.sux} sux</Tag>}
@@ -93,6 +106,9 @@ export function CombatTracker() {
                       <Button size="sm" variant="ghost" aria-label={`Remove ${c.name} from the encounter`} onClick={() => setList(list.filter((x) => x.id !== c.id))}>✕</Button>
                     </div>
                   </div>
+                  {c.note && (
+                    <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", margin: "var(--space-2) 0 0", lineHeight: 1.5 }}>{c.note}</p>
+                  )}
                 </div>
               );
             })}
@@ -121,6 +137,22 @@ export function CombatTracker() {
               ))}
             </div>
           )}
+          <Divider label="Bestiary" />
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+            <select value={pick} onChange={(e) => setPick(e.target.value)} aria-label="Bestiary profile" style={inputStyle}>
+              <option value="">choose a profile…</option>
+              {[1, 2, 3].map((t) => (
+                <optgroup key={t} label={`Tier ${t}`}>
+                  {NPC_PROFILES.filter((n) => n.tier === t).map((n) => (
+                    <option key={n.id} value={n.id}>{n.name}{n.kind !== "human" ? ` (${n.kind})` : ""} · Grit {n.grit}</option>
+                  ))}
+                </optgroup>
+              ))}
+            </select>
+            <Button size="sm" disabled={!pick} onClick={() => { const p = NPC_PROFILES.find((n) => n.id === pick); if (p) setList([...list, fromProfile(p)]); }}>
+              Add from Bestiary
+            </Button>
+          </div>
           <Divider label="Quick NPC" />
           <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
             <input value={npcName} onChange={(e) => setNpcName(e.target.value)} placeholder="NPC name" aria-label="NPC name" style={inputStyle} />
