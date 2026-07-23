@@ -295,7 +295,7 @@ export function DetailPanel() {
         </>
       )}
 
-      <Divider label="Regional Morality" />
+      <Divider label="Regional Doctrine" />
       <MoralityEditor profile={morality[selected]} onChange={(p) => setMorality(selected, p)} />
 
       <Divider label="Notes" />

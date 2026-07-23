@@ -6,6 +6,7 @@ import { hitsCapacity, movementSquares } from "@/game/pointbuy";
 import { PRIMARY_ROLE_START_BUBBLES, PROFICIENT_START_POINTS } from "@/game/progression";
 import { ROLE_PACKAGE_BY_NAME } from "@/content/data/roles";
 import { startingGearFor } from "@/content/data/startingGear";
+import { ARMOR_DUR_BY_NAME } from "@/content/data/gear";
 
 /**
  * Character, the persisted shape. Mirrors the `characters` Supabase table
@@ -129,7 +130,22 @@ export function normalizeCharacter(c: Character): Character {
   if (!next.bubbles || Object.keys(next.bubbles).length === 0) {
     next.bubbles = next.role ? { [next.role]: PRIMARY_ROLE_START_BUBBLES } : {};
   }
-  // Backfill live ammo / supply counters onto gear saved before they existed.
-  if (Array.isArray(next.gear)) next.gear = next.gear.map(withGearCounters);
+  // Backfill live ammo / supply / armor counters onto gear saved before they existed.
+  if (Array.isArray(next.gear)) {
+    next.gear = next.gear.map((g) => {
+      const withDur = g.category === "armor" && g.armorDurMax == null && ARMOR_DUR_BY_NAME[g.name] != null
+        ? { ...g, armorDurMax: ARMOR_DUR_BY_NAME[g.name] }
+        : g;
+      return withGearCounters(withDur);
+    });
+  }
+  // Migrate flat perk labels to Signature Loadout slot keys.
+  if (Array.isArray(next.perks)) {
+    next.perks = next.perks.map((p) =>
+      p.label === "primary" ? { ...p, label: "Primary Established" }
+      : p.label === "secondary" ? { ...p, label: "Secondary Emergent" }
+      : p,
+    );
+  }
   return next;
 }

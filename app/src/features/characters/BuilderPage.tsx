@@ -10,7 +10,7 @@ import {
 import {
   skillDice, PROFICIENT_START_POINTS, ADDITIONAL_POINT_POOL, MAX_SKILL_POINTS_AT_CREATION, POINTS_PER_DIE,
 } from "@/game/progression";
-import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog, PERKS_BY_ROLE, startingGearFor } from "@/content/data";
+import { LINEAGES, SKILLS, ROLES, rollName, ROLE_PACKAGE_BY_NAME, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog, CREATION_PRIMARY_PERKS, makePerk, type PerkOption, startingGearFor } from "@/content/data";
 import { blankCharacter, normalizeCharacter, withDerivedStats, characterSchema, newId, type Character, type Perk } from "@/lib/characters/schema";
 import type { GearCategory } from "@/content/schema/world";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
@@ -288,27 +288,31 @@ export function BuilderPage() {
             </div>
           </Panel>
 
-          {/* Perks */}
+          {/* Starting Perk, one Established Primary (Chapter 3). */}
           {(() => {
-            const rp = PERKS_BY_ROLE[draft.role ?? ""];
-            if (!rp) return null;
+            const opts = CREATION_PRIMARY_PERKS[draft.role ?? ""];
+            if (!opts) return null;
             const chosen = (name: string) => draft.perks.some((p) => p.name === name);
-            const perkButton = (perk: Perk) => (
-              <button key={perk.name} type="button" onClick={() => choosePerk(perk)}
-                style={{ textAlign: "left", cursor: "pointer", border: `1px solid ${chosen(perk.name) ? "var(--rust-500)" : "var(--ink-700)"}`, background: chosen(perk.name) ? "rgba(181,71,31,0.12)" : "var(--ink-void)", padding: "var(--space-3) var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-1)", width: "100%" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
-                  {chosen(perk.name) && <Tag variant="rust" size="sm" dot>Chosen</Tag>}
-                  <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-body)", color: "var(--bone-50)" }}>{perk.name}</span>
-                </span>
-                <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)" }}>{perk.text}</span>
-              </button>
-            );
+            const perkButton = (o: PerkOption) => {
+              const perk = makePerk("Primary Established", o);
+              return (
+                <button key={o.name} type="button" onClick={() => choosePerk(perk)}
+                  style={{ textAlign: "left", cursor: "pointer", border: `1px solid ${chosen(o.name) ? "var(--rust-500)" : "var(--ink-700)"}`, background: chosen(o.name) ? "rgba(181,71,31,0.12)" : "var(--ink-void)", padding: "var(--space-3) var(--space-4)", display: "flex", flexDirection: "column", gap: "var(--space-1)", width: "100%" }}>
+                  <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                    {chosen(o.name) && <Tag variant="rust" size="sm" dot>Chosen</Tag>}
+                    <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-body)", color: "var(--bone-50)" }}>{o.name}</span>
+                  </span>
+                  <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-300)" }}>{o.text}</span>
+                </button>
+              );
+            };
             return (
-              <Panel tone="dark" title="Perks" label="1 Primary + 1 Secondary">
-                <span className="dod-label">Primary, choose one</span>
-                <div style={{ display: "grid", gap: "var(--space-2)", margin: "var(--space-2) 0 var(--space-4)" }}>{rp.primary.map(perkButton)}</div>
-                <span className="dod-label">Secondary, choose one</span>
-                <div style={{ display: "grid", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>{rp.secondary.map(perkButton)}</div>
+              <Panel tone="dark" title="Starting Perk" label="1 Established Primary">
+                <span className="dod-label">Established Primary, choose one</span>
+                <div style={{ display: "grid", gap: "var(--space-2)", margin: "var(--space-2) 0 var(--space-3)" }}>{opts.map(perkButton)}</div>
+                <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", margin: 0 }}>
+                  A Secondary Role and the rest of your Signature Loadout (Vector, Symbol, mutations) are earned in play as your Bubble tracks rise, then selected on the sheet.
+                </p>
               </Panel>
             );
           })()}

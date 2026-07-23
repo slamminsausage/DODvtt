@@ -18,6 +18,8 @@ export interface GearCatalogItem {
   range?: string;
   capacity?: string;
   protection?: string;
+  /** Armor durability: hits absorbed before it drops a condition state. */
+  dur?: number;
   /** Consumable charges/uses. */
   uses?: string;
   /** Black-market acquisition Heat (baseline). */
@@ -55,12 +57,12 @@ export const GEAR_CATALOG: GearCatalogItem[] = [
   { name: "Pry Tool / Work Maul", category: "weapon", subtype: "Melee", bonus: "+0", traits: "Doubles as TEC tool for forced entry and demolition." },
   { name: "Monowire Garrote", category: "weapon", subtype: "Melee", bonus: "+2d6", traits: "Close only. Silent. On critical success, automatic death outside of combat. +0 bonus during combat; the +2d6 only applies with a stealth roll outside combat." },
   // ---- Armor ----
-  { name: "Civilian Jacket (Reinforced)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Passes visual inspection. No movement penalty." },
-  { name: "Reinforced Duster", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Conceals sidearm at standard inspection. No movement penalty." },
-  { name: "Trauma Plate Vest", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit, first Wound check each combat", traits: "-1m movement. Visible carry." },
-  { name: "Combat Hardsuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1d6 incoming damage, all hits", traits: "-2m movement. Full visibility. Generates Heat in civilian areas. Requires Mechanic to repair beyond Worn." },
-  { name: "Ballistic Weave Undersuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Worn under clothing. Undetectable without physical search." },
-  { name: "Exo-Frame (Partial)", category: "armor", subtype: "Armor", bonus: "", protection: "-1d6 incoming damage once per combat", traits: "+1d6 STR-based rolls. -2m movement. Lineage penalties may apply." },
+  { name: "Civilian Jacket (Reinforced)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 2, traits: "Passes visual inspection. No movement penalty." },
+  { name: "Reinforced Duster", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 3, traits: "Conceals sidearm at standard inspection. No movement penalty." },
+  { name: "Trauma Plate Vest", category: "armor", subtype: "Armor", bonus: "", protection: "-2 Grit", dur: 3, traits: "-1m movement. Visible carry." },
+  { name: "Combat Hardsuit", category: "armor", subtype: "Armor", bonus: "", protection: "-2 Grit", dur: 6, traits: "Sealed vs hostile atmosphere, dust, and brief vacuum. -2m movement. Generates Heat in civilian areas. Requires Mechanic to repair beyond Worn." },
+  { name: "Ballistic Weave Undersuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 2, traits: "Worn under clothing. Undetectable without physical search." },
+  { name: "Exo-Frame (Partial)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 4, traits: "+1d6 STR-based rolls. Negate 1 Shock Check per combat. -2m movement. Lineage penalties may apply." },
   // ---- Tools ----
   { name: "Basic Field Toolkit", category: "gear", subtype: "Tool", bonus: "Required", traits: "Required for field Repair on personal weapons and standard gear. Without it, degraded gear cannot be repaired in the field." },
   { name: "Modular Tool Rig", category: "gear", subtype: "Tool", bonus: "+1d6 Repair / Engineering", traits: "Wearable. Counts as a full toolkit. Required for most Mechanic field work." },
@@ -123,25 +125,6 @@ export const GEAR_CATALOG: GearCatalogItem[] = [
   { name: "Enforcement Override Chip", category: "gear", subtype: "Black Market", bonus: "+2d6 Infiltration vs regulated systems", acqHeat: "+2", traits: "Bypasses Regulated-tier security. Single use. Burns on detection. Conclave-origin." },
 ];
 
-/** Posse-level vehicles and mounts. Tracked at the Posse with their own
- * Condition track; damage requires Engineering rather than Repair. */
-export interface VehicleItem {
-  name: string;
-  capacity: string;
-  speed: string;
-  bonus: string;
-  traits: string;
-}
-export const VEHICLES: VehicleItem[] = [
-  { name: "Sand Runner (Light)", capacity: "2 crew", speed: "Fast", bonus: "+1d6 Drive", traits: "Open frame. No cover. Agile in open terrain. -1d6 Drive in urban or confined spaces." },
-  { name: "Caravan Hauler", capacity: "8 crew + cargo", speed: "Slow", bonus: "+0 Drive", traits: "Enclosed cab provides cover. -2d6 Drive in pursuit or evasion. Full Posse cargo capacity." },
-  { name: "Armored Transit Crawler", capacity: "6 crew", speed: "Slow", bonus: "+0 Drive", traits: "Full cover for passengers. -1d6 on incoming ranged vs occupants. Generates Heat in civilian zones." },
-  { name: "Stripped Dirt Runner", capacity: "1-2 crew", speed: "Very Fast", bonus: "+2d6 Drive", traits: "No cargo. No cover. Built for speed and terrain. Worn typical. Breaks on a Catastrophic Failure Drive roll." },
-  { name: "Salvage Rig", capacity: "4 crew + crane", speed: "Very Slow", bonus: "+1d6 Engineering / Scavenge", traits: "Mobile workshop with basic tool facilities. Cannot evade or pursue." },
-  { name: "Draft Beast (Standard)", capacity: "1 rider + light load", speed: "Moderate", bonus: "+0 Wrangle / Ride", traits: "Common on The Dry. Low Heat profile. Cannot operate in extreme heat without Survival support." },
-  { name: "Trained War Mount", capacity: "1 rider", speed: "Fast", bonus: "+1d6 Wrangle / Ride", traits: "Trained for combat noise. Rider gains +1d6 to mounted Melee. Rare and expensive." },
-  { name: "Pack Animal", capacity: "Cargo only", speed: "Slow", bonus: "+0", traits: "4x carrying capacity of a single character. No rider." },
-];
 
 export const GEAR_SUBTYPES: GearSubtype[] = ["Sidearm", "Long Arm", "Heavy", "Melee", "Armor", "Tool", "Gear", "Survival", "Consumable", "Black Market"];
 
@@ -167,7 +150,13 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
     uses: item.uses,
     rating: rating || undefined,
     bonus: item.bonus || undefined,
+    armorDurMax: item.dur,
     condition: "Functional",
     description: item.traits,
   });
 }
+
+/** Armor durability by catalog name, for backfilling records saved before the counter existed. */
+export const ARMOR_DUR_BY_NAME: Record<string, number> = Object.fromEntries(
+  GEAR_CATALOG.filter((i) => i.category === "armor" && i.dur != null).map((i) => [i.name, i.dur as number]),
+);

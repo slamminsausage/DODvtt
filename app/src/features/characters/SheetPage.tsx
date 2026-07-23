@@ -6,14 +6,15 @@ import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
 import {
-  reloadWeapon, spendUse, spendAmmo, tracksAmmo, tracksUses,
+  reloadWeapon, spendUse, spendAmmo, tracksAmmo, tracksUses, tracksArmorDur, absorbHit, isUsable,
   weaponFireModes, canFire, weaponAttack, rollContribution, type FireMode,
 } from "@/game/gear";
 import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
-import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME } from "@/content/data";
+import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption } from "@/content/data";
+import { unlockedPrimaryTiers, unlockedSecondaryTiers, mutationRoles } from "@/game/loadout";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 import { useRollLog } from "@/lib/stores/rollLog";
 import { useTableStore } from "@/lib/stores/tableStore";
@@ -191,7 +192,8 @@ export function SheetPage() {
     const weaponDice = rollContribution(g, skill, skillNames).dice;
     const base = diceFor(pc.characteristics[char]) + skillDice(pts) + weaponDice + mode.bonusDice;
     const disadv = skillDice(pts) === 0;
-    doRoll(`${g.name} · ${mode.name}`, base, char, disadv, {
+    const label = mode.suppressive ? `${g.name} · Suppressive (vs WIL, no damage)` : `${g.name} · ${mode.name}`;
+    doRoll(label, base, char, disadv, {
       gearId: g.id,
       ammoCost: mode.ammoCost,
     });
@@ -235,6 +237,15 @@ export function SheetPage() {
   const reloadGear = (gearId: string) =>
     patch({ gear: pc.gear.map((x) => (x.id === gearId ? reloadWeapon(x) : x)) });
 
+  /** Absorb one reduced hit with armor; toast when it drops a condition state. */
+  const absorbArmorHit = (gearId: string) => {
+    const cur = pc.gear.find((x) => x.id === gearId);
+    if (!cur) return;
+    const next = absorbHit(cur);
+    if (next.condition !== cur.condition) toast.warn(`${cur.name} drops to ${next.condition}; Durability refills.`);
+    patch({ gear: pc.gear.map((x) => (x.id === gearId ? next : x)) });
+  };
+
   const unlockedAdjacent = new Set<string>();
   for (const s of SKILLS) {
     if ((pc.skillPoints[s.name] ?? 0) >= POINTS_PER_DIE) for (const a of s.adjacent ?? []) unlockedAdjacent.add(a);
@@ -265,6 +276,13 @@ export function SheetPage() {
   const ranked = ROLES.map((r) => ({ role: r as string, n: pc.bubbles[r] ?? 0 })).sort((a, b) => b.n - a.n);
   const primaryRole = ranked[0]?.n > 0 ? ranked[0].role : pc.role;
   const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
+
+  // Signature Loadout: choose one option per unlocked slot (label = slot key).
+  const slotChoice = (label: string) => pc.perks.find((p) => p.label === label);
+  const setSlot = (label: string, opt: PerkOption | null) => {
+    const others = pc.perks.filter((p) => p.label !== label);
+    patch({ perks: opt ? [...others, makePerk(label, opt)] : others });
+  };
 
   return (
     <div className="dod-sheet" style={{ maxWidth: "var(--w-content)" }}>
@@ -411,6 +429,7 @@ export function SheetPage() {
                       {items.map((g) => {
                         const hasAmmo = tracksAmmo(g);
                         const hasUses = tracksUses(g);
+                        const hasArmorDur = tracksArmorDur(g);
                         const empty = hasAmmo && (g.ammo ?? 0) <= 0;
                         const isWeapon = (g.category ?? "gear") === "weapon";
                         const isConsumable = !isWeapon && (g.subtype === "Consumable" || hasUses);
@@ -429,9 +448,11 @@ export function SheetPage() {
                                   key={m.name}
                                   className="dod-print-hide"
                                   size="sm"
-                                  variant={m.name === "Burst" ? "secondary" : "engine"}
+                                  variant={m.name === "Fire" ? "engine" : "secondary"}
                                   disabled={mortal || !canFire(g, m)}
-                                  title={m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost} round${m.ammoCost > 1 ? "s" : ""}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
+                                  title={m.suppressive
+                                    ? `Suppressive: spend ${m.ammoCost} rounds, roll Firearms vs the highest WIL of up to 3 targets. No damage.`
+                                    : m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost} round${m.ammoCost > 1 ? "s" : ""}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
                                   aria-label={`${m.name} ${g.name}`}
                                   onClick={() => fireWeaponAttack(g, m)}
                                 >
@@ -452,6 +473,14 @@ export function SheetPage() {
                                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.usesRemaining} left</span>
                                   )}
                                   <Button size="sm" variant="engine" aria-label={`Use ${g.name}`} onClick={() => applyGearConsumable(g)}>Use</Button>
+                                </span>
+                              )}
+                              {hasArmorDur && (
+                                <span className="dod-print-hide" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+                                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 52, textAlign: "right" }}>
+                                    ▣ {g.armorDur}/{g.armorDurMax}
+                                  </span>
+                                  <Button size="sm" variant="engine" disabled={mortal || !isUsable(g.condition)} title="Absorb one reduced hit: spend 1 Durability. At 0 the armor drops a condition state and Durability refills." aria-label={`Absorb a hit with ${g.name}`} onClick={() => absorbArmorHit(g.id)}>Absorb</Button>
                                 </span>
                               )}
                               <button
@@ -491,21 +520,55 @@ export function SheetPage() {
             </Panel>
           )}
 
-          {pc.perks.length > 0 && (
-            <Panel tone="dark" title="Perks">
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-                {pc.perks.map((perk) => (
-                  <div key={perk.name}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", marginBottom: "var(--space-1)" }}>
-                      <Tag variant={perk.label === "primary" ? "rust" : "neutral"} size="sm">{perk.label}</Tag>
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-title)", color: "var(--bone-50)" }}>{perk.name}</span>
+          {/* Signature Loadout: perks unlock by Bubble band; mutations at 20 / 30. */}
+          <Panel tone="dark" title="Signature Loadout" label="Perks unlock by Bubble band">
+            {(() => {
+              const slotBlock = (slotLabel: string, tierName: string, options: PerkOption[], accent: "rust" | "neutral") => {
+                const cur = slotChoice(slotLabel);
+                return (
+                  <div key={slotLabel} style={{ marginBottom: "var(--space-3)" }}>
+                    <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>{tierName}</div>
+                    <div style={{ display: "grid", gap: "var(--space-2)" }}>
+                      {options.map((o) => {
+                        const on = cur?.name === o.name;
+                        return (
+                          <button key={o.name} type="button" className="dod-print-hide" onClick={() => setSlot(slotLabel, on ? null : o)}
+                            style={{ textAlign: "left", cursor: "pointer", border: `1px solid ${on ? "var(--rust-500)" : "var(--ink-700)"}`, background: on ? "rgba(181,71,31,0.12)" : "var(--ink-void)", padding: "var(--space-3) var(--space-4)", display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+                            <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                              {on && <Tag variant={accent} size="sm" dot>Active</Tag>}
+                              <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-body)", color: "var(--bone-50)" }}>{o.name}</span>
+                            </span>
+                            <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: on ? "var(--bone-300)" : "var(--bone-400)" }}>{o.text}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-400)" }}>{perk.text}</p>
                   </div>
-                ))}
-              </div>
-            </Panel>
-          )}
+                );
+              };
+              const blocks: React.ReactNode[] = [];
+              const pRole = primaryRole ?? "";
+              const pBub = pc.bubbles[pRole] ?? 0;
+              if (LOADOUTS[pRole]) {
+                blocks.push(<div key="ph" className="dod-label" style={{ color: "var(--signal-amber)", marginBottom: "var(--space-2)" }}>Primary · {pRole} ({pBub} bubbles)</div>);
+                const line = LOADOUTS[pRole].primary;
+                for (const t of unlockedPrimaryTiers(pBub)) blocks.push(slotBlock(`Primary ${t.tier}`, `${t.tier} Primary`, line[t.tier as keyof typeof line], "rust"));
+              }
+              if (secondaryRole && LOADOUTS[secondaryRole]) {
+                const sBub = pc.bubbles[secondaryRole] ?? 0;
+                blocks.push(<div key="sh" className="dod-label" style={{ color: "var(--signal-amber)", margin: "var(--space-4) 0 var(--space-2)" }}>Secondary · {secondaryRole} ({sBub} bubbles)</div>);
+                const line = LOADOUTS[secondaryRole].secondary;
+                for (const t of unlockedSecondaryTiers(sBub)) blocks.push(slotBlock(`Secondary ${t.tier}`, `${t.tier} Secondary`, line[t.tier as keyof typeof line], "neutral"));
+              }
+              const muts = mutationRoles(pc.bubbles).filter((m) => LOADOUTS[m.role]);
+              if (muts.length) {
+                blocks.push(<div key="mh" className="dod-label" style={{ color: "var(--heat-400)", margin: "var(--space-4) 0 var(--space-2)" }}>Mutations (permanent)</div>);
+                for (const m of muts) for (const t of m.tiers) blocks.push(slotBlock(`${m.role} ${t.tier} Mutation`, `${m.role} · ${t.tier} Mutation`, LOADOUTS[m.role].mutations[t.tier as "Minor" | "Major"], "neutral"));
+              }
+              if (blocks.length === 0) return <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No perk slots yet. Your Primary Role opens its first Established perk at 10 bubbles.</p>;
+              return <>{blocks}</>;
+            })()}
+          </Panel>
         </div>
 
         {/* RIGHT RAIL */}

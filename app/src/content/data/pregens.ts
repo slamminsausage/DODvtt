@@ -135,7 +135,7 @@ const raw: z.input<typeof characterSchema>[] = [
       { id: "g7", name: "3 Days Rations", category: "gear", subtype: "Consumable", uses: "3 days", condition: "Functional", description: "Three person-days. You burn more calories than most." },
     ],
     perks: [
-      { label: "primary", name: "Presence", text: "At the start of any violent scene, NPCs in close range roll WIL vs your Intimidation. Those who fail start at Disadvantage." },
+      { label: "primary", name: "Structural", text: "On inflicting a melee Wound, apply one Shocked condition automatically; a failed Shock Check then applies a second, different one." },
       { label: "secondary", name: "Shake It Off", text: "Once per combat when you take a Wound, delay the Grit ceiling reduction until end of scene." },
     ],
     notes: "",

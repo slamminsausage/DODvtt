@@ -46,6 +46,9 @@ export const gearSchema = z.object({
   ammoMax: z.number().int().min(0).optional(),
   /** Live supply charges remaining (rations, medkits, doses). */
   usesRemaining: z.number().int().min(0).optional(),
+  /** Live armor durability: points left before the armor drops a condition state, and its full value. */
+  armorDur: z.number().int().min(0).optional(),
+  armorDurMax: z.number().int().min(0).optional(),
   /** Type or rating, e.g. "Pistol · 2d6" or "Composite · −1d6 incoming". */
   rating: z.string().optional(),
   /** Additional bonus an item confers. */

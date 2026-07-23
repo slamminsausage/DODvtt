@@ -4,6 +4,9 @@ import { toast } from "@/lib/stores/toastStore";
 import { MapDisc } from "./MapDisc";
 import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
+import { PursuitTracker } from "./PursuitTracker";
+import { TravelTracker } from "./TravelTracker";
+import { CampaignTracker } from "./CampaignTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
 import { CustomLocationLayer } from "./CustomLocationLayer";
@@ -11,12 +14,13 @@ import { useRegionStore } from "@/lib/stores/regionStore";
 import { useCustomLocations } from "@/lib/stores/customLocationsStore";
 import { useTokensStore } from "@/lib/stores/tokensStore";
 import { useTableStore } from "@/lib/stores/tableStore";
+import { DEBT_CAP, LEDGER_CAP, DEBT_SPENDS, LEDGER_SPENDS, type SpendOption } from "@/game/debt";
 import { useActiveCampaign } from "@/lib/campaigns/hooks";
 import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
-type Tab = "region" | "battlemap" | "encounter";
+type Tab = "region" | "battlemap" | "encounter" | "pursuit" | "travel" | "campaign";
 
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
@@ -45,6 +49,9 @@ export function GmMapPage() {
           <Button variant={tab === "region" ? "primary" : "secondary"} onClick={() => setTab("region")}>Region Map</Button>
           <Button variant={tab === "battlemap" ? "primary" : "secondary"} onClick={() => setTab("battlemap")}>Battlemap</Button>
           <Button variant={tab === "encounter" ? "primary" : "secondary"} onClick={() => setTab("encounter")}>Encounter</Button>
+          <Button variant={tab === "pursuit" ? "primary" : "secondary"} onClick={() => setTab("pursuit")}>Pursuit</Button>
+          <Button variant={tab === "travel" ? "primary" : "secondary"} onClick={() => setTab("travel")}>Travel</Button>
+          <Button variant={tab === "campaign" ? "primary" : "secondary"} onClick={() => setTab("campaign")}>Campaign</Button>
         </div>
       </div>
 
@@ -93,6 +100,12 @@ export function GmMapPage() {
         </div>
       ) : tab === "battlemap" ? (
         <Battlemap />
+      ) : tab === "pursuit" ? (
+        <PursuitTracker />
+      ) : tab === "travel" ? (
+        <TravelTracker />
+      ) : tab === "campaign" ? (
+        <CampaignTracker />
       ) : (
         <CombatTracker />
       )}
@@ -100,30 +113,80 @@ export function GmMapPage() {
   );
 }
 
-/** Posse Debt pool + GM Consequence tokens (Debt System). */
+/** Posse Debt pool + GM Ledger tokens with their spend menus (Debt System). */
 function PosseLedger() {
-  const { debt, consequence, addDebt, spendDebt, addConsequence } = useTableStore();
-  const counter = (label: string, value: number, onMinus: () => void, onPlus: () => void, color: string) => (
+  const { debt, ledger, addDebt, spendDebt, addLedger, spendLedger } = useTableStore();
+  const [menu, setMenu] = React.useState<"debt" | "ledger" | null>(null);
+
+  const counter = (label: string, value: number, cap: number, onMinus: () => void, onPlus: () => void, color: string) => (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-2) 0", borderBottom: "1px solid var(--ink-800)" }}>
       <span className="dod-label">{label}</span>
       <span style={{ display: "flex", alignItems: "center", gap: "var(--space-3)" }}>
-        <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color, minWidth: 22, textAlign: "center" }}>{value}</span>
+        <span style={{ fontFamily: "var(--font-display)", fontWeight: 900, fontSize: "var(--fs-title)", color, minWidth: 40, textAlign: "right" }}>
+          {value}<span style={{ fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}> / {cap}</span>
+        </span>
         <Button size="sm" variant="secondary" aria-label={`Decrease ${label}`} onClick={onMinus}>−</Button>
         <Button size="sm" variant="secondary" aria-label={`Increase ${label}`} onClick={onPlus}>+</Button>
       </span>
     </div>
   );
+
+  const spendDebtWith = (o: SpendOption) => {
+    spendDebt();
+    toast.ok(`Debt spent · ${o.label}. A token moves to the Ledger.`);
+    setMenu(null);
+  };
+  const spendLedgerWith = (o: SpendOption) => {
+    spendLedger();
+    toast.warn(`Ledger token collected · ${o.label}.`);
+    setMenu(null);
+  };
+
   return (
     <Panel tone="dark" title="Posse Ledger" label="Debt System">
-      {counter("Debt Tokens", debt, () => addDebt(-1), () => addDebt(1), "var(--signal-amber)")}
-      {counter("Consequence", consequence, () => addConsequence(-1), () => addConsequence(1), "var(--heat-400)")}
-      <Button size="sm" variant="danger" style={{ width: "100%", marginTop: "var(--space-3)" }} disabled={debt <= 0} onClick={spendDebt}>
-        Spend Debt → +1 Consequence
-      </Button>
-      <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-2)" }}>
-        Spending a token still generates Heat unless that is its sole purpose.
+      {counter("Debt Tokens", debt, DEBT_CAP, () => addDebt(-1), () => addDebt(1), "var(--signal-amber)")}
+      {counter("Ledger (GM)", ledger, LEDGER_CAP, () => addLedger(-1), () => addLedger(1), "var(--heat-400)")}
+
+      <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-3)" }}>
+        <Button size="sm" variant={menu === "debt" ? "primary" : "secondary"} style={{ flex: 1 }} disabled={debt <= 0}
+          onClick={() => setMenu((m) => (m === "debt" ? null : "debt"))}>
+          Spend Debt
+        </Button>
+        <Button size="sm" variant={menu === "ledger" ? "primary" : "secondary"} style={{ flex: 1 }} disabled={ledger <= 0}
+          onClick={() => setMenu((m) => (m === "ledger" ? null : "ledger"))}>
+          Spend Ledger
+        </Button>
+      </div>
+
+      {menu === "debt" && (
+        <SpendMenu title="Debt Token → improve the roll, before consequences" options={DEBT_SPENDS} onPick={spendDebtWith} accent="var(--signal-amber)" />
+      )}
+      {menu === "ledger" && (
+        <SpendMenu title="Ledger Token → causal, announced, proportional" options={LEDGER_SPENDS} onPick={spendLedgerWith} accent="var(--heat-400)" />
+      )}
+
+      <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginTop: "var(--space-3)" }}>
+        One Debt Token = one effect, at most one per roll. Every spent token moves to the Ledger. A Ledger token cannot negate a success, change a die, or add non-causal Heat.
       </p>
     </Panel>
+  );
+}
+
+/** Compact list of spend options with their rule text. */
+function SpendMenu({ title, options, onPick, accent }: { title: string; options: SpendOption[]; onPick: (o: SpendOption) => void; accent: string }) {
+  return (
+    <div style={{ marginTop: "var(--space-3)", border: "1px solid var(--ink-700)", borderLeft: `3px solid ${accent}`, padding: "var(--space-3)" }}>
+      <div className="dod-label" style={{ marginBottom: "var(--space-2)", color: "var(--text-muted)" }}>{title}</div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+        {options.map((o) => (
+          <button key={o.id} onClick={() => onPick(o)}
+            style={{ textAlign: "left", cursor: "pointer", background: "var(--ink-void)", border: "1px solid var(--ink-700)", padding: "var(--space-2) var(--space-3)" }}>
+            <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>{o.label}</div>
+            <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>{o.effect}</div>
+          </button>
+        ))}
+      </div>
+    </div>
   );
 }
 

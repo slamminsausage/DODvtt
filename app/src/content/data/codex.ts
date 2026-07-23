@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
-import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
-import { PERKS_BY_ROLE } from "./perks";
+import { GEAR_CATALOG, type GearSubtype } from "./gear";
+import { VEHICLE_PROFILES } from "./vehicles";
+import { LOADOUTS } from "./perks";
 import { STARTING_GEAR } from "./startingGear";
 import { ROLE_PACKAGES } from "./roles";
 
@@ -115,16 +116,17 @@ const raw: z.input<typeof codexSchema> = {
       title: "Role Perks",
       lede: "Edges earned by doing the work, and by surviving it.",
       blocks: [
-        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
+        { type: "p", text: "Each role has a Primary line (Established / Vector / Symbol), a Secondary line (Emergent / Established / Vector), and two tiers of Mutation. Slots unlock by Bubble band: Primary at 10 / 20 / 30, Secondary at 5 / 15 / 25, and Mutations at 20 (Minor) and 30 (Major) on any track. Choose one option per unlocked slot." },
         ...ROLE_PACKAGES.flatMap((rp) => {
-          const p = PERKS_BY_ROLE[rp.role];
-          if (!p) return [];
+          const l = LOADOUTS[rp.role];
+          if (!l) return [];
+          const rows: string[][] = [];
+          for (const t of ["Established", "Vector", "Symbol"] as const) for (const o of l.primary[t]) rows.push([`Primary · ${t}`, o.name, o.text]);
+          for (const t of ["Emergent", "Established", "Vector"] as const) for (const o of l.secondary[t]) rows.push([`Secondary · ${t}`, o.name, o.text]);
+          for (const t of ["Minor", "Major"] as const) for (const o of l.mutations[t]) rows.push([`Mutation · ${t}`, o.name, o.text]);
           return [
             { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
-            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
-              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
-              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
-            ] },
+            { type: "table" as const, widths: "120px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows },
           ];
         }),
       ],
@@ -218,8 +220,8 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "heat",
-      title: "Heat, Pressure & Morality",
-      lede: "Heat is systemic attention. Pressure is local failure. Morality is how the region reads you.",
+      title: "Heat, Pressure & Doctrine",
+      lede: "Heat is systemic attention. Pressure is local failure. Doctrine is how the region reads you.",
       blocks: [
         { type: "p", text: "Every action is evaluated less by severity than by visibility, replicability, and narrative clarity. A clean kill draws less Heat than a public mercy. A quiet theft draws less than a symbolic stand. Heat tracks deviation, nothing else, and it does not fall on its own." },
         { type: "p", text: "Heat is tracked per region and stacks cumulatively. It rises from violence, infrastructure disruption, power shifts, public instability, advancing pressure tracks, automatic Heat from Resistance Bands, and rerolls (+2). Base is +1 per qualifying action unless otherwise specified." },
@@ -234,8 +236,8 @@ const raw: z.input<typeof codexSchema> = {
           ["8", "Major crisis"],
           ["10", "Imminent collapse"],
         ] },
-        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a morally Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
-        { type: "p", text: "Regional Morality tags how an action resolves conflict, not its intent. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
+        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a Doctrine-Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
+        { type: "p", text: "Regional Doctrine tags how an action resolves conflict, not its intent. It is how a region's constraints express as local values, adjusting witnesses, cooperation, and consequences without a morality calculation after every roll. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
         { type: "table", widths: "180px 1fr", cols: ["Action vs region", "Effect"], rows: [
           ["Matches Dominant", "−1 Heat (minimum 0) and −1 pressure step; eligible to earn Debt."],
           ["Matches Tolerated", "No change; eligible to earn Debt."],
@@ -287,8 +289,15 @@ const raw: z.input<typeof codexSchema> = {
         { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
         { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
         { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
-        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
-        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
+        { type: "p", text: "Vehicles and mounts are Posse-scale transport. Machines use Hull and the condition ladder (Engineering to repair, not Repair); living mounts use Grit and Wounds by grade. Range is measured in travel legs." },
+        { type: "table", widths: "150px 60px 1fr 70px 60px 1.6fr", cols: ["Name", "Spd", "Hull / Grit", "Range", "Price", "Traits"], rows: VEHICLE_PROFILES.map((v) => [
+          v.name,
+          `${v.speed} (${v.handling})`,
+          v.kind === "livingMount" ? `Grit ${v.grit} · ${v.wounds}W` : `Hull ${v.hull} · Armor ${v.armor}`,
+          v.range != null ? `${v.range} legs` : "-",
+          v.price,
+          v.traits,
+        ]) },
       ],
     },
 

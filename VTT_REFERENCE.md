@@ -1000,8 +1000,9 @@ Character
   mutations: [ {role, tier: minor|major, name} ]              # permanent
   gear: [ {
     name, category, condition: F|W|D|B, bonus?,
-    ammo?, ammoMax?,        # weapons: rounds loaded / capacity (1 attack spends 1)
+    ammo?, ammoMax?,        # weapons: rounds loaded / capacity (Fire 1, Burst/Suppressive 2)
     usesRemaining?,         # supplies: charges left (rations, doses)
+    armorDur?, armorDurMax?,# armor: absorb 1 hit spends 1; at 0 drops a condition state and refills
   } ]
   activeEffects: [ {        # primed roll buffs from used items
     source, bonus,          # e.g. +1 die

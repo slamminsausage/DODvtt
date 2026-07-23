@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import type { ArmorState } from "@/game/combat";
 
 /** A participant in the initiative order (a Gunslinger or an NPC). */
 export interface Combatant {
@@ -13,7 +14,20 @@ export interface Combatant {
   /** Dice rolled for initiative (AGI pool for PCs; defaults to 2 for NPCs). */
   iniDice?: number;
   isPC: boolean;
-  shock?: { sux: number };
+  /** Reactions available this turn (reset to 1 each round; Guard/Full Defense raise it). */
+  reactions?: number;
+  /** Worn armor: Grit reduction with its own Durability track. */
+  armor?: ArmorState;
+  /** Last Shock Check: the WIL successes rolled and the attack net they had to beat. */
+  shock?: { sux: number; net?: number };
+  /** NPC opposition tier (1/2/3); sets the Wound count that removes them. */
+  tier?: 1 | 2 | 3;
+  /** Machines/vehicles: track Hull + condition ladder instead of Grit + Wounds. */
+  hull?: boolean;
+  /** Display label for the kind (e.g. "Machine", "Mount"); NPCs use their tier. */
+  kindLabel?: string;
+  /** Profile summary shown in the tracker (final pools, gear, trick). */
+  note?: string;
 }
 
 export interface Encounter {
