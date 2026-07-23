@@ -192,7 +192,8 @@ export function SheetPage() {
     const weaponDice = rollContribution(g, skill, skillNames).dice;
     const base = diceFor(pc.characteristics[char]) + skillDice(pts) + weaponDice + mode.bonusDice;
     const disadv = skillDice(pts) === 0;
-    doRoll(`${g.name} · ${mode.name}`, base, char, disadv, {
+    const label = mode.suppressive ? `${g.name} · Suppressive (vs WIL, no damage)` : `${g.name} · ${mode.name}`;
+    doRoll(label, base, char, disadv, {
       gearId: g.id,
       ammoCost: mode.ammoCost,
     });
@@ -437,9 +438,11 @@ export function SheetPage() {
                                   key={m.name}
                                   className="dod-print-hide"
                                   size="sm"
-                                  variant={m.name === "Burst" ? "secondary" : "engine"}
+                                  variant={m.name === "Fire" ? "engine" : "secondary"}
                                   disabled={mortal || !canFire(g, m)}
-                                  title={m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost} round${m.ammoCost > 1 ? "s" : ""}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
+                                  title={m.suppressive
+                                    ? `Suppressive: spend ${m.ammoCost} rounds, roll Firearms vs the highest WIL of up to 3 targets. No damage.`
+                                    : m.ammoCost > 0 ? `${m.name}: spend ${m.ammoCost} round${m.ammoCost > 1 ? "s" : ""}${m.bonusDice ? `, +${m.bonusDice}d6` : ""}` : m.name}
                                   aria-label={`${m.name} ${g.name}`}
                                   onClick={() => fireWeaponAttack(g, m)}
                                 >

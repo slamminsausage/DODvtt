@@ -1,6 +1,8 @@
 /**
- * Regional Morality (per the Regional Morality System). Orientations describe
- * how an action resolves conflict, not intent. Each region assigns one of each.
+ * Regional Doctrine (Core Rulebook, Chapter 11; the internal identifiers keep
+ * the older "moral" names to preserve the persisted region store shape).
+ * Orientations describe how an action resolves conflict, not intent, expressing
+ * a region's constraints as local values. Each region assigns one of each.
  */
 export const ORIENTATIONS = ["Pacifist", "Pragmatic", "Apex"] as const;
 export type Orientation = (typeof ORIENTATIONS)[number];

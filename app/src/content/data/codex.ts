@@ -220,8 +220,8 @@ const raw: z.input<typeof codexSchema> = {
 
     {
       id: "heat",
-      title: "Heat, Pressure & Morality",
-      lede: "Heat is systemic attention. Pressure is local failure. Morality is how the region reads you.",
+      title: "Heat, Pressure & Doctrine",
+      lede: "Heat is systemic attention. Pressure is local failure. Doctrine is how the region reads you.",
       blocks: [
         { type: "p", text: "Every action is evaluated less by severity than by visibility, replicability, and narrative clarity. A clean kill draws less Heat than a public mercy. A quiet theft draws less than a symbolic stand. Heat tracks deviation, nothing else, and it does not fall on its own." },
         { type: "p", text: "Heat is tracked per region and stacks cumulatively. It rises from violence, infrastructure disruption, power shifts, public instability, advancing pressure tracks, automatic Heat from Resistance Bands, and rerolls (+2). Base is +1 per qualifying action unless otherwise specified." },
@@ -236,8 +236,8 @@ const raw: z.input<typeof codexSchema> = {
           ["8", "Major crisis"],
           ["10", "Imminent collapse"],
         ] },
-        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a morally Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
-        { type: "p", text: "Regional Morality tags how an action resolves conflict, not its intent. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
+        { type: "p", text: "A track advances +1 segment on a partial success, a failure, a spent Debt Consequence, a Doctrine-Rejected action, Heat escalation, or a GM consequence. Heat accelerates it: Warm +1, Hot +2, Critical +3, and at Intervention an advance fills it immediately. A single action advances a track only once, though multiple triggers in a scene can each advance it. Reduction takes direct player action, 1 to 2 segments per mitigating success." },
+        { type: "p", text: "Regional Doctrine tags how an action resolves conflict, not its intent. It is how a region's constraints express as local values, adjusting witnesses, cooperation, and consequences without a morality calculation after every roll. Each region has a Dominant, a Tolerated, and a Rejected orientation drawn from Pacifist (restraint, de-escalation, preservation), Pragmatic (necessity, compromise, least-worst outcomes), and Apex (decisive force, dominance, symbolic violence)." },
         { type: "table", widths: "180px 1fr", cols: ["Action vs region", "Effect"], rows: [
           ["Matches Dominant", "−1 Heat (minimum 0) and −1 pressure step; eligible to earn Debt."],
           ["Matches Tolerated", "No change; eligible to earn Debt."],

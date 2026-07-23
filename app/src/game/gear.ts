@@ -86,9 +86,11 @@ export function spendAmmo(g: Gear, n: number): Gear {
 
 /** A way to attack with a weapon: its ammunition cost and bonus dice. */
 export interface FireMode {
-  name: string;      // "Strike" | "Fire" | "Burst"
+  name: string;      // "Strike" | "Fire" | "Burst" | "Suppressive"
   ammoCost: number;  // rounds spent
   bonusDice: number; // extra dice this mode grants
+  /** Suppressive fire: opposed by targets' highest WIL, deals no damage. */
+  suppressive?: boolean;
 }
 
 /** Is this a melee weapon (no ammunition track)? */
@@ -99,7 +101,9 @@ export function isMelee(g: Gear): boolean {
 /**
  * Attack modes for a weapon. Melee weapons Strike for no ammo. Ranged weapons
  * Fire for 1 round; a Burst-trait weapon adds a Burst mode that spends 2 rounds
- * for +1d6 (Core Rulebook Burst). Detected from the item's trait text.
+ * for +1d6, and a Suppressive-trait weapon adds a Suppressive mode that spends 2
+ * rounds, rolls Firearms against the targets' highest WIL, and deals no damage
+ * (Core Rulebook, Chapter 8). Detected from the item's trait text.
  */
 export function weaponFireModes(g: Gear): FireMode[] {
   if (g.category !== "weapon") return [];
@@ -108,6 +112,9 @@ export function weaponFireModes(g: Gear): FireMode[] {
   const traits = `${g.bonus ?? ""} ${g.description ?? ""}`;
   if (/\bBurst\b/i.test(traits) && (g.ammoMax ?? 0) >= 2) {
     modes.push({ name: "Burst", ammoCost: 2, bonusDice: 1 });
+  }
+  if (/\bSuppressive\b/i.test(traits) && (g.ammoMax ?? 0) >= 2) {
+    modes.push({ name: "Suppressive", ammoCost: 2, bonusDice: 0, suppressive: true });
   }
   return modes;
 }

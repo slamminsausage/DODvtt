@@ -129,10 +129,22 @@ describe("fire modes", () => {
 
   it("adds a Burst mode (2 rounds, +1d6) to a Burst weapon", () => {
     const modes = weaponFireModes(smg);
-    expect(modes.map((m) => m.name)).toEqual(["Fire", "Burst"]);
     const burst = modes.find((m) => m.name === "Burst")!;
     expect(burst.ammoCost).toBe(2);
     expect(burst.bonusDice).toBe(1);
+  });
+
+  it("adds a Suppressive mode (2 rounds, no damage) to a Suppressive weapon", () => {
+    const modes = weaponFireModes(smg);
+    expect(modes.map((m) => m.name)).toEqual(["Fire", "Burst", "Suppressive"]);
+    const supp = modes.find((m) => m.name === "Suppressive")!;
+    expect(supp.ammoCost).toBe(2);
+    expect(supp.bonusDice).toBe(0);
+    expect(supp.suppressive).toBe(true);
+  });
+
+  it("omits Suppressive when the weapon lacks the trait", () => {
+    expect(weaponFireModes(pistol).some((m) => m.suppressive)).toBe(false);
   });
 
   it("melee weapons Strike for no ammo", () => {
