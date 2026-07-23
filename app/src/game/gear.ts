@@ -50,6 +50,11 @@ export function tracksUses(g: Gear): boolean {
   return g.usesRemaining != null;
 }
 
+/** Does this instance track armor durability? */
+export function tracksArmorDur(g: Gear): boolean {
+  return (g.category ?? "gear") === "armor" && g.armorDurMax != null && g.armorDurMax > 0;
+}
+
 /**
  * Stamp live counters onto a gear instance. Idempotent: existing counters are
  * preserved, so this is safe to run on load to backfill older records.
@@ -69,7 +74,32 @@ export function withGearCounters(g: Gear): Gear {
     const uses = usesCount(next);
     if (uses != null && uses > 0) next.usesRemaining = uses;
   }
+  if (next.armorDurMax != null && next.armorDur == null) {
+    next.armorDur = next.armorDurMax;
+  }
   return next;
+}
+
+/** The four gear condition states, best to worst. */
+export const CONDITION_LADDER: GearCondition[] = ["Functional", "Worn", "Damaged", "Broken"];
+
+/** Drop a condition one step down the ladder (Broken stays Broken). */
+export function dropCondition(condition?: GearCondition): GearCondition {
+  const i = CONDITION_LADDER.indexOf(condition ?? "Functional");
+  return CONDITION_LADDER[Math.min(CONDITION_LADDER.length - 1, i + 1)];
+}
+
+/**
+ * Absorb one reduced hit with armor. Spends 1 Durability; when it reaches 0 the
+ * armor drops one condition state and Durability refills (Core Rulebook, Ch.8).
+ * Returns the item unchanged when it tracks no durability or is already Broken.
+ */
+export function absorbHit(g: Gear): Gear {
+  if (!tracksArmorDur(g) || !isUsable(g.condition)) return g;
+  const spent = (g.armorDur ?? g.armorDurMax ?? 0) - 1;
+  if (spent > 0) return { ...g, armorDur: spent };
+  const condition = dropCondition(g.condition);
+  return { ...g, condition, armorDur: g.armorDurMax };
 }
 
 /** Fire once: spend a round. Returns the item unchanged when empty/untracked. */

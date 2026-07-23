@@ -4,6 +4,7 @@ import {
   parseLeadingInt, weaponCapacity, usesCount, withGearCounters,
   fireWeapon, reloadWeapon, spendUse, parseBonus, rollContribution,
   spendAmmo, weaponFireModes, canFire, weaponAttack, isMelee,
+  tracksArmorDur, absorbHit, dropCondition,
 } from "./gear";
 
 const SKILLS = ["Firearms", "Repair", "Engineering", "Deception", "Persuasion", "Intimidation", "Stealth", "Infiltration", "Medicine"];
@@ -166,5 +167,43 @@ describe("fire modes", () => {
 
   it("spendAmmo never drops below zero", () => {
     expect(spendAmmo(pistol, 99).ammo).toBe(0);
+  });
+});
+
+describe("armor durability", () => {
+  const vest = withGearCounters(gear({ category: "armor", name: "Trauma Plate Vest", armorDurMax: 3 }));
+
+  it("backfills current durability from the max", () => {
+    expect(tracksArmorDur(vest)).toBe(true);
+    expect(vest.armorDur).toBe(3);
+  });
+
+  it("does not track durability without a max", () => {
+    expect(tracksArmorDur(gear({ category: "armor", name: "Rag" }))).toBe(false);
+    expect(tracksArmorDur(gear({ category: "weapon", armorDurMax: 3 }))).toBe(false);
+  });
+
+  it("spends one durability per absorbed hit", () => {
+    const hit = absorbHit(vest);
+    expect(hit.armorDur).toBe(2);
+    expect(hit.condition).toBe("Functional");
+  });
+
+  it("drops a condition state and refills at zero", () => {
+    const worn = absorbHit({ ...vest, armorDur: 1 });
+    expect(worn.condition).toBe("Worn");
+    expect(worn.armorDur).toBe(3); // refilled
+  });
+
+  it("cannot absorb once Damaged or Broken", () => {
+    const damaged = { ...vest, condition: "Damaged" as const, armorDur: 2 };
+    expect(absorbHit(damaged)).toEqual(damaged);
+  });
+
+  it("walks the condition ladder without passing Broken", () => {
+    expect(dropCondition("Functional")).toBe("Worn");
+    expect(dropCondition("Worn")).toBe("Damaged");
+    expect(dropCondition("Damaged")).toBe("Broken");
+    expect(dropCondition("Broken")).toBe("Broken");
   });
 });

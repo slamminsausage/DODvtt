@@ -6,7 +6,7 @@ import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
 import {
-  reloadWeapon, spendUse, spendAmmo, tracksAmmo, tracksUses,
+  reloadWeapon, spendUse, spendAmmo, tracksAmmo, tracksUses, tracksArmorDur, absorbHit, isUsable,
   weaponFireModes, canFire, weaponAttack, rollContribution, type FireMode,
 } from "@/game/gear";
 import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
@@ -237,6 +237,15 @@ export function SheetPage() {
   const reloadGear = (gearId: string) =>
     patch({ gear: pc.gear.map((x) => (x.id === gearId ? reloadWeapon(x) : x)) });
 
+  /** Absorb one reduced hit with armor; toast when it drops a condition state. */
+  const absorbArmorHit = (gearId: string) => {
+    const cur = pc.gear.find((x) => x.id === gearId);
+    if (!cur) return;
+    const next = absorbHit(cur);
+    if (next.condition !== cur.condition) toast.warn(`${cur.name} drops to ${next.condition}; Durability refills.`);
+    patch({ gear: pc.gear.map((x) => (x.id === gearId ? next : x)) });
+  };
+
   const unlockedAdjacent = new Set<string>();
   for (const s of SKILLS) {
     if ((pc.skillPoints[s.name] ?? 0) >= POINTS_PER_DIE) for (const a of s.adjacent ?? []) unlockedAdjacent.add(a);
@@ -420,6 +429,7 @@ export function SheetPage() {
                       {items.map((g) => {
                         const hasAmmo = tracksAmmo(g);
                         const hasUses = tracksUses(g);
+                        const hasArmorDur = tracksArmorDur(g);
                         const empty = hasAmmo && (g.ammo ?? 0) <= 0;
                         const isWeapon = (g.category ?? "gear") === "weapon";
                         const isConsumable = !isWeapon && (g.subtype === "Consumable" || hasUses);
@@ -463,6 +473,14 @@ export function SheetPage() {
                                     <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-300)" }}>{g.usesRemaining} left</span>
                                   )}
                                   <Button size="sm" variant="engine" aria-label={`Use ${g.name}`} onClick={() => applyGearConsumable(g)}>Use</Button>
+                                </span>
+                              )}
+                              {hasArmorDur && (
+                                <span className="dod-print-hide" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
+                                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", minWidth: 52, textAlign: "right" }}>
+                                    ▣ {g.armorDur}/{g.armorDurMax}
+                                  </span>
+                                  <Button size="sm" variant="engine" disabled={mortal || !isUsable(g.condition)} title="Absorb one reduced hit: spend 1 Durability. At 0 the armor drops a condition state and Durability refills." aria-label={`Absorb a hit with ${g.name}`} onClick={() => absorbArmorHit(g.id)}>Absorb</Button>
                                 </span>
                               )}
                               <button

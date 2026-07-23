@@ -18,6 +18,8 @@ export interface GearCatalogItem {
   range?: string;
   capacity?: string;
   protection?: string;
+  /** Armor durability: hits absorbed before it drops a condition state. */
+  dur?: number;
   /** Consumable charges/uses. */
   uses?: string;
   /** Black-market acquisition Heat (baseline). */
@@ -55,12 +57,12 @@ export const GEAR_CATALOG: GearCatalogItem[] = [
   { name: "Pry Tool / Work Maul", category: "weapon", subtype: "Melee", bonus: "+0", traits: "Doubles as TEC tool for forced entry and demolition." },
   { name: "Monowire Garrote", category: "weapon", subtype: "Melee", bonus: "+2d6", traits: "Close only. Silent. On critical success, automatic death outside of combat. +0 bonus during combat; the +2d6 only applies with a stealth roll outside combat." },
   // ---- Armor ----
-  { name: "Civilian Jacket (Reinforced)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Passes visual inspection. No movement penalty." },
-  { name: "Reinforced Duster", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Conceals sidearm at standard inspection. No movement penalty." },
-  { name: "Trauma Plate Vest", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit, first Wound check each combat", traits: "-1m movement. Visible carry." },
-  { name: "Combat Hardsuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1d6 incoming damage, all hits", traits: "-2m movement. Full visibility. Generates Heat in civilian areas. Requires Mechanic to repair beyond Worn." },
-  { name: "Ballistic Weave Undersuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit damage once per scene", traits: "Worn under clothing. Undetectable without physical search." },
-  { name: "Exo-Frame (Partial)", category: "armor", subtype: "Armor", bonus: "", protection: "-1d6 incoming damage once per combat", traits: "+1d6 STR-based rolls. -2m movement. Lineage penalties may apply." },
+  { name: "Civilian Jacket (Reinforced)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 2, traits: "Passes visual inspection. No movement penalty." },
+  { name: "Reinforced Duster", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 3, traits: "Conceals sidearm at standard inspection. No movement penalty." },
+  { name: "Trauma Plate Vest", category: "armor", subtype: "Armor", bonus: "", protection: "-2 Grit", dur: 3, traits: "-1m movement. Visible carry." },
+  { name: "Combat Hardsuit", category: "armor", subtype: "Armor", bonus: "", protection: "-2 Grit", dur: 6, traits: "Sealed vs hostile atmosphere, dust, and brief vacuum. -2m movement. Generates Heat in civilian areas. Requires Mechanic to repair beyond Worn." },
+  { name: "Ballistic Weave Undersuit", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 2, traits: "Worn under clothing. Undetectable without physical search." },
+  { name: "Exo-Frame (Partial)", category: "armor", subtype: "Armor", bonus: "", protection: "-1 Grit", dur: 4, traits: "+1d6 STR-based rolls. Negate 1 Shock Check per combat. -2m movement. Lineage penalties may apply." },
   // ---- Tools ----
   { name: "Basic Field Toolkit", category: "gear", subtype: "Tool", bonus: "Required", traits: "Required for field Repair on personal weapons and standard gear. Without it, degraded gear cannot be repaired in the field." },
   { name: "Modular Tool Rig", category: "gear", subtype: "Tool", bonus: "+1d6 Repair / Engineering", traits: "Wearable. Counts as a full toolkit. Required for most Mechanic field work." },
@@ -148,7 +150,13 @@ export function gearFromCatalog(item: GearCatalogItem): Gear {
     uses: item.uses,
     rating: rating || undefined,
     bonus: item.bonus || undefined,
+    armorDurMax: item.dur,
     condition: "Functional",
     description: item.traits,
   });
 }
+
+/** Armor durability by catalog name, for backfilling records saved before the counter existed. */
+export const ARMOR_DUR_BY_NAME: Record<string, number> = Object.fromEntries(
+  GEAR_CATALOG.filter((i) => i.category === "armor" && i.dur != null).map((i) => [i.name, i.dur as number]),
+);
