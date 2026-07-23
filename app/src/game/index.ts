@@ -12,3 +12,4 @@ export * from "./pursuit";
 export * from "./travel";
 export * from "./debt";
 export * from "./campaign";
+export * from "./combat";
