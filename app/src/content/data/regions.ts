@@ -63,7 +63,7 @@ export interface LocationTypeMeta { label: string; color: string; shape: NodeSha
 export const LOCATION_TYPES: Record<LocationType, LocationTypeMeta> = {
   oasis: { label: "Oasis", color: "#6f8a4e", shape: "dot" },
   settlement: { label: "Settlement / Stronghold", color: "#b5471f", shape: "dot" },
-  dead: { label: "Dead Oasis", color: "#837868", shape: "ring" },
+  dead: { label: "Dead Oasis", color: "#b3a99a", shape: "ring" },
   technological: { label: "Technological Locale", color: "#8a5aa0", shape: "dot" },
   anomalous: { label: "Alien / Anomalous", color: "#14110e", shape: "dot" },
   disputed: { label: "Hidden / Moving / Disputed", color: "#d8a23e", shape: "diamond" },
@@ -104,19 +104,19 @@ export const TERRAIN: TerrainDef[] = [
 export interface RouteDef { id: string; label: string; kind: "solid" | "dashed"; color: string; via: string[] }
 export const ROUTES: RouteDef[] = [
   // The two principal corridors.
-  { id: "spine", label: "Central Spine Run", kind: "solid", color: "#b5471f", via: ["nine-palms", "harrows-well", "stone-cross", "tithe", "kestrel", "redwater-reach", "low-sun"] },
-  { id: "deadline", label: "Western Dead-Line", kind: "dashed", color: "#9c7530", via: ["glasswake", "amberline", "old-kestrel", "last-mile"] },
+  { id: "spine", label: "Central Spine Run", kind: "solid", color: "#f2703a", via: ["nine-palms", "harrows-well", "stone-cross", "tithe", "kestrel", "redwater-reach", "low-sun"] },
+  { id: "deadline", label: "Western Dead-Line", kind: "dashed", color: "#e6b45a", via: ["glasswake", "amberline", "old-kestrel", "last-mile"] },
   // Caravan branches (solid) and Open Wilds / Abandoned lines (dashed) drawn from
   // the Atlas 'Travel Between Places' notes for each region.
-  { id: "north-descent", label: "Northern Descent", kind: "solid", color: "#bd8a44", via: ["stone-cross", "spinewatch"] },
-  { id: "margin", label: "Terraform Margin Line", kind: "solid", color: "#bd8a44", via: ["stone-cross", "rimehold", "cold-scar"] },
-  { id: "margin-spur", label: "Green Knife Spur", kind: "dashed", color: "#93805a", via: ["rimehold", "green-knife"] },
-  { id: "interval-spur", label: "Interval Six Line", kind: "dashed", color: "#93805a", via: ["cold-scar", "interval-six"] },
-  { id: "canyon", label: "Eastern Canyon Line", kind: "dashed", color: "#93805a", via: ["harrows-well", "relay-7k", "spinefall"] },
-  { id: "salt", label: "Deep Salt Line", kind: "dashed", color: "#93805a", via: ["redwater-reach", "black-tin", "salt-yards"] },
-  { id: "volcanic", label: "Volcanic Descent", kind: "solid", color: "#bd8a44", via: ["iron-mesa", "cinderhouse", "furnace-mile"] },
-  { id: "escarpment", label: "Escarpment Line", kind: "solid", color: "#bd8a44", via: ["glasswake", "bridgewake", "downline"] },
-  { id: "deep-approach", label: "Deep Desert Approach", kind: "dashed", color: "#93805a", via: ["iron-mesa", "hard-stop"] },
+  { id: "north-descent", label: "Northern Descent", kind: "solid", color: "#f0b256", via: ["stone-cross", "spinewatch"] },
+  { id: "margin", label: "Terraform Margin Line", kind: "solid", color: "#f0b256", via: ["stone-cross", "rimehold", "cold-scar"] },
+  { id: "margin-spur", label: "Green Knife Spur", kind: "dashed", color: "#d8c088", via: ["rimehold", "green-knife"] },
+  { id: "interval-spur", label: "Interval Six Line", kind: "dashed", color: "#d8c088", via: ["cold-scar", "interval-six"] },
+  { id: "canyon", label: "Eastern Canyon Line", kind: "dashed", color: "#d8c088", via: ["harrows-well", "relay-7k", "spinefall"] },
+  { id: "salt", label: "Deep Salt Line", kind: "dashed", color: "#d8c088", via: ["redwater-reach", "black-tin", "salt-yards"] },
+  { id: "volcanic", label: "Volcanic Descent", kind: "solid", color: "#f0b256", via: ["iron-mesa", "cinderhouse", "furnace-mile"] },
+  { id: "escarpment", label: "Escarpment Line", kind: "solid", color: "#f0b256", via: ["glasswake", "bridgewake", "downline"] },
+  { id: "deep-approach", label: "Deep Desert Approach", kind: "dashed", color: "#d8c088", via: ["iron-mesa", "hard-stop"] },
 ];
 
 type Raw = [id: string, name: string, type: LocationType, region: string, px: number, py: number, heat: number, blurb: string, tracks?: Location["tracks"]];
