@@ -1,10 +1,19 @@
 import React from "react";
 import {
-  LOCATIONS, LOCATION_TYPES, REGION_SHAPES, REGION_LABELS, TERRAIN, ROUTES,
+  LOCATIONS, LOCATION_TYPES, REGION_LABELS, TERRAIN, ROUTES,
   LOCATIONS_BY_ID, SVG_TO_VB,
 } from "@/content/data/regions";
 import { HEAT_ZONES, clampHeat } from "@/game/heat";
 import type { Location } from "@/content/schema/world";
+import theDryMap from "@/assets/the-dry-map.png";
+
+/* Painted survey render (assets/TheDryMap_Blank.png, 1254x1254). Its disc sits
+ * at (627.5, 618) r610 in the source image; scaling by 460/610 and offsetting
+ * lands that disc exactly on the viewBox disc (center 500,500 r460). */
+const MAP_SCALE = 460 / 610;
+const MAP_W = 1254 * MAP_SCALE;
+const MAP_X = 500 - 627.5 * MAP_SCALE;
+const MAP_Y = 500 - 618.0 * MAP_SCALE;
 
 /** Heat zone index (0–4) for halo sizing/opacity. */
 function zoneIdx(v: number): number {
@@ -73,12 +82,15 @@ function TerrainFeature({ t, active, onSelect, onHover }: {
   t: (typeof TERRAIN)[number]; active: boolean;
   onSelect: (id: string | null) => void; onHover: (id: string | null) => void;
 }) {
+  // The painted render already shows these zones, so the hit-area stays invisible
+  // until hovered or selected; pointer-events:all keeps it clickable when unpainted.
   const fill = t.name === "The Breather" ? "#c8843a" : "#bf9a55";
   const sh = {
-    fill, fillOpacity: active ? 0.62 : 0.42,
-    stroke: active ? "#f4efe4" : "#7a5424", strokeWidth: active ? 2.4 : 1.4,
-    strokeDasharray: active ? undefined : "5 4", strokeLinejoin: "round" as const,
+    fill, fillOpacity: active ? 0.5 : 0,
+    stroke: active ? "#f4efe4" : "none", strokeWidth: active ? 2.4 : 0,
+    strokeLinejoin: "round" as const,
     vectorEffect: "non-scaling-stroke" as const,
+    style: { pointerEvents: "all" as const },
   };
   let shape: React.ReactNode;
   if (t.shape.kind === "path") shape = <path d={t.shape.d} {...sh} />;
@@ -120,27 +132,16 @@ export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue 
   return (
     <svg viewBox="0 0 1000 1000" width={size} height={size} style={{ display: "block", maxWidth: "100%", height: "auto", overflow: "visible" }} onClick={() => { onSelect(null); onSelectIntrigue(null); }}>
       <defs>
-        <radialGradient id="rmd-desert" cx="42%" cy="36%" r="72%">
-          <stop offset="0%" stopColor="#dcc9a3" /><stop offset="42%" stopColor="#c6a878" />
-          <stop offset="78%" stopColor="#9a7044" /><stop offset="100%" stopColor="#5e3f27" />
-        </radialGradient>
-        <radialGradient id="rmd-vignette" cx="50%" cy="50%" r="50%">
-          <stop offset="74%" stopColor="rgba(0,0,0,0)" /><stop offset="100%" stopColor="rgba(20,12,6,0.55)" />
-        </radialGradient>
         <clipPath id="rmd-clip"><circle cx="500" cy="500" r="460" /></clipPath>
-        <filter id="rmd-dust"><feTurbulence type="turbulence" baseFrequency="0.012 0.04" numOctaves="2" /><feColorMatrix type="saturate" values="0" /></filter>
-        <filter id="rmd-grain"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" /><feColorMatrix type="saturate" values="0" /></filter>
       </defs>
 
       <circle cx="500" cy="500" r="472" fill="none" stroke="#241f1a" strokeWidth="1" opacity="0.7" />
       <g clipPath="url(#rmd-clip)">
-        <circle cx="500" cy="500" r="460" fill="url(#rmd-desert)" />
+        {/* Painted survey render, disc-aligned to the viewBox. */}
+        <image href={theDryMap} x={MAP_X} y={MAP_Y} width={MAP_W} height={MAP_W} preserveAspectRatio="xMidYMid slice" />
 
-        {/* Region separations + terrain, in native SVG coords. */}
+        {/* Terrain zones (invisible over the art until hovered/selected) + region names, in native SVG coords. */}
         <g transform={SVG_TO_VB}>
-          {REGION_SHAPES.map((r) => (
-            <path key={r.id} d={r.d} fill={r.tint} opacity={0.5} stroke="#5a4326" strokeWidth={1} strokeOpacity={0.32} strokeLinejoin="round" />
-          ))}
           {TERRAIN.map((t) => (
             <TerrainFeature key={t.id} t={t}
               active={selectedIntrigue === t.id || hoveredIntrigue === t.id}
@@ -148,17 +149,12 @@ export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue 
           ))}
           {REGION_LABELS.map((r) => (
             <text key={r.text} x={r.x} y={r.y}
-              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", fill: "#43301d", opacity: 0.66, paintOrder: "stroke", stroke: "#e7d4af", strokeWidth: 2.6, strokeOpacity: 0.55, strokeLinejoin: "round", vectorEffect: "non-scaling-stroke" }}>
+              style={{ fontFamily: "var(--font-mono)", fontSize: 12, fontWeight: 700, letterSpacing: "0.08em", fill: "#f4e7cb", opacity: 0.5, paintOrder: "stroke", stroke: "#120c06", strokeWidth: 2.6, strokeOpacity: 0.55, strokeLinejoin: "round", vectorEffect: "non-scaling-stroke", pointerEvents: "none" }}>
               <tspan x={r.x} y={r.y}>{r.text}</tspan>
               {r.line2 && <tspan x={r.x} y={r.y + 15}>{r.line2}</tspan>}
             </text>
           ))}
         </g>
-
-        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-dust)" opacity={0.06} style={{ mixBlendMode: "overlay", pointerEvents: "none" }} />
-        <rect x="0" y="0" width="1000" height="1000" filter="url(#rmd-grain)" opacity={0.05} style={{ mixBlendMode: "overlay", pointerEvents: "none" }} />
-        <circle cx="500" cy="500" r="460" fill="url(#rmd-vignette)" style={{ pointerEvents: "none" }} />
-        <ellipse cx="380" cy="300" rx="150" ry="90" fill="#f0e4c6" opacity="0.10" style={{ pointerEvents: "none" }} />
       </g>
 
       {/* Dashed lines (Abandoned / Open Wilds) first, solid caravan corridors on top. */}
