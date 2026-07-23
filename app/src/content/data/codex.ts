@@ -2,7 +2,7 @@ import { z } from "zod";
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
 import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
-import { PERKS_BY_ROLE } from "./perks";
+import { LOADOUTS } from "./perks";
 import { STARTING_GEAR } from "./startingGear";
 import { ROLE_PACKAGES } from "./roles";
 
@@ -115,16 +115,17 @@ const raw: z.input<typeof codexSchema> = {
       title: "Role Perks",
       lede: "Edges earned by doing the work, and by surviving it.",
       blocks: [
-        { type: "p", text: "Each role offers two Primary perks and two Secondary perks. At creation, choose one of each in the Builder. More unlock through Bubble milestones as your reputation hardens." },
+        { type: "p", text: "Each role has a Primary line (Established / Vector / Symbol), a Secondary line (Emergent / Established / Vector), and two tiers of Mutation. Slots unlock by Bubble band: Primary at 10 / 20 / 30, Secondary at 5 / 15 / 25, and Mutations at 20 (Minor) and 30 (Major) on any track. Choose one option per unlocked slot." },
         ...ROLE_PACKAGES.flatMap((rp) => {
-          const p = PERKS_BY_ROLE[rp.role];
-          if (!p) return [];
+          const l = LOADOUTS[rp.role];
+          if (!l) return [];
+          const rows: string[][] = [];
+          for (const t of ["Established", "Vector", "Symbol"] as const) for (const o of l.primary[t]) rows.push([`Primary · ${t}`, o.name, o.text]);
+          for (const t of ["Emergent", "Established", "Vector"] as const) for (const o of l.secondary[t]) rows.push([`Secondary · ${t}`, o.name, o.text]);
+          for (const t of ["Minor", "Major"] as const) for (const o of l.mutations[t]) rows.push([`Mutation · ${t}`, o.name, o.text]);
           return [
             { type: "callout" as const, tone: "rust" as const, label: rp.role, text: rp.profile },
-            { type: "table" as const, widths: "90px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows: [
-              ...p.primary.map((pk) => ["Primary", pk.name, pk.text]),
-              ...p.secondary.map((pk) => ["Secondary", pk.name, pk.text]),
-            ] },
+            { type: "table" as const, widths: "120px 150px 1fr", cols: ["Slot", "Perk", "Effect"], rows },
           ];
         }),
       ],

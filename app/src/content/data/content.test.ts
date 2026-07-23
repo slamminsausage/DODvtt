@@ -4,7 +4,7 @@ import { LINEAGES } from "./lineages";
 import { BACKGROUND_NAMES, rollName } from "./names";
 import { ROLE_PACKAGES } from "./roles";
 import { GEAR_CATALOG, gearFromCatalog } from "./gear";
-import { PERKS_BY_ROLE } from "./perks";
+import { LOADOUTS } from "./perks";
 import { STARTING_GEAR, startingGearFor } from "./startingGear";
 import { CODEX } from "./codex";
 
@@ -30,14 +30,21 @@ describe("seeded content", () => {
     expect(CODEX.chapters.every((c) => c.section === "mechanics" || c.section === "lore")).toBe(true);
   });
 
-  it("each role has two primary and two secondary perks", () => {
+  it("each role has a complete Signature Loadout: 6 perks + 4 mutations", () => {
     for (const r of ROLE_PACKAGES) {
-      const p = PERKS_BY_ROLE[r.role];
-      expect(p, r.role).toBeTruthy();
-      expect(p.primary).toHaveLength(2);
-      expect(p.secondary).toHaveLength(2);
-      expect(p.primary.every((x) => x.label === "primary")).toBe(true);
-      expect(p.secondary.every((x) => x.label === "secondary")).toBe(true);
+      const l = LOADOUTS[r.role];
+      expect(l, r.role).toBeTruthy();
+      // Primary line: Established / Vector / Symbol, two choices each.
+      for (const t of ["Established", "Vector", "Symbol"] as const) expect(l.primary[t], `${r.role} primary ${t}`).toHaveLength(2);
+      // Secondary line: Emergent / Established / Vector, two choices each.
+      for (const t of ["Emergent", "Established", "Vector"] as const) expect(l.secondary[t], `${r.role} secondary ${t}`).toHaveLength(2);
+      // Mutations: two Minor, two Major.
+      expect(l.mutations.Minor).toHaveLength(2);
+      expect(l.mutations.Major).toHaveLength(2);
+      // Every option has a name and non-empty text.
+      const all = [...l.primary.Established, ...l.primary.Vector, ...l.primary.Symbol, ...l.secondary.Emergent, ...l.secondary.Established, ...l.secondary.Vector, ...l.mutations.Minor, ...l.mutations.Major];
+      expect(all).toHaveLength(16);
+      for (const o of all) { expect(o.name.length).toBeGreaterThan(0); expect(o.text.length).toBeGreaterThan(0); }
     }
   });
 

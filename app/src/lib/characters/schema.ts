@@ -131,5 +131,13 @@ export function normalizeCharacter(c: Character): Character {
   }
   // Backfill live ammo / supply counters onto gear saved before they existed.
   if (Array.isArray(next.gear)) next.gear = next.gear.map(withGearCounters);
+  // Migrate flat perk labels to Signature Loadout slot keys.
+  if (Array.isArray(next.perks)) {
+    next.perks = next.perks.map((p) =>
+      p.label === "primary" ? { ...p, label: "Primary Established" }
+      : p.label === "secondary" ? { ...p, label: "Secondary Emergent" }
+      : p,
+    );
+  }
   return next;
 }

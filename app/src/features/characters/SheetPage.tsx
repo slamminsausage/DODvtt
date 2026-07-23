@@ -13,7 +13,8 @@ import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
-import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME } from "@/content/data";
+import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption } from "@/content/data";
+import { unlockedPrimaryTiers, unlockedSecondaryTiers, mutationRoles } from "@/game/loadout";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 import { useRollLog } from "@/lib/stores/rollLog";
 import { useTableStore } from "@/lib/stores/tableStore";
@@ -266,6 +267,13 @@ export function SheetPage() {
   const primaryRole = ranked[0]?.n > 0 ? ranked[0].role : pc.role;
   const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
 
+  // Signature Loadout: choose one option per unlocked slot (label = slot key).
+  const slotChoice = (label: string) => pc.perks.find((p) => p.label === label);
+  const setSlot = (label: string, opt: PerkOption | null) => {
+    const others = pc.perks.filter((p) => p.label !== label);
+    patch({ perks: opt ? [...others, makePerk(label, opt)] : others });
+  };
+
   return (
     <div className="dod-sheet" style={{ maxWidth: "var(--w-content)" }}>
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-5)", marginBottom: "var(--space-6)", flexWrap: "wrap" }}>
@@ -491,21 +499,55 @@ export function SheetPage() {
             </Panel>
           )}
 
-          {pc.perks.length > 0 && (
-            <Panel tone="dark" title="Perks">
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-                {pc.perks.map((perk) => (
-                  <div key={perk.name}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", marginBottom: "var(--space-1)" }}>
-                      <Tag variant={perk.label === "primary" ? "rust" : "neutral"} size="sm">{perk.label}</Tag>
-                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-title)", color: "var(--bone-50)" }}>{perk.name}</span>
+          {/* Signature Loadout: perks unlock by Bubble band; mutations at 20 / 30. */}
+          <Panel tone="dark" title="Signature Loadout" label="Perks unlock by Bubble band">
+            {(() => {
+              const slotBlock = (slotLabel: string, tierName: string, options: PerkOption[], accent: "rust" | "neutral") => {
+                const cur = slotChoice(slotLabel);
+                return (
+                  <div key={slotLabel} style={{ marginBottom: "var(--space-3)" }}>
+                    <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>{tierName}</div>
+                    <div style={{ display: "grid", gap: "var(--space-2)" }}>
+                      {options.map((o) => {
+                        const on = cur?.name === o.name;
+                        return (
+                          <button key={o.name} type="button" className="dod-print-hide" onClick={() => setSlot(slotLabel, on ? null : o)}
+                            style={{ textAlign: "left", cursor: "pointer", border: `1px solid ${on ? "var(--rust-500)" : "var(--ink-700)"}`, background: on ? "rgba(181,71,31,0.12)" : "var(--ink-void)", padding: "var(--space-3) var(--space-4)", display: "flex", flexDirection: "column", gap: 2, width: "100%" }}>
+                            <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+                              {on && <Tag variant={accent} size="sm" dot>Active</Tag>}
+                              <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", fontSize: "var(--fs-body)", color: "var(--bone-50)" }}>{o.name}</span>
+                            </span>
+                            <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: on ? "var(--bone-300)" : "var(--bone-400)" }}>{o.text}</span>
+                          </button>
+                        );
+                      })}
                     </div>
-                    <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-400)" }}>{perk.text}</p>
                   </div>
-                ))}
-              </div>
-            </Panel>
-          )}
+                );
+              };
+              const blocks: React.ReactNode[] = [];
+              const pRole = primaryRole ?? "";
+              const pBub = pc.bubbles[pRole] ?? 0;
+              if (LOADOUTS[pRole]) {
+                blocks.push(<div key="ph" className="dod-label" style={{ color: "var(--signal-amber)", marginBottom: "var(--space-2)" }}>Primary · {pRole} ({pBub} bubbles)</div>);
+                const line = LOADOUTS[pRole].primary;
+                for (const t of unlockedPrimaryTiers(pBub)) blocks.push(slotBlock(`Primary ${t.tier}`, `${t.tier} Primary`, line[t.tier as keyof typeof line], "rust"));
+              }
+              if (secondaryRole && LOADOUTS[secondaryRole]) {
+                const sBub = pc.bubbles[secondaryRole] ?? 0;
+                blocks.push(<div key="sh" className="dod-label" style={{ color: "var(--signal-amber)", margin: "var(--space-4) 0 var(--space-2)" }}>Secondary · {secondaryRole} ({sBub} bubbles)</div>);
+                const line = LOADOUTS[secondaryRole].secondary;
+                for (const t of unlockedSecondaryTiers(sBub)) blocks.push(slotBlock(`Secondary ${t.tier}`, `${t.tier} Secondary`, line[t.tier as keyof typeof line], "neutral"));
+              }
+              const muts = mutationRoles(pc.bubbles).filter((m) => LOADOUTS[m.role]);
+              if (muts.length) {
+                blocks.push(<div key="mh" className="dod-label" style={{ color: "var(--heat-400)", margin: "var(--space-4) 0 var(--space-2)" }}>Mutations (permanent)</div>);
+                for (const m of muts) for (const t of m.tiers) blocks.push(slotBlock(`${m.role} ${t.tier} Mutation`, `${m.role} · ${t.tier} Mutation`, LOADOUTS[m.role].mutations[t.tier as "Minor" | "Major"], "neutral"));
+              }
+              if (blocks.length === 0) return <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No perk slots yet. Your Primary Role opens its first Established perk at 10 bubbles.</p>;
+              return <>{blocks}</>;
+            })()}
+          </Panel>
         </div>
 
         {/* RIGHT RAIL */}
