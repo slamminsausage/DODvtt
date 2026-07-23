@@ -9,3 +9,4 @@ export * from "./gear";
 export * from "./effects";
 export * from "./loadout";
 export * from "./pursuit";
+export * from "./travel";
