@@ -103,8 +103,20 @@ export const TERRAIN: TerrainDef[] = [
 
 export interface RouteDef { id: string; label: string; kind: "solid" | "dashed"; color: string; via: string[] }
 export const ROUTES: RouteDef[] = [
+  // The two principal corridors.
   { id: "spine", label: "Central Spine Run", kind: "solid", color: "#b5471f", via: ["nine-palms", "harrows-well", "stone-cross", "tithe", "kestrel", "redwater-reach", "low-sun"] },
   { id: "deadline", label: "Western Dead-Line", kind: "dashed", color: "#9c7530", via: ["glasswake", "amberline", "old-kestrel", "last-mile"] },
+  // Caravan branches (solid) and Open Wilds / Abandoned lines (dashed) drawn from
+  // the Atlas 'Travel Between Places' notes for each region.
+  { id: "north-descent", label: "Northern Descent", kind: "solid", color: "#bd8a44", via: ["stone-cross", "spinewatch"] },
+  { id: "margin", label: "Terraform Margin Line", kind: "solid", color: "#bd8a44", via: ["stone-cross", "rimehold", "cold-scar"] },
+  { id: "margin-spur", label: "Green Knife Spur", kind: "dashed", color: "#93805a", via: ["rimehold", "green-knife"] },
+  { id: "interval-spur", label: "Interval Six Line", kind: "dashed", color: "#93805a", via: ["cold-scar", "interval-six"] },
+  { id: "canyon", label: "Eastern Canyon Line", kind: "dashed", color: "#93805a", via: ["harrows-well", "relay-7k", "spinefall"] },
+  { id: "salt", label: "Deep Salt Line", kind: "dashed", color: "#93805a", via: ["redwater-reach", "black-tin", "salt-yards"] },
+  { id: "volcanic", label: "Volcanic Descent", kind: "solid", color: "#bd8a44", via: ["iron-mesa", "cinderhouse", "furnace-mile"] },
+  { id: "escarpment", label: "Escarpment Line", kind: "solid", color: "#bd8a44", via: ["glasswake", "bridgewake", "downline"] },
+  { id: "deep-approach", label: "Deep Desert Approach", kind: "dashed", color: "#93805a", via: ["iron-mesa", "hard-stop"] },
 ];
 
 type Raw = [id: string, name: string, type: LocationType, region: string, px: number, py: number, heat: number, blurb: string, tracks?: Location["tracks"]];
@@ -148,6 +160,14 @@ const RAW: Raw[] = [
   ["cinderhouse", "Cinderhouse", "settlement", "svd", 470, 610, 5, "A sealed geothermal settlement of roughly 4,100 that runs on the heat it sits over. One superintendent holds authority no charter defines, because a single open door can vent an entire gallery.", [{ id: "ch-seal", name: "Gallery Seal Failure", total: 6, filled: 2, caption: "Track fills → a seal gives; a gallery vents and the superintendent's emergency powers become permanent, or the settlement burns proving they should not be." }]],
   ["furnace-mile", "Furnace Mile", "settlement", "svd", 525, 645, 6, "A line of thermal exchangers, vent caps, and temporary housing strung across an active heat field. Crews move constantly as one section turns unsafe and another cools back into tolerance.", [{ id: "fm-field", name: "Heat Field Shift", total: 6, filled: 3, caption: "Track fills → the tolerable corridor moves faster than the crews can; a work camp is stranded on ground that is no longer safe." }]],
   ["red-aperture", "Red Aperture", "disputed", "svd", 445, 662, 4, "A line of superheated vents whose glow carries through ash for kilometers. Officially a denied worksite. Unofficially worked anyway, by crews who never file what they pull out of it."],
+  // Region 02 Northern Terraform Margin, new Atlas settlements.
+  ["rimehold", "Rimehold", "settlement", "ntm", 617, 152, 4, "A terraform hamlet of ~3,600 built in the lee of an atmospheric-processor bank that is its entire climate. The maintenance council refuses Authority upgrades, but the oldest control assemblies can no longer be reproduced.", [{ id: "rh-bank", name: "Atmospheric Bank Imbalance", total: 4, filled: 1, caption: "Track fills → the processors tip fully to condensation and the breathable-air margin collapses; Rimehold begins rationing air." }]],
+  ["green-knife", "Green Knife", "oasis", "ntm", 646, 174, 3, "An agricultural ravine where engineered moss, root mats, and low trees form the densest uncontrolled growth in the north. Cutting it without permission is treated as violence, and lately it has begun spreading past the monitored ground.", [{ id: "gk-spread", name: "The Green Escapes", total: 4, filled: 1, caption: "Track fills → the growth breaches the ravine and reaches a buried terraforming conduit, drawing power no one authorized." }]],
+  ["interval-six", "Interval Six", "technological", "ntm", 544, 116, 1, "An abandoned environmental outpost whose doors still open to valid credentials and whose equipment looks freshly serviced, though no crew is assigned. Its logs end several cycles before any visitor arrives, whatever the date."],
+  // Region 10 Western Rift Escarpment, new Atlas settlements.
+  ["bridgewake", "Bridgewake", "settlement", "wes", 74, 470, 4, "A vertical town clinging to both walls of a narrow rift, crossed by powered cables and one reinforced bridge. The Rope Council takes parts and labor only on terms that expire before any patron can own the crossing.", [{ id: "bw-cross", name: "The Last Crossing Fails", total: 6, filled: 2, caption: "Track fills → both major crossings fail or are sabotaged; the region splits into isolated sides and every rescue becomes a claim on who owns reconnection." }]],
+  ["downline", "Downline", "settlement", "wes", 90, 502, 3, "A freight-lift settlement around an industrial hoist into a wind-sheltered cleft. When the lift fails the detour adds legs no heavy vehicle can manage, so the Lift Crew's priority rules are absolute and every exception is recorded."],
+  ["hollow-mercy", "Hollow Mercy", "settlement", "wes", 56, 396, 2, "A tunnel refuge widened from an old service bore, stable enough on air that it became a community. It takes displaced families for one cycle without question; staying longer takes work, sponsorship, or a plan to leave."],
 ];
 
 /** Condensed dossier detail per location, distilled from the location reference.
@@ -307,6 +327,36 @@ const DOSSIER: Record<string, DossierEntry> = {
   "red-aperture": {
     faction: "Officially denied, so no one admits to working it. In practice several crews pull material from the vent margins and never file it, each pretending the others are not there.",
     gm: "A worksite that does not officially exist, which makes everything recovered from it deniable and everyone present a liability to everyone else. Denial is the leverage.",
+  },
+  "rimehold": {
+    generates: "Filters, cold-grown fungi, preserved food, and environmental data no one on Aurea will admit is strategically important.",
+    faction: "A maintenance council elected from registered work crews runs the processor bank and rejects any Authority retrofit that would centralize control. Their leverage is the only reliable condensation belt in the north; their weakness is a control assembly they can no longer reproduce.",
+    gm: "A settlement whose entire climate is one aging machine. Every mission that touches the bank is life support, so the stakes are never abstract.",
+  },
+  "green-knife": {
+    generates: "Food and low-level agricultural trade, plus the only dense green in the northern half of The Dry, visible for kilometers.",
+    faction: "The ravine community treats every meter of growth as farm and life-support at once; cutting it without leave is answered as violence. The plants have begun spreading past the monitored ground, which is either successful adaptation or a system escaping its bounds.",
+    gm: "Rewards restraint and punishes the obvious fix. Whether the spread is triumph or contagion is a decision the table gets to make.",
+  },
+  "interval-six": {
+    generates: "Emergency shelter and a quiet custom of leaving something useful behind, kept by caravans who never planned to stay.",
+    faction: "No crew is assigned and no supply record shows continued operation, yet the equipment stays serviced. People who spend more than one night report the station preparing for a shift change that never comes.",
+    gm: "Working infrastructure that answers to no one and remembers a schedule no one keeps. Use it to unsettle, not to explain.",
+  },
+  "bridgewake": {
+    generates: "Passage. The town profits from every crossing and fears becoming indispensable enough to be owned.",
+    faction: "The Rope Council schedules loads, inspections, rescues, and closures without claiming authority beyond the crossing. It accepts parts and labor only through agreements that expire before one patron can become permanent.",
+    gm: "A chokepoint whose politics are the price of the far side. Damage the cable and you redraw the region in an afternoon.",
+  },
+  "downline": {
+    generates: "Sheltered transit for caravans bypassing surface wind, moved on the lift in scheduled loads.",
+    faction: "The Lift Crew keeps strict priority rules, emergency over cargo, water over weapons, repair parts over almost everything, and records every exception because unrecorded mercy becomes a precedent someone will demand.",
+    gm: "A settlement that runs on a single machine and a rulebook. The drama is who gets to break the order, and what it costs them later.",
+  },
+  "hollow-mercy": {
+    generates: "Refuge. It takes displaced families for one cycle without question, so every failing settlement nearby sends people here.",
+    faction: "The refuge began as an emergency shelter and became a community because the air held and the Authority never assigned an owner. Its one-cycle rule is harsh enough to prevent collapse and open enough to matter.",
+    gm: "A pressure-relief valve for the whole escarpment. Threaten it and you threaten everyone's fallback at once.",
   },
 };
 

@@ -161,8 +161,13 @@ export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue 
         <ellipse cx="380" cy="300" rx="150" ry="90" fill="#f0e4c6" opacity="0.10" style={{ pointerEvents: "none" }} />
       </g>
 
-      <polyline points={routePts(ROUTES[1].via)} fill="none" stroke={ROUTES[1].color} strokeWidth="2" strokeDasharray="6 6" opacity="0.85" style={{ pointerEvents: "none" }} />
-      <polyline points={routePts(ROUTES[0].via)} fill="none" stroke={ROUTES[0].color} strokeWidth="2.6" opacity="0.95" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
+      {/* Dashed lines (Abandoned / Open Wilds) first, solid caravan corridors on top. */}
+      {ROUTES.filter((r) => r.kind === "dashed").map((r) => (
+        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="2" strokeDasharray="6 6" opacity="0.8" style={{ pointerEvents: "none" }} />
+      ))}
+      {ROUTES.filter((r) => r.kind === "solid").map((r) => (
+        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="2.6" opacity="0.95" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
+      ))}
 
       <circle cx="500" cy="500" r="460" fill="none" stroke="#2a1d11" strokeWidth="3" style={{ pointerEvents: "none" }} />
       <circle cx="500" cy="500" r="460" fill="none" stroke="#caa86e" strokeWidth="1" opacity="0.4" style={{ pointerEvents: "none" }} />
