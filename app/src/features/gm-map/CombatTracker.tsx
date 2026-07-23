@@ -5,7 +5,9 @@ import { hitsCapacity } from "@/game/pointbuy";
 import { diceFor } from "@/game/characteristics";
 import { useCharacters } from "@/lib/characters/hooks";
 import { useCombatStore, type Combatant } from "@/lib/stores/combatStore";
-import { NPC_PROFILES, removalThreshold, type NpcProfile } from "@/content/data";
+import { NPC_PROFILES, removalThreshold, type NpcProfile, VEHICLE_PROFILES, type VehicleProfile } from "@/content/data";
+
+const CONDITION = ["Functional", "Worn", "Damaged", "Broken"];
 
 /**
  * Encounter tracker, initiative order plus Grit/Wounds per the combat rules:
@@ -33,6 +35,18 @@ function fromProfile(p: NpcProfile): Combatant {
   return { ...c, tier: p.tier, note };
 }
 
+/** Instantiate a vehicle/mount: machines track Hull + condition, living mounts
+ * track Grit + Wounds by grade. */
+function fromVehicle(v: VehicleProfile): Combatant {
+  const living = v.kind === "livingMount";
+  const base = living ? (v.grit ?? 8) : (v.hull ?? 10);
+  const tier = (living ? (v.wounds ?? 2) : 3) as 1 | 2 | 3;
+  const stats = living
+    ? `Grit ${v.grit} · ${v.wounds}W · Speed ${v.speed} (${v.handling}) · Carry ${v.carry ?? "-"} · Endurance ${v.endurance ?? "-"}`
+    : `Hull ${v.hull} · Armor ${v.armor} · Speed ${v.speed} (${v.handling})${v.mass ? ` · ${v.mass}` : ""} · Range ${v.range ?? "-"} legs`;
+  return { ...makeCombatant(v.name, base, false, 12, v.speed), tier, hull: !living, kindLabel: living ? "Mount" : "Machine", note: `${stats} · ${v.traits}` };
+}
+
 export function CombatTracker() {
   const { data: characters = [] } = useCharacters();
   const list = useCombatStore((s) => s.combatants);
@@ -41,6 +55,7 @@ export function CombatTracker() {
   const [npcName, setNpcName] = React.useState("");
   const [npcHits, setNpcHits] = React.useState(8);
   const [pick, setPick] = React.useState("");
+  const [vpick, setVpick] = React.useState("");
 
   const setList = (next: Combatant[]) => setEncounter({ combatants: next });
   const update = (id: string, fn: (c: Combatant) => Combatant) =>
@@ -90,19 +105,23 @@ export function CombatTracker() {
                       <div>
                         <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-50)" }}>{c.name}</div>
                         <div style={{ display: "flex", gap: "var(--space-2)", marginTop: 4, flexWrap: "wrap", alignItems: "center" }}>
-                          {c.isPC ? <Tag variant="rust" size="sm">PC</Tag> : c.tier && <Tag variant="neutral" size="sm">Tier {c.tier}</Tag>}
-                          {out ? <Tag variant="dead" size="sm" dot>{c.isPC ? "Out · Mortal" : "Removed"}</Tag> : <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{c.wounds} / {removeAt} Wounds</Tag>}
-                          {c.wounds >= 2 && !out && <Tag variant="danger" size="sm">−1d6 pools</Tag>}
-                          <Tag variant="neutral" size="sm">Grit {c.hits}/{cap}</Tag>
+                          {c.isPC ? <Tag variant="rust" size="sm">PC</Tag> : (c.kindLabel ?? (c.tier ? `Tier ${c.tier}` : null)) && <Tag variant="neutral" size="sm">{c.kindLabel ?? `Tier ${c.tier}`}</Tag>}
+                          {out
+                            ? <Tag variant="dead" size="sm" dot>{c.hull ? "Broken" : c.isPC ? "Out · Mortal" : "Removed"}</Tag>
+                            : c.hull
+                              ? <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{CONDITION[c.wounds]}</Tag>
+                              : <Tag variant={c.wounds >= 2 ? "danger" : c.wounds === 1 ? "warn" : "ok"} size="sm">{c.wounds} / {removeAt} Wounds</Tag>}
+                          {c.wounds >= 2 && !out && !c.hull && <Tag variant="danger" size="sm">−1d6 pools</Tag>}
+                          <Tag variant="neutral" size="sm">{c.hull ? "Hull" : "Grit"} {c.hits}/{cap}</Tag>
                           {c.shock && <Tag variant="engine" size="sm" dot>Shock {c.shock.sux} sux</Tag>}
                         </div>
                       </div>
                     </div>
                     <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center", flexWrap: "wrap" }}>
-                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, 1)}>−1 Grit</Button>
-                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, c.hits)}>Wound</Button>
-                      <Button size="sm" variant="engine" onClick={() => shockCheck(c.id)}>Shock</Button>
-                      <Button size="sm" variant="secondary" onClick={() => heal(c.id, 1)}>+1 Grit</Button>
+                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, 1)}>−1 {c.hull ? "Hull" : "Grit"}</Button>
+                      <Button size="sm" variant="danger" onClick={() => applyDamage(c.id, c.hits)}>{c.hull ? "Damage" : "Wound"}</Button>
+                      {!c.hull && <Button size="sm" variant="engine" onClick={() => shockCheck(c.id)}>Shock</Button>}
+                      <Button size="sm" variant="secondary" onClick={() => heal(c.id, 1)}>+1 {c.hull ? "Hull" : "Grit"}</Button>
                       <Button size="sm" variant="ghost" aria-label={`Remove ${c.name} from the encounter`} onClick={() => setList(list.filter((x) => x.id !== c.id))}>✕</Button>
                     </div>
                   </div>
@@ -151,6 +170,18 @@ export function CombatTracker() {
             </select>
             <Button size="sm" disabled={!pick} onClick={() => { const p = NPC_PROFILES.find((n) => n.id === pick); if (p) setList([...list, fromProfile(p)]); }}>
               Add from Bestiary
+            </Button>
+          </div>
+          <Divider label="Vehicles & Mounts" />
+          <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
+            <select value={vpick} onChange={(e) => setVpick(e.target.value)} aria-label="Vehicle or mount" style={inputStyle}>
+              <option value="">choose transport…</option>
+              <optgroup label="Vehicles">{VEHICLE_PROFILES.filter((v) => v.kind === "vehicle").map((v) => <option key={v.id} value={v.id}>{v.name} · Hull {v.hull}</option>)}</optgroup>
+              <optgroup label="Machine Mounts">{VEHICLE_PROFILES.filter((v) => v.kind === "machineMount").map((v) => <option key={v.id} value={v.id}>{v.name} · Hull {v.hull}</option>)}</optgroup>
+              <optgroup label="Living Mounts">{VEHICLE_PROFILES.filter((v) => v.kind === "livingMount").map((v) => <option key={v.id} value={v.id}>{v.name} · Grit {v.grit}</option>)}</optgroup>
+            </select>
+            <Button size="sm" disabled={!vpick} onClick={() => { const v = VEHICLE_PROFILES.find((x) => x.id === vpick); if (v) setList([...list, fromVehicle(v)]); }}>
+              Add Transport
             </Button>
           </div>
           <Divider label="Quick NPC" />

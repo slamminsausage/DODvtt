@@ -4,6 +4,7 @@ import { toast } from "@/lib/stores/toastStore";
 import { MapDisc } from "./MapDisc";
 import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from "./panels";
 import { CombatTracker } from "./CombatTracker";
+import { PursuitTracker } from "./PursuitTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
 import { CustomLocationLayer } from "./CustomLocationLayer";
@@ -16,7 +17,7 @@ import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
-type Tab = "region" | "battlemap" | "encounter";
+type Tab = "region" | "battlemap" | "encounter" | "pursuit";
 
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
@@ -45,6 +46,7 @@ export function GmMapPage() {
           <Button variant={tab === "region" ? "primary" : "secondary"} onClick={() => setTab("region")}>Region Map</Button>
           <Button variant={tab === "battlemap" ? "primary" : "secondary"} onClick={() => setTab("battlemap")}>Battlemap</Button>
           <Button variant={tab === "encounter" ? "primary" : "secondary"} onClick={() => setTab("encounter")}>Encounter</Button>
+          <Button variant={tab === "pursuit" ? "primary" : "secondary"} onClick={() => setTab("pursuit")}>Pursuit</Button>
         </div>
       </div>
 
@@ -93,6 +95,8 @@ export function GmMapPage() {
         </div>
       ) : tab === "battlemap" ? (
         <Battlemap />
+      ) : tab === "pursuit" ? (
+        <PursuitTracker />
       ) : (
         <CombatTracker />
       )}

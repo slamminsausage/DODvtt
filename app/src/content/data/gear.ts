@@ -123,25 +123,6 @@ export const GEAR_CATALOG: GearCatalogItem[] = [
   { name: "Enforcement Override Chip", category: "gear", subtype: "Black Market", bonus: "+2d6 Infiltration vs regulated systems", acqHeat: "+2", traits: "Bypasses Regulated-tier security. Single use. Burns on detection. Conclave-origin." },
 ];
 
-/** Posse-level vehicles and mounts. Tracked at the Posse with their own
- * Condition track; damage requires Engineering rather than Repair. */
-export interface VehicleItem {
-  name: string;
-  capacity: string;
-  speed: string;
-  bonus: string;
-  traits: string;
-}
-export const VEHICLES: VehicleItem[] = [
-  { name: "Sand Runner (Light)", capacity: "2 crew", speed: "Fast", bonus: "+1d6 Drive", traits: "Open frame. No cover. Agile in open terrain. -1d6 Drive in urban or confined spaces." },
-  { name: "Caravan Hauler", capacity: "8 crew + cargo", speed: "Slow", bonus: "+0 Drive", traits: "Enclosed cab provides cover. -2d6 Drive in pursuit or evasion. Full Posse cargo capacity." },
-  { name: "Armored Transit Crawler", capacity: "6 crew", speed: "Slow", bonus: "+0 Drive", traits: "Full cover for passengers. -1d6 on incoming ranged vs occupants. Generates Heat in civilian zones." },
-  { name: "Stripped Dirt Runner", capacity: "1-2 crew", speed: "Very Fast", bonus: "+2d6 Drive", traits: "No cargo. No cover. Built for speed and terrain. Worn typical. Breaks on a Catastrophic Failure Drive roll." },
-  { name: "Salvage Rig", capacity: "4 crew + crane", speed: "Very Slow", bonus: "+1d6 Engineering / Scavenge", traits: "Mobile workshop with basic tool facilities. Cannot evade or pursue." },
-  { name: "Draft Beast (Standard)", capacity: "1 rider + light load", speed: "Moderate", bonus: "+0 Wrangle / Ride", traits: "Common on The Dry. Low Heat profile. Cannot operate in extreme heat without Survival support." },
-  { name: "Trained War Mount", capacity: "1 rider", speed: "Fast", bonus: "+1d6 Wrangle / Ride", traits: "Trained for combat noise. Rider gains +1d6 to mounted Melee. Rare and expensive." },
-  { name: "Pack Animal", capacity: "Cargo only", speed: "Slow", bonus: "+0", traits: "4x carrying capacity of a single character. No rider." },
-];
 
 export const GEAR_SUBTYPES: GearSubtype[] = ["Sidearm", "Long Arm", "Heavy", "Melee", "Armor", "Tool", "Gear", "Survival", "Consumable", "Black Market"];
 

@@ -16,6 +16,10 @@ export interface Combatant {
   shock?: { sux: number };
   /** NPC opposition tier (1/2/3); sets the Wound count that removes them. */
   tier?: 1 | 2 | 3;
+  /** Machines/vehicles: track Hull + condition ladder instead of Grit + Wounds. */
+  hull?: boolean;
+  /** Display label for the kind (e.g. "Machine", "Mount"); NPCs use their tier. */
+  kindLabel?: string;
   /** Profile summary shown in the tracker (final pools, gear, trick). */
   note?: string;
 }

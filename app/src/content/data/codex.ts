@@ -1,7 +1,8 @@
 import { z } from "zod";
 import { codexSchema, type Codex } from "../schema/codex";
 import { SKILLS } from "./skills";
-import { GEAR_CATALOG, VEHICLES, type GearSubtype } from "./gear";
+import { GEAR_CATALOG, type GearSubtype } from "./gear";
+import { VEHICLE_PROFILES } from "./vehicles";
 import { LOADOUTS } from "./perks";
 import { STARTING_GEAR } from "./startingGear";
 import { ROLE_PACKAGES } from "./roles";
@@ -288,8 +289,15 @@ const raw: z.input<typeof codexSchema> = {
         { type: "table", widths: "150px 1fr 80px 1fr", cols: ["Name", "Effect", "Uses", "Notes"], rows: gearRows("Consumable", ["bonus", "uses", "traits"]) },
         { type: "callout", tone: "heat", label: "Black Market & Illegal Gear", text: "Every item below generates Heat on acquisition, possession in monitored areas, and use. The Acq Heat shown is a baseline; the GM may raise it by regional profile and current Heat state." },
         { type: "table", widths: "150px 1fr 90px 1fr", cols: ["Name", "Bonus / Effect", "Acq Heat", "Traits"], rows: gearRows("Black Market", ["bonus", "acqHeat", "traits"]) },
-        { type: "p", text: "Vehicles and Mounts are tracked at the Posse level. Each has its own Condition track, and damage requires Engineering rather than Repair to address." },
-        { type: "table", widths: "150px 1fr 80px 1fr 1.4fr", cols: ["Name", "Capacity", "Speed", "Bonus", "Traits"], rows: VEHICLES.map((v) => [v.name, v.capacity, v.speed, v.bonus, v.traits]) },
+        { type: "p", text: "Vehicles and mounts are Posse-scale transport. Machines use Hull and the condition ladder (Engineering to repair, not Repair); living mounts use Grit and Wounds by grade. Range is measured in travel legs." },
+        { type: "table", widths: "150px 60px 1fr 70px 60px 1.6fr", cols: ["Name", "Spd", "Hull / Grit", "Range", "Price", "Traits"], rows: VEHICLE_PROFILES.map((v) => [
+          v.name,
+          `${v.speed} (${v.handling})`,
+          v.kind === "livingMount" ? `Grit ${v.grit} · ${v.wounds}W` : `Hull ${v.hull} · Armor ${v.armor}`,
+          v.range != null ? `${v.range} legs` : "-",
+          v.price,
+          v.traits,
+        ]) },
       ],
     },
 
