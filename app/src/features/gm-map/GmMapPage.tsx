@@ -6,6 +6,7 @@ import { DetailPanel, RegionLedger, RegionPanel, IntriguePanel, Telemetry } from
 import { CombatTracker } from "./CombatTracker";
 import { PursuitTracker } from "./PursuitTracker";
 import { TravelTracker } from "./TravelTracker";
+import { CampaignTracker } from "./CampaignTracker";
 import { Battlemap } from "./Battlemap";
 import { TokenLayer } from "./TokenLayer";
 import { CustomLocationLayer } from "./CustomLocationLayer";
@@ -19,7 +20,7 @@ import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
 import { useCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
-type Tab = "region" | "battlemap" | "encounter" | "pursuit" | "travel";
+type Tab = "region" | "battlemap" | "encounter" | "pursuit" | "travel" | "campaign";
 
 /** GM Console, Operations Deck + encounter tracker, with live campaign sync. */
 export function GmMapPage() {
@@ -50,6 +51,7 @@ export function GmMapPage() {
           <Button variant={tab === "encounter" ? "primary" : "secondary"} onClick={() => setTab("encounter")}>Encounter</Button>
           <Button variant={tab === "pursuit" ? "primary" : "secondary"} onClick={() => setTab("pursuit")}>Pursuit</Button>
           <Button variant={tab === "travel" ? "primary" : "secondary"} onClick={() => setTab("travel")}>Travel</Button>
+          <Button variant={tab === "campaign" ? "primary" : "secondary"} onClick={() => setTab("campaign")}>Campaign</Button>
         </div>
       </div>
 
@@ -102,6 +104,8 @@ export function GmMapPage() {
         <PursuitTracker />
       ) : tab === "travel" ? (
         <TravelTracker />
+      ) : tab === "campaign" ? (
+        <CampaignTracker />
       ) : (
         <CombatTracker />
       )}
