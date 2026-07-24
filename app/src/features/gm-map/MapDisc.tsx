@@ -29,7 +29,7 @@ function nodeSymbol(loc: Location, color: string) {
   if (shape === "diamond") {
     return <rect x={-r} y={-r} width={r * 2} height={r * 2} transform="rotate(45)" fill={color} stroke="rgba(0,0,0,0.55)" strokeWidth="1.5" />;
   }
-  if (shape === "ring") return <circle r={r - 0.5} fill="#1a1714" stroke={color} strokeWidth="2.6" />;
+  if (shape === "ring") return <circle r={r - 0.5} fill="#6a6358" stroke={color} strokeWidth="2.6" />;
   if (loc.type === "anomalous") return <circle r={r - 0.5} fill="#100e0b" stroke="#e9e1d0" strokeWidth="1.6" />;
   return <circle r={r} fill={color} stroke="rgba(0,0,0,0.5)" strokeWidth="1.4" />;
 }
@@ -157,12 +157,19 @@ export function MapDisc({ heat, selected, onSelect = () => {}, selectedIntrigue 
         </g>
       </g>
 
+      {/* Dark casing (matching each route's dash pattern) lifts the lines off the painted render. */}
+      {ROUTES.map((r) => (
+        <polyline key={`${r.id}-case`} points={routePts(r.via)} fill="none" stroke="#170f07"
+          strokeWidth={r.kind === "solid" ? 5.5 : 4.5}
+          strokeDasharray={r.kind === "dashed" ? "7 5" : undefined}
+          opacity="0.5" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
+      ))}
       {/* Dashed lines (Abandoned / Open Wilds) first, solid caravan corridors on top. */}
       {ROUTES.filter((r) => r.kind === "dashed").map((r) => (
-        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="2" strokeDasharray="6 6" opacity="0.8" style={{ pointerEvents: "none" }} />
+        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="2.6" strokeDasharray="7 5" opacity="0.95" style={{ pointerEvents: "none" }} />
       ))}
       {ROUTES.filter((r) => r.kind === "solid").map((r) => (
-        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="2.6" opacity="0.95" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
+        <polyline key={r.id} points={routePts(r.via)} fill="none" stroke={r.color} strokeWidth="3.1" opacity="1" strokeLinejoin="round" strokeLinecap="round" style={{ pointerEvents: "none" }} />
       ))}
 
       <circle cx="500" cy="500" r="460" fill="none" stroke="#2a1d11" strokeWidth="3" style={{ pointerEvents: "none" }} />
