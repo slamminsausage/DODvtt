@@ -13,7 +13,7 @@ import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
-import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog } from "@/content/data";
+import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog, type GearCatalogItem } from "@/content/data";
 import { withGearCounters } from "@/game/gear";
 import { unlockedPrimaryTiers, unlockedSecondaryTiers, mutationRoles } from "@/game/loadout";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
@@ -58,6 +58,18 @@ function outcomeText(net: number): string {
 const BAND_VARIANT: Record<string, "dead" | "danger" | "warn" | "ok" | "engine"> = {
   catastrophic: "dead", failure: "danger", cost: "warn", success: "ok", critical: "engine",
 };
+
+/** The rating of a catalog item: range/capacity for weapons, protection for armor, uses for supplies. */
+function catalogRating(g: GearCatalogItem): string {
+  if (g.category === "weapon") return [g.range, g.capacity && `Cap ${g.capacity}`].filter(Boolean).join(" · ");
+  if (g.category === "armor") return [g.protection, g.dur != null && `Dur ${g.dur}`].filter(Boolean).join(" · ");
+  if (g.uses) return `${g.uses} use${g.uses === "1" ? "" : "s"}`;
+  return "";
+}
+/** Full detail line (rating + bonus + acquisition Heat + traits) for the catalog hover tooltip. */
+function catalogDetail(g: GearCatalogItem): string {
+  return [catalogRating(g), g.bonus, g.acqHeat && `Acq Heat ${g.acqHeat}`, g.traits].filter(Boolean).join(" · ");
+}
 
 /** Serialize a Gunslinger to a plain-text dossier for export / sharing. */
 function characterToText(pc: Character): string {
@@ -575,9 +587,13 @@ export function SheetPage() {
                 <option value="">Select from the catalog…</option>
                 {GEAR_SUBTYPES.map((sub) => (
                   <optgroup key={sub} label={sub}>
-                    {GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => (
-                      <option key={g.name} value={g.name}>{g.name}{g.bonus ? ` (${g.bonus})` : ""}</option>
-                    ))}
+                    {GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => {
+                      const rating = catalogRating(g);
+                      const tail = [rating, g.bonus].filter(Boolean).join(" · ");
+                      return (
+                        <option key={g.name} value={g.name} title={catalogDetail(g)}>{g.name}{tail ? ` — ${tail}` : ""}</option>
+                      );
+                    })}
                   </optgroup>
                 ))}
               </select>
