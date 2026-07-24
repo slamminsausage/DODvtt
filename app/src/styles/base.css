@@ -176,4 +176,6 @@ body::after {
   .dod-sheet .dod-responsive-grid { grid-template-columns: 1.6fr 1fr !important; }
   .dod-sheet [style*="sticky"] { position: static !important; }
   .dod-sheet section { break-inside: avoid; }
+  /* Tabs collapse to one section on screen; print reveals every tab. */
+  .dod-sheet .dod-tab-panel { display: block !important; }
 }
