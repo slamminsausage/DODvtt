@@ -336,10 +336,10 @@ export function SheetPage() {
 
       <div className="dod-responsive-grid" style={{ display: "grid", gridTemplateColumns: "1.55fr 1fr", gap: "var(--space-6)", alignItems: "start" }}>
         {/* MAIN */}
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-6)" }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
           <div>
-            <div className="dod-label" style={{ marginBottom: "var(--space-3)" }}>Characteristics · click to roll</div>
-            <div style={{ display: "flex", gap: "var(--space-3)", flexWrap: "wrap" }}>
+            <div className="dod-label" style={{ marginBottom: "var(--space-2)" }}>Characteristics · click to roll</div>
+            <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
               {CHARACTERISTICS.map((c) => (
                 <button
                   key={c.abbr}
@@ -347,12 +347,12 @@ export function SheetPage() {
                   aria-label={`Roll ${c.name} (${pc.characteristics[c.abbr]})`}
                   style={{ cursor: "pointer", background: "none", border: "none", padding: 0 }}
                 >
-                  <StatBlock abbr={c.abbr} value={pc.characteristics[c.abbr]} active={pc.characteristics[c.abbr] >= 16} />
+                  <StatBlock size="sm" abbr={c.abbr} value={pc.characteristics[c.abbr]} active={pc.characteristics[c.abbr] >= 16} />
                 </button>
               ))}
             </div>
             {pc.wounds > 0 && (
-              <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--heat-400)" }}>
+              <div style={{ marginTop: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--heat-400)" }}>
                 WOUNDED · −{pc.wounds >= 2 ? 2 : 1}d6 physical{pc.wounds >= 2 ? " · −1d6 all else" : ""}{mortal ? " · MORTAL: out of action" : ""}
               </div>
             )}
@@ -384,7 +384,7 @@ export function SheetPage() {
           <Panel tone="dark" title="Skills" label={pool > 0 ? `${pool} SP to spend` : "Click to roll"}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 var(--space-6)" }}>
               {(["STR", "AGI", "INT", "WIL", "CHA", "TEC"] as CharAbbr[]).map((abbr) => (
-                <div key={abbr} style={{ marginBottom: "var(--space-4)" }}>
+                <div key={abbr} style={{ marginBottom: "var(--space-3)" }}>
                   <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-1)" }}>{abbr}</div>
                   {SKILLS.filter((s) => s.characteristic === abbr).map((s) => {
                     const pts = pc.skillPoints[s.name] ?? 0;
@@ -762,7 +762,7 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
   const [hover, setHover] = React.useState(false);
   return (
     <div
-      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: hover ? "var(--ink-800)" : "transparent", borderBottom: "1px solid var(--ink-800)", padding: "5px 6px", gap: "6px" }}
+      style={{ display: "flex", alignItems: "center", justifyContent: "space-between", background: hover ? "var(--ink-800)" : "transparent", borderBottom: "1px solid var(--ink-800)", padding: "2px 6px", gap: "6px" }}
       onMouseEnter={() => setHover(true)}
       onMouseLeave={() => setHover(false)}
     >
