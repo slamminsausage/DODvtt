@@ -13,13 +13,14 @@ import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
   skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
-import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption } from "@/content/data";
+import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog } from "@/content/data";
+import { withGearCounters } from "@/game/gear";
 import { unlockedPrimaryTiers, unlockedSecondaryTiers, mutationRoles } from "@/game/loadout";
 import { useCharacter, useSaveCharacter } from "@/lib/characters/hooks";
 import { useRollLog } from "@/lib/stores/rollLog";
 import { useTableStore } from "@/lib/stores/tableStore";
 import { toast } from "@/lib/stores/toastStore";
-import type { Character } from "@/lib/characters/schema";
+import { newId, type Character } from "@/lib/characters/schema";
 import type { GearCondition, GearCategory } from "@/content/schema/world";
 
 const COND_CYCLE: GearCondition[] = ["Functional", "Worn", "Damaged", "Broken"];
@@ -124,6 +125,8 @@ export function SheetPage() {
   /** Situational modifier dice added to the acting pool, and the GM opposition to beat. */
   const [modDice, setModDice] = React.useState(0);
   const [difficulty, setDifficulty] = React.useState(0);
+  /** Custom quick-add gear form (for improvised / homebrew items). */
+  const [gearForm, setGearForm] = React.useState<{ name: string; category: GearCategory }>({ name: "", category: "gear" });
 
   // Surface save errors as toasts rather than silently failing.
   React.useEffect(() => {
@@ -249,6 +252,24 @@ export function SheetPage() {
     patch({ activeEffects: (pc.activeEffects ?? []).filter((e) => e.id !== id) });
   const reloadGear = (gearId: string) =>
     patch({ gear: pc.gear.map((x) => (x.id === gearId ? reloadWeapon(x) : x)) });
+
+  /** Add a catalog item (with its live counters) to the sheet. */
+  const addCatalogGear = (name: string) => {
+    const item = GEAR_CATALOG.find((g) => g.name === name);
+    if (!item) return;
+    patch({ gear: [...pc.gear, gearFromCatalog(item)] });
+    toast.ok(`Added ${item.name}.`);
+  };
+  /** Add an improvised / homebrew item from the quick-add form. */
+  const addCustomGear = () => {
+    const name = gearForm.name.trim();
+    if (!name) return;
+    const g = withGearCounters({ id: newId(), name, category: gearForm.category, condition: "Functional" });
+    patch({ gear: [...pc.gear, g] });
+    setGearForm({ name: "", category: "gear" });
+    toast.ok(`Added ${name}.`);
+  };
+  const removeGear = (gearId: string) => patch({ gear: pc.gear.filter((x) => x.id !== gearId) });
 
   /** Absorb one reduced hit with armor; toast when it drops a condition state. */
   const absorbArmorHit = (gearId: string) => {
@@ -458,7 +479,7 @@ export function SheetPage() {
               <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", margin: "0 0 var(--space-3)" }}>{useMsg}</p>
             )}
             {pc.gear.length === 0 ? (
-              <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No gear logged. Edit to add some.</p>
+              <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>No gear logged yet. Add some from the catalog below.</p>
             ) : (
               GEAR_GROUPS.map(({ key, label }) => {
                 const items = pc.gear.filter((g) => (g.category ?? "gear") === key);
@@ -531,6 +552,7 @@ export function SheetPage() {
                               >
                                 <Tag variant={COND_VARIANT[g.condition as GearCondition]} size="sm" dot>{g.durability ?? g.condition}</Tag>
                               </button>
+                              <Button className="dod-print-hide" size="sm" variant="ghost" aria-label={`Remove ${g.name}`} onClick={() => removeGear(g.id)}>✕</Button>
                             </div>
                           </div>
                         );
@@ -540,6 +562,47 @@ export function SheetPage() {
                 );
               })
             )}
+
+            {/* Add gear: the full Core Rulebook catalog, plus a custom quick-add. */}
+            <div className="dod-print-hide" style={{ borderTop: "1px solid var(--ink-700)", marginTop: "var(--space-4)", paddingTop: "var(--space-4)" }}>
+              <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>Add gear</div>
+              <select
+                value=""
+                aria-label="Add gear from the catalog"
+                onChange={(e) => { if (e.target.value) addCatalogGear(e.target.value); }}
+                style={{ width: "100%", background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)" }}
+              >
+                <option value="">Select from the catalog…</option>
+                {GEAR_SUBTYPES.map((sub) => (
+                  <optgroup key={sub} label={sub}>
+                    {GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => (
+                      <option key={g.name} value={g.name}>{g.name}{g.bonus ? ` (${g.bonus})` : ""}</option>
+                    ))}
+                  </optgroup>
+                ))}
+              </select>
+              <div style={{ display: "flex", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
+                <select
+                  value={gearForm.category}
+                  aria-label="Custom gear category"
+                  onChange={(e) => setGearForm((f) => ({ ...f, category: e.target.value as GearCategory }))}
+                  style={{ background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)" }}
+                >
+                  <option value="weapon">weapon</option>
+                  <option value="armor">armor</option>
+                  <option value="gear">gear</option>
+                </select>
+                <input
+                  value={gearForm.name}
+                  onChange={(e) => setGearForm((f) => ({ ...f, name: e.target.value }))}
+                  onKeyDown={(e) => { if (e.key === "Enter") addCustomGear(); }}
+                  placeholder="Custom item name"
+                  aria-label="Custom gear name"
+                  style={{ flex: 1, background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-50)", padding: "var(--space-2) var(--space-3)", fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)" }}
+                />
+                <Button size="sm" disabled={!gearForm.name.trim()} onClick={addCustomGear}>Add</Button>
+              </div>
+            </div>
           </Panel>
 
           </div>
