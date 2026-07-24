@@ -44,12 +44,19 @@ const CONDITIONS: { name: string; note: string }[] = [
 
 interface Roll { label: string; dice: number; baseDice: number; abbr: CharAbbr; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
-function outcomeText(sux: number): string {
-  if (sux >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
-  if (sux >= 3) return "▲ STRONG SUCCESS, intent achieved cleanly.";
-  if (sux >= 1) return "△ SUCCESS, intent achieved. Weigh against opposition.";
-  return "◇ NO SUCCESSES, achieved only at a cost, if at all. Heat advances.";
+/** Narrate an outcome from Net Successes (successes minus GM opposition). */
+function outcomeText(net: number): string {
+  if (net >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
+  if (net >= 3) return "▲ STRONG SUCCESS, intent achieved cleanly.";
+  if (net >= 1) return "△ SUCCESS, intent achieved.";
+  if (net === 0) return "◇ SUCCESS AT A COST, achieved but the situation exacts a price.";
+  if (net >= -2) return "▽ FAILURE, the intent fails and a consequence lands.";
+  return "▼ CATASTROPHIC, the intent fails and the fallout is severe.";
 }
+
+const BAND_VARIANT: Record<string, "dead" | "danger" | "warn" | "ok" | "engine"> = {
+  catastrophic: "dead", failure: "danger", cost: "warn", success: "ok", critical: "engine",
+};
 
 /** Serialize a Gunslinger to a plain-text dossier for export / sharing. */
 function characterToText(pc: Character): string {
@@ -113,6 +120,10 @@ export function SheetPage() {
 
   const [roll, setRoll] = React.useState<Roll | null>(null);
   const [useMsg, setUseMsg] = React.useState<string | null>(null);
+  const [tab, setTab] = React.useState<"skills" | "roles" | "gear" | "loadout">("skills");
+  /** Situational modifier dice added to the acting pool, and the GM opposition to beat. */
+  const [modDice, setModDice] = React.useState(0);
+  const [difficulty, setDifficulty] = React.useState(0);
 
   // Surface save errors as toasts rather than silently failing.
   React.useEffect(() => {
@@ -143,7 +154,7 @@ export function SheetPage() {
     opts?: { extraDice?: number; gearId?: string; ammoCost?: number },
   ) => {
     const eff = rollEffectBonus(pc.activeEffects, abbr);
-    const extra = (opts?.extraDice ?? 0) + eff.bonus;
+    const extra = (opts?.extraDice ?? 0) + eff.bonus + modDice;
     const dice = Math.max(1, baseDice + extra - woundDicePenalty(pc.wounds, abbr));
     let values: number[];
     let sux: number;
@@ -162,8 +173,9 @@ export function SheetPage() {
       sux = scoreSuccesses(values);
     }
 
+    const modLabel = modDice !== 0 ? ` ${modDice > 0 ? "+" : ""}${modDice}d6 mod` : "";
     const effLabel = eff.bonus > 0 ? ` +${eff.bonus}d6 primed` : "";
-    setRoll({ label: label + effLabel, dice, baseDice, abbr, values, sux, disadv, other });
+    setRoll({ label: label + effLabel + modLabel, dice, baseDice, abbr, values, sux, disadv, other });
 
     // Persist spent ammunition and consumed single-use effects in one write.
     const changes: Partial<Character> = {};
@@ -171,15 +183,16 @@ export function SheetPage() {
     if (opts?.gearId && opts.ammoCost) changes.gear = pc.gear.map((x) => (x.id === opts.gearId ? spendAmmo(x, opts.ammoCost!) : x));
     if (Object.keys(changes).length) patch(changes);
 
-    // Log to shared roll log so the table sees sheet rolls.
-    const outcome = outcomeBand(sux);
+    // Log to shared roll log so the table sees sheet rolls, net of the GM opposition.
+    const net = sux - difficulty;
+    const outcome = outcomeBand(net);
     rollLog.add({
-      intent: label + effLabel,
+      intent: label + effLabel + modLabel,
       pool: dice,
       values,
       successes: sux,
-      difficulty: 0,
-      net: sux,
+      difficulty,
+      net,
       band: outcome.band,
       bandLabel: outcome.label,
     });
@@ -345,7 +358,29 @@ export function SheetPage() {
             )}
           </div>
 
+          {/* Primed effects stay visible across tabs so buffs are not forgotten. */}
+          {(pc.activeEffects ?? []).length > 0 && (
+            <div className="dod-print-hide" style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap", border: "1px solid var(--signal-amber-dim)", background: "rgba(230,160,60,0.08)", padding: "var(--space-2) var(--space-3)" }}>
+              <span className="dod-label" style={{ color: "var(--signal-amber)" }}>Primed</span>
+              {(pc.activeEffects ?? []).map((e) => (
+                <span key={e.id} style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--bone-100)" }}>
+                  {e.source}<span style={{ color: "var(--signal-amber)" }}>{e.label}</span>
+                  <span style={{ color: "var(--text-faint)" }}>{e.consumeOnUse ? "next roll" : "held"}</span>
+                  <button onClick={() => clearEffect(e.id)} aria-label={`Clear ${e.source}`} style={{ background: "none", border: "none", color: "var(--text-muted)", cursor: "pointer", fontSize: "var(--fs-micro)", padding: 0 }}>✕</button>
+                </span>
+              ))}
+            </div>
+          )}
+
+          {/* Section tabs, so the whole sheet fits without scrolling. */}
+          <div className="dod-print-hide" style={{ display: "flex", gap: "var(--space-2)" }}>
+            {([["skills", "Skills"], ["roles", "Roles & Bubbles"], ["gear", "Gear"], ["loadout", "Loadout"]] as const).map(([id, label]) => (
+              <Button key={id} size="sm" variant={tab === id ? "primary" : "secondary"} style={{ flex: 1 }} onClick={() => setTab(id)}>{label}</Button>
+            ))}
+          </div>
+
           {/* Skills */}
+          <div className="dod-tab-panel" style={{ display: tab === "skills" ? undefined : "none" }}>
           <Panel tone="dark" title="Skills" label={pool > 0 ? `${pool} SP to spend` : "Click to roll"}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "0 var(--space-6)" }}>
               {(["STR", "AGI", "INT", "WIL", "CHA", "TEC"] as CharAbbr[]).map((abbr) => (
@@ -380,7 +415,10 @@ export function SheetPage() {
             </div>
           </Panel>
 
+          </div>
+
           {/* Roles & Bubbles */}
+          <div className="dod-tab-panel" style={{ display: tab === "roles" ? undefined : "none" }}>
           <Panel tone="dark" title="Roles & Bubbles" label={`${totalBubbles(pc.bubbles)} total · ${milestoneCount(pc.bubbles)} milestones`}>
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
               {ROLES.map((r) => {
@@ -411,7 +449,10 @@ export function SheetPage() {
             </div>
           </Panel>
 
+          </div>
+
           {/* Equipment */}
+          <div className="dod-tab-panel" style={{ display: tab === "gear" ? undefined : "none" }}>
           <Panel tone="dark" title="Equipment" label="Track ammo · use supplies · click durability">
             {useMsg && (
               <p style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", margin: "0 0 var(--space-3)" }}>{useMsg}</p>
@@ -501,26 +542,10 @@ export function SheetPage() {
             )}
           </Panel>
 
-          {(pc.activeEffects ?? []).length > 0 && (
-            <Panel tone="dark" title="Primed Effects" label="Applied to the next matching roll">
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)" }}>
-                {(pc.activeEffects ?? []).map((e) => (
-                  <div key={e.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: "var(--space-3)" }}>
-                    <span style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--bone-100)" }}>
-                      {e.source}
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--signal-amber)", marginLeft: "var(--space-3)" }}>{e.label}</span>
-                      <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", marginLeft: "var(--space-3)" }}>
-                        {e.consumeOnUse ? "next roll" : "until cleared"}
-                      </span>
-                    </span>
-                    <Button className="dod-print-hide" size="sm" variant="ghost" aria-label={`Clear ${e.source}`} onClick={() => clearEffect(e.id)}>Clear</Button>
-                  </div>
-                ))}
-              </div>
-            </Panel>
-          )}
+          </div>
 
-          {/* Signature Loadout: perks unlock by Bubble band; mutations at 20 / 30. */}
+          {/* Loadout (Signature perks / mutations, unlock by Bubble band). */}
+          <div className="dod-tab-panel" style={{ display: tab === "loadout" ? undefined : "none" }}>
           <Panel tone="dark" title="Signature Loadout" label="Perks unlock by Bubble band">
             {(() => {
               const slotBlock = (slotLabel: string, tierName: string, options: PerkOption[], accent: "rust" | "neutral") => {
@@ -569,6 +594,7 @@ export function SheetPage() {
               return <>{blocks}</>;
             })()}
           </Panel>
+          </div>
         </div>
 
         {/* RIGHT RAIL */}
@@ -579,18 +605,40 @@ export function SheetPage() {
                 <span className="dod-label" style={{ color: "var(--signal-amber)" }}>Resolution</span>
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)", letterSpacing: "0.12em" }}>CONSENSUS//ROLL</span>
               </div>
+              {/* Situational modifier dice (added to the pool) + GM opposition to beat. */}
+              <div style={{ display: "flex", gap: "var(--space-3)", marginBottom: "var(--space-4)" }}>
+                <ResStepper label="Modifier" display={`${modDice > 0 ? "+" : ""}${modDice}d6`} active={modDice !== 0}
+                  onDec={() => setModDice((m) => m - 1)} onInc={() => setModDice((m) => m + 1)} onReset={modDice !== 0 ? () => setModDice(0) : undefined} />
+                <ResStepper label="Opposition" display={`${difficulty} sux`} active={difficulty > 0}
+                  onDec={() => setDifficulty((d) => Math.max(0, d - 1))} onInc={() => setDifficulty((d) => d + 1)} onReset={difficulty > 0 ? () => setDifficulty(0) : undefined} />
+              </div>
+
               {roll ? (
                 <div>
                   <div style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", fontSize: "var(--fs-title)", color: "var(--bone-50)", marginBottom: "var(--space-3)" }}>
                     {roll.label}{roll.disadv ? " · disadvantage" : ""}
                   </div>
                   <DicePool values={roll.values} size={32} />
-                  <div style={{ marginTop: "var(--space-3)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>{outcomeText(roll.sux)}</div>
+                  {(() => {
+                    const net = roll.sux - difficulty;
+                    const band = outcomeBand(net);
+                    return (
+                      <>
+                        <div style={{ marginTop: "var(--space-3)", display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                          <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--bone-200)" }}>
+                            {roll.sux} sux{difficulty > 0 ? <> − {difficulty} opp = <strong style={{ color: net >= 0 ? "var(--status-ok)" : "var(--heat-400)" }}>Net {net >= 0 ? `+${net}` : net}</strong></> : ""}
+                          </span>
+                          <Tag variant={BAND_VARIANT[band.band]} size="sm">{band.label}</Tag>
+                        </div>
+                        <div style={{ marginTop: "var(--space-2)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color: "var(--text-muted)", lineHeight: "var(--lh-body)" }}>{outcomeText(net)}</div>
+                      </>
+                    );
+                  })()}
                   <Button variant="engine" size="sm" style={{ marginTop: "var(--space-3)", width: "100%" }} onClick={() => { bumpSceneHeat(2); doRoll(roll.label, roll.baseDice, roll.abbr, roll.disadv); }}>Re-roll (+2 Heat)</Button>
                 </div>
               ) : (
-                <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", padding: "var(--space-5) 0", textAlign: "center" }}>
-                  Click any Characteristic or skill to build a pool and resolve an action.
+                <div style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)", padding: "var(--space-4) 0", textAlign: "center" }}>
+                  Set a modifier or opposition, then click any Characteristic or skill to resolve.
                 </div>
               )}
             </div>
@@ -746,6 +794,25 @@ function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; a
         <Micro label={`Spend 1 ${abbr}`} onClick={() => onChange(-1)}>−</Micro>
         <Micro label={`Gain 1 ${abbr}`} onClick={() => onChange(+1)}>+</Micro>
       </span>
+    </div>
+  );
+}
+
+/** A compact labelled −/value/+ control for the Resolution modifiers. */
+function ResStepper({ label, display, active, onDec, onInc, onReset }: {
+  label: string; display: string; active: boolean; onDec: () => void; onInc: () => void; onReset?: () => void;
+}) {
+  return (
+    <div style={{ flex: 1 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "var(--space-1)" }}>
+        <span className="dod-label" style={{ color: "var(--text-muted)" }}>{label}</span>
+        {onReset && <button onClick={onReset} aria-label={`Reset ${label}`} style={{ background: "none", border: "none", color: "var(--text-faint)", cursor: "pointer", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", padding: 0 }}>reset</button>}
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
+        <Micro label={`Lower ${label}`} onClick={onDec}>−</Micro>
+        <span style={{ flex: 1, textAlign: "center", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", fontWeight: 700, color: active ? "var(--signal-amber)" : "var(--bone-300)" }}>{display}</span>
+        <Micro label={`Raise ${label}`} onClick={onInc}>+</Micro>
+      </div>
     </div>
   );
 }
