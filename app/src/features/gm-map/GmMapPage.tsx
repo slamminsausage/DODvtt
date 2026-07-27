@@ -1,4 +1,5 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Panel, Button, ConfirmButton, Stamp, Tag } from "@/ui";
 import { toast } from "@/lib/stores/toastStore";
 import { MapDisc } from "./MapDisc";
@@ -17,7 +18,7 @@ import { useTableStore } from "@/lib/stores/tableStore";
 import { DEBT_CAP, LEDGER_CAP, DEBT_SPENDS, LEDGER_SPENDS, type SpendOption } from "@/game/debt";
 import { useActiveCampaign } from "@/lib/campaigns/hooks";
 import { useCampaignSync } from "@/lib/realtime/useCampaignSync";
-import { useCharacters } from "@/lib/characters/hooks";
+import { useCharacters, usePartyCharacters } from "@/lib/characters/hooks";
 import { newId } from "@/lib/characters/schema";
 
 type Tab = "region" | "battlemap" | "encounter" | "pursuit" | "travel" | "campaign";
@@ -61,6 +62,7 @@ export function GmMapPage() {
             <Panel tone="dark" title="Regions" label="Derived Heat">
               <RegionLedger />
             </Panel>
+            <PartyPanel campaignId={campaignId} />
             <TokenControls />
             <HomebrewControls />
             <PosseLedger />
@@ -110,6 +112,47 @@ export function GmMapPage() {
         <CombatTracker />
       )}
     </div>
+  );
+}
+
+/** The party's Gunslingers at a glance: shared campaign characters in cloud mode,
+ * the local roster otherwise. Live vitals (Grit/Wounds), click to open a sheet. */
+function PartyPanel({ campaignId }: { campaignId: string | null }) {
+  const navigate = useNavigate();
+  const party = usePartyCharacters(campaignId);
+  const { data: local = [] } = useCharacters();
+  const chars = campaignId ? (party.data ?? []) : local;
+  const label = campaignId ? "Shared party" : "Local roster";
+
+  return (
+    <Panel tone="dark" title="Party" label={label}>
+      {campaignId && party.isLoading ? (
+        <span className="dod-label">Loading…</span>
+      ) : chars.length === 0 ? (
+        <p style={{ fontFamily: "var(--font-body)", fontSize: "var(--fs-body-s)", color: "var(--text-faint)" }}>
+          {campaignId ? "No characters shared with this campaign yet." : "No characters yet."}
+        </p>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-1)" }}>
+          {chars.map((c) => {
+            const woundTone = c.wounds >= 3 ? "dead" : c.wounds === 2 ? "danger" : c.wounds === 1 ? "warn" : "ok";
+            return (
+              <button key={c.id} onClick={() => navigate(`/characters/${c.id}`)}
+                style={{ all: "unset", cursor: "pointer", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2) var(--space-2)", borderBottom: "1px solid var(--ink-800)" }}>
+                <span style={{ minWidth: 0 }}>
+                  <span style={{ display: "block", fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--fs-body-s)", color: "var(--bone-100)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.name}</span>
+                  <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-faint)" }}>{c.role ?? "Gunslinger"}</span>
+                </span>
+                <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", flexShrink: 0 }}>
+                  <Tag variant="neutral" size="sm">Grit {c.grit}</Tag>
+                  <Tag variant={woundTone} size="sm" dot={c.wounds > 0}>{c.wounds}/3 W</Tag>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </Panel>
   );
 }
 

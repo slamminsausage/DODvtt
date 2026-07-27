@@ -139,6 +139,8 @@ export function SheetPage() {
   const [difficulty, setDifficulty] = React.useState(0);
   /** Custom quick-add gear form (for improvised / homebrew items). */
   const [gearForm, setGearForm] = React.useState<{ name: string; category: GearCategory }>({ name: "", category: "gear" });
+  /** When on, adding a priced catalog item spends its SU price from Scrap. */
+  const [buyMode, setBuyMode] = React.useState(false);
 
   // Surface save errors as toasts rather than silently failing.
   React.useEffect(() => {
@@ -269,8 +271,18 @@ export function SheetPage() {
   const addCatalogGear = (name: string) => {
     const item = GEAR_CATALOG.find((g) => g.name === name);
     if (!item) return;
+    // Buy mode deducts the item's SU price; block the purchase if Scrap is short.
+    if (buyMode && item.price != null) {
+      if (pc.scrap < item.price) {
+        toast.error(`Not enough Scrap: ${item.name} costs ${item.price} SU, you have ${pc.scrap}.`);
+        return;
+      }
+      patch({ gear: [...pc.gear, gearFromCatalog(item)], scrap: pc.scrap - item.price });
+      toast.ok(`Bought ${item.name} for ${item.price} SU · ${pc.scrap - item.price} SU left.`);
+      return;
+    }
     patch({ gear: [...pc.gear, gearFromCatalog(item)] });
-    toast.ok(`Added ${item.name}.`);
+    toast.ok(buyMode ? `Added ${item.name} (no listed price).` : `Added ${item.name}.`);
   };
   /** Add an improvised / homebrew item from the quick-add form. */
   const addCustomGear = () => {
@@ -577,7 +589,13 @@ export function SheetPage() {
 
             {/* Add gear: the full Core Rulebook catalog, plus a custom quick-add. */}
             <div className="dod-print-hide" style={{ borderTop: "1px solid var(--ink-700)", marginTop: "var(--space-4)", paddingTop: "var(--space-4)" }}>
-              <div className="dod-label" style={{ color: "var(--text-muted)", marginBottom: "var(--space-2)" }}>Add gear</div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-2)" }}>
+                <span className="dod-label" style={{ color: "var(--text-muted)" }}>Add gear</span>
+                <label style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", cursor: "pointer", fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: buyMode ? "var(--signal-amber)" : "var(--text-faint)" }}>
+                  <input type="checkbox" checked={buyMode} onChange={(e) => setBuyMode(e.target.checked)} aria-label="Buy: spend Scrap Units on purchase" style={{ accentColor: "var(--signal-amber)" }} />
+                  Buy · spend SU ({pc.scrap})
+                </label>
+              </div>
               <select
                 value=""
                 aria-label="Add gear from the catalog"
