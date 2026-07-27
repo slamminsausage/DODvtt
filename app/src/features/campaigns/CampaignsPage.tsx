@@ -1,18 +1,26 @@
 import React from "react";
+import { useNavigate } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, Divider } from "@/ui";
 import { isCloudEnabled } from "@/lib/supabase";
 import { useCampaigns, useCreateCampaign, useJoinCampaign, useCampaignMembers, useActiveCampaign } from "@/lib/campaigns/hooks";
+import { useCharacters, useSaveCharacter, usePartyCharacters } from "@/lib/characters/hooks";
+import { CHARACTERISTICS } from "@/game/characteristics";
+import type { Character } from "@/lib/characters/schema";
 
 /**
  * Campaigns, create or join a shared table, then set the active campaign that
  * drives realtime sync on the GM map. Cloud-only (multiplayer needs a backend).
  */
 export function CampaignsPage() {
+  const navigate = useNavigate();
   const { campaignId, setCampaign } = useActiveCampaign();
   const { data: campaigns = [], isLoading } = useCampaigns();
   const create = useCreateCampaign();
   const join = useJoinCampaign();
   const members = useCampaignMembers(campaignId);
+  const { data: myCharacters = [] } = useCharacters();
+  const party = usePartyCharacters(campaignId);
+  const saveCharacter = useSaveCharacter();
 
   const [name, setName] = React.useState("");
   const [code, setCode] = React.useState("");
@@ -112,17 +120,79 @@ export function CampaignsPage() {
 
       {active && (
         <>
-          <Divider label={`Roster, ${active.name}`} tone="accent" />
-          <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap" }}>
+          <Divider label={`Table, ${active.name}`} tone="accent" />
+          <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-6)" }}>
             {(members.data ?? []).map((m) => (
               <Tag key={m.userId} variant={m.role === "gm" ? "rust" : "neutral"} size="md">
                 {m.role.toUpperCase()} · {m.userId.slice(0, 8)}
               </Tag>
             ))}
           </div>
+
+          <Divider label="Your Gunslingers" tone="accent" />
+          {myCharacters.length === 0 ? (
+            <p style={{ fontFamily: "var(--font-body)", color: "var(--text-faint)", marginBottom: "var(--space-6)" }}>No characters yet. Create one from the Characters page, then share it here.</p>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", marginBottom: "var(--space-6)" }}>
+              {myCharacters.map((c) => {
+                const shared = c.campaignId === active.id;
+                return (
+                  <div key={c.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "var(--space-3)", padding: "var(--space-3) var(--space-4)", border: "1px solid var(--ink-700)", background: shared ? "var(--ink-800)" : "var(--ink-void)" }}>
+                    <span style={{ display: "flex", alignItems: "center", gap: "var(--space-3)", flexWrap: "wrap" }}>
+                      <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.03em", color: "var(--bone-50)" }}>{c.name}</span>
+                      {c.role && <Tag variant="neutral" size="sm">{c.role}</Tag>}
+                      {shared && <Tag variant="engine" size="sm" dot>Shared</Tag>}
+                      {c.campaignId && !shared && <Tag variant="warn" size="sm">In another campaign</Tag>}
+                    </span>
+                    <Button size="sm" variant={shared ? "ghost" : "primary"} disabled={saveCharacter.isPending}
+                      onClick={() => saveCharacter.mutate({ ...c, campaignId: shared ? null : active.id } as Character)}>
+                      {shared ? "Remove from party" : "Share with party"}
+                    </Button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          <Divider label={`Party, ${active.name}`} tone="accent" />
+          {party.isLoading ? (
+            <span className="dod-label">Loading party…</span>
+          ) : (party.data ?? []).length === 0 ? (
+            <p style={{ fontFamily: "var(--font-body)", color: "var(--text-faint)" }}>No characters shared with this campaign yet. Share one above so the whole table can see it.</p>
+          ) : (
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: "var(--space-5)" }}>
+              {(party.data ?? []).map((pc) => <PartyCard key={pc.id} pc={pc} mine={myCharacters.some((m) => m.id === pc.id)} onView={() => navigate(`/characters/${pc.id}`)} />)}
+            </div>
+          )}
         </>
       )}
     </div>
+  );
+}
+
+/** A read-only summary of a party member's Gunslinger. */
+function PartyCard({ pc, mine, onView }: { pc: Character; mine: boolean; onView: () => void }) {
+  return (
+    <Panel tone="sunken" title={pc.name} label={mine ? "You" : "Party"}>
+      <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-3)" }}>
+        {pc.role && <Tag variant="rust" size="sm">{pc.role}</Tag>}
+        {pc.secondaryRole && <Tag variant="neutral" size="sm">2nd · {pc.secondaryRole}</Tag>}
+        {pc.lineageId && <Tag variant="neutral" size="sm">{pc.lineageId}</Tag>}
+      </div>
+      <div style={{ display: "flex", gap: "var(--space-2)", flexWrap: "wrap", marginBottom: "var(--space-3)" }}>
+        {CHARACTERISTICS.map((ch) => (
+          <span key={ch.abbr} style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>
+            {ch.abbr} <span style={{ color: "var(--bone-100)", fontWeight: 700 }}>{pc.characteristics[ch.abbr]}</span>
+          </span>
+        ))}
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)" }}>
+          Grit {pc.grit} · Wounds {pc.wounds}/3
+        </span>
+        <Button size="sm" variant="secondary" onClick={onView}>{mine ? "Open" : "View"}</Button>
+      </div>
+    </Panel>
   );
 }
 
