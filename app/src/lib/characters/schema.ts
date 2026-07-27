@@ -47,6 +47,8 @@ export const characterSchema = z.object({
   secondaryRole: z.string().optional(),
   lineageId: z.string().optional(),
   settlement: z.string().optional(),
+  /** Cloud only: the campaign this character is shared with (party roster). */
+  campaignId: z.string().nullish(),
   characteristics: characteristicsSchema,
   grit: z.number().int().min(0).default(0),
   wounds: z.number().int().min(0).max(3).default(0),

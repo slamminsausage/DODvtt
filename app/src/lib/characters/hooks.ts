@@ -9,6 +9,15 @@ export function useCharacters() {
   return useQuery({ queryKey: KEY, queryFn: async () => (await characterRepo.list()).map(normalizeCharacter) });
 }
 
+/** Every character shared with a campaign (all members' Gunslingers). Cloud only. */
+export function usePartyCharacters(campaignId: string | null) {
+  return useQuery({
+    queryKey: [...KEY, "party", campaignId],
+    queryFn: async () => (campaignId ? (await characterRepo.party(campaignId)).map(normalizeCharacter) : []),
+    enabled: Boolean(campaignId),
+  });
+}
+
 /** A single saved character by id. */
 export function useCharacter(id: string | undefined) {
   return useQuery({

@@ -13,6 +13,8 @@ export interface CharacterRepository {
   get(id: string): Promise<Character | null>;
   save(character: Character): Promise<Character>;
   remove(id: string): Promise<void>;
+  /** Every character shared with a campaign (all members' Gunslingers). Cloud only. */
+  party(campaignId: string): Promise<Character[]>;
 }
 
 const LS_KEY = "dod-characters-v1";
@@ -52,6 +54,10 @@ const localRepo: CharacterRepository = {
       throw new Error(`Failed to remove character: ${err instanceof Error ? err.message : "storage unavailable"}`);
     }
   },
+  // Local Mode has no shared campaigns, so there is no party to fetch.
+  async party() {
+    return [];
+  },
 };
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -64,6 +70,7 @@ function rowToCharacter(row: any): Character {
     secondaryRole: row.secondary_role ?? undefined,
     lineageId: row.lineage_id ?? undefined,
     settlement: row.settlement ?? undefined,
+    campaignId: row.campaign_id ?? undefined,
     characteristics: row.characteristics,
     grit: row.grit,
     wounds: row.wounds ?? 0,
@@ -107,6 +114,7 @@ function buildCloudRepo(): CharacterRepository {
         secondary_role: character.secondaryRole ?? null,
         lineage_id: character.lineageId ?? null,
         settlement: character.settlement ?? null,
+        campaign_id: character.campaignId ?? null,
         characteristics: character.characteristics,
         grit: character.grit,
         wounds: character.wounds,
@@ -131,6 +139,11 @@ function buildCloudRepo(): CharacterRepository {
     async remove(id) {
       const { error } = await db.from("characters").delete().eq("id", id);
       if (error) throw error;
+    },
+    async party(campaignId) {
+      const { data, error } = await db.from("characters").select("*").eq("campaign_id", campaignId).order("name", { ascending: true });
+      if (error) throw error;
+      return (data ?? []).map(rowToCharacter);
     },
   };
 }
