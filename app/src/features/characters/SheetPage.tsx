@@ -66,9 +66,9 @@ function catalogRating(g: GearCatalogItem): string {
   if (g.uses) return `${g.uses} use${g.uses === "1" ? "" : "s"}`;
   return "";
 }
-/** Full detail line (rating + bonus + acquisition Heat + traits) for the catalog hover tooltip. */
+/** Full detail line (rating + bonus + price + acquisition Heat + traits) for the catalog hover tooltip. */
 function catalogDetail(g: GearCatalogItem): string {
-  return [catalogRating(g), g.bonus, g.acqHeat && `Acq Heat ${g.acqHeat}`, g.traits].filter(Boolean).join(" · ");
+  return [catalogRating(g), g.bonus, g.price != null && `${g.price} SU`, g.acqHeat && `Acq Heat ${g.acqHeat}`, g.traits].filter(Boolean).join(" · ");
 }
 
 /** Serialize a Gunslinger to a plain-text dossier for export / sharing. */
@@ -588,8 +588,7 @@ export function SheetPage() {
                 {GEAR_SUBTYPES.map((sub) => (
                   <optgroup key={sub} label={sub}>
                     {GEAR_CATALOG.filter((g) => g.subtype === sub).map((g) => {
-                      const rating = catalogRating(g);
-                      const tail = [rating, g.bonus].filter(Boolean).join(" · ");
+                      const tail = [catalogRating(g), g.bonus, g.price != null ? `${g.price} SU` : ""].filter(Boolean).join(" · ");
                       return (
                         <option key={g.name} value={g.name} title={catalogDetail(g)}>{g.name}{tail ? ` — ${tail}` : ""}</option>
                       );
@@ -865,13 +864,27 @@ function SkillRow({ skill, points, dice, proficient, untrained, description, can
 }
 
 function CurrencyRow({ label, abbr, value, color, onChange }: { label: string; abbr: string; value: number; color: string; onChange: (d: number) => void }) {
+  // Type an amount to add/spend that many at once; empty falls back to ±1.
+  const [amt, setAmt] = React.useState("");
+  const n = Math.max(0, Math.floor(Number(amt) || 0));
+  const step = n > 0 ? n : 1;
+  const apply = (sign: 1 | -1) => { onChange(sign * step); setAmt(""); };
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "var(--space-2) 0", borderBottom: "1px solid var(--ink-800)" }}>
       <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-micro)", color: "var(--text-muted)", letterSpacing: "0.06em" }}>{label}</span>
       <span style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
         <span style={{ fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", color, minWidth: 52, textAlign: "right" }}>{value} {abbr}</span>
-        <Micro label={`Spend 1 ${abbr}`} onClick={() => onChange(-1)}>−</Micro>
-        <Micro label={`Gain 1 ${abbr}`} onClick={() => onChange(+1)}>+</Micro>
+        <input
+          value={amt}
+          onChange={(e) => setAmt(e.target.value.replace(/[^0-9]/g, ""))}
+          onKeyDown={(e) => { if (e.key === "Enter") apply(1); }}
+          placeholder="1"
+          inputMode="numeric"
+          aria-label={`Amount of ${abbr} to add or spend`}
+          style={{ width: 44, textAlign: "center", background: "var(--ink-void)", border: "1px solid var(--ink-600)", color: "var(--bone-100)", fontFamily: "var(--font-mono)", fontSize: "var(--fs-body-s)", padding: "2px 4px", borderRadius: "var(--radius-sm)" }}
+        />
+        <Micro label={`Spend ${step} ${abbr}`} onClick={() => apply(-1)}>−</Micro>
+        <Micro label={`Gain ${step} ${abbr}`} onClick={() => apply(1)}>+</Micro>
       </span>
     </div>
   );
