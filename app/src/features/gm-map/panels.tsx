@@ -8,6 +8,16 @@ import { useRegionStore, regionHeatFor, regionPressureFor, locationHeat, type Cu
 import { useCustomLocations, type CustomLocation } from "@/lib/stores/customLocationsStore";
 import { PRESSURE_REGION_CAP } from "@/game/region";
 import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
+import { toast } from "@/lib/stores/toastStore";
+import type { BandCrossing } from "@/lib/stores/regionStore";
+
+/** Report a region rising into a new band and the Pressure it advanced. */
+function reportCrossing(x: BandCrossing | null) {
+  if (!x) return;
+  const where = REGIONS_BY_ID[x.region]?.name ?? x.region;
+  if (x.trackName) toast.warn(`${where} rose to ${x.band}. Pressure advanced: ${x.trackName}.`);
+  else toast.warn(`${where} rose to ${x.band}. No Pressure Track had room; establish a regional response.`);
+}
 
 const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
 const code = (id: string) => "FD-DRY-" + id.toUpperCase().replace(/-/g, "");
@@ -236,7 +246,7 @@ export function DetailPanel() {
           <Button size="sm" variant="secondary" disabled={v <= 0 && pat <= 0}
             title="Another location, system, or authority is responding: carry one point of each axis to the region."
             aria-label={`Propagate Heat from ${loc.name} to its region`}
-            onClick={() => propagate(selected, loc.region, { action: v > 0 ? 1 : 0, pattern: pat > 0 ? 1 : 0 })}>
+            onClick={() => reportCrossing(propagate(selected, loc.region, { action: v > 0 ? 1 : 0, pattern: pat > 0 ? 1 : 0 }))}>
             Propagate → {REGIONS_BY_ID[loc.region]?.name ?? "region"}
           </Button>
           <span style={mono({ fontSize: "9px", color: "var(--text-faint)" })}>LOCAL POINTS STAY</span>
@@ -456,7 +466,7 @@ export function RegionPanel() {
             <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", minWidth: 56 })}>{label}</span>
             <Button size="sm" variant="secondary" aria-label={`Lower Regional ${label} Heat`} onClick={() => bumpRegional(selectedRegion, axis, -1)}>−1</Button>
             <span style={mono({ fontSize: "13px", color, minWidth: 18, textAlign: "center" })}>{regional[selectedRegion]?.[axis] ?? 0}</span>
-            <Button size="sm" variant="danger" aria-label={`Raise Regional ${label} Heat`} onClick={() => bumpRegional(selectedRegion, axis, +1)}>+1</Button>
+            <Button size="sm" variant="danger" aria-label={`Raise Regional ${label} Heat`} onClick={() => reportCrossing(bumpRegional(selectedRegion, axis, +1))}>+1</Button>
             {note && <span style={mono({ fontSize: "9px", color: "var(--text-faint)" })}>{note}</span>}
           </div>
         ))}

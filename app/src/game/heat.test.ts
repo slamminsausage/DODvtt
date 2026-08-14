@@ -99,3 +99,19 @@ describe("band crossings", () => {
     expect(bandCrossedUpward(10, 10)).toBeNull();
   });
 });
+
+describe("band crossings fire once per band", () => {
+  // The store remembers which bands a region has answered; this documents the
+  // sequence it relies on: only the step that changes band reports a crossing.
+  it("reports the crossing only on the step that changes band", () => {
+    expect(bandCrossedUpward(8, 9)).toBeNull();   // Warm -> Warm
+    expect(bandCrossedUpward(9, 10)).toBe("Hot"); // Warm -> Hot
+    expect(bandCrossedUpward(10, 11)).toBeNull(); // Hot -> Hot
+  });
+
+  it("reports each band once as a region climbs", () => {
+    const steps = [[4, 5], [9, 10], [14, 15], [19, 20]] as const;
+    expect(steps.map(([a, b]) => bandCrossedUpward(a, b)))
+      .toEqual(["Warm", "Hot", "Critical", "Intervention"]);
+  });
+});
