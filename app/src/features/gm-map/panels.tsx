@@ -9,14 +9,19 @@ import { useCustomLocations, type CustomLocation } from "@/lib/stores/customLoca
 import { PRESSURE_REGION_CAP } from "@/game/region";
 import { ORIENTATIONS, type Orientation, type MoralProfile } from "@/game/morality";
 import { toast } from "@/lib/stores/toastStore";
+import { logEvent } from "@/lib/stores/eventLog";
 import type { BandCrossing } from "@/lib/stores/regionStore";
 
 /** Report a region rising into a new band and the Pressure it advanced. */
 function reportCrossing(x: BandCrossing | null) {
   if (!x) return;
   const where = REGIONS_BY_ID[x.region]?.name ?? x.region;
-  if (x.trackName) toast.warn(`${where} rose to ${x.band}. Pressure advanced: ${x.trackName}.`);
-  else toast.warn(`${where} rose to ${x.band}. No Pressure Track had room; establish a regional response.`);
+  const msg = x.trackName
+    ? `${where} rose to ${x.band}. Pressure advanced: ${x.trackName}.`
+    : `${where} rose to ${x.band}. No Pressure Track had room; establish a regional response.`;
+  toast.warn(msg);
+  logEvent("heat", where, `Regional Heat rose into ${x.band}.`);
+  if (x.trackName) logEvent("pressure", where, `Pressure advanced: ${x.trackName}.`);
 }
 
 const mono = (extra?: React.CSSProperties): React.CSSProperties => ({ fontFamily: "var(--font-mono)", ...extra });
@@ -246,7 +251,13 @@ export function DetailPanel() {
           <Button size="sm" variant="secondary" disabled={v <= 0 && pat <= 0}
             title="Another location, system, or authority is responding: carry one point of each axis to the region."
             aria-label={`Propagate Heat from ${loc.name} to its region`}
-            onClick={() => reportCrossing(propagate(selected, loc.region, { action: v > 0 ? 1 : 0, pattern: pat > 0 ? 1 : 0 }))}>
+            onClick={() => {
+              const carried = { action: v > 0 ? 1 : 0, pattern: pat > 0 ? 1 : 0 };
+              const crossing = propagate(selected, loc.region, carried);
+              const bits = [carried.action && `${carried.action} Action`, carried.pattern && `${carried.pattern} Pattern`].filter(Boolean).join(" + ");
+              logEvent("heat", loc.name, `Propagated ${bits} Heat to ${REGIONS_BY_ID[loc.region]?.name ?? loc.region}.`);
+              reportCrossing(crossing);
+            }}>
             Propagate → {REGIONS_BY_ID[loc.region]?.name ?? "region"}
           </Button>
           <span style={mono({ fontSize: "9px", color: "var(--text-faint)" })}>LOCAL POINTS STAY</span>
