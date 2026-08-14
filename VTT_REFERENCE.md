@@ -4,6 +4,8 @@ A distilled, implementation-focused reference of every rules system in the *Dead
 
 This document covers the **mechanics** the VTT must implement. Setting, lore, and copy live in `lore.md` and the `guidelines/` lore cards. Page numbers reference the Core Rulebook PDF (`assets/Dead_Orbit_Decay_Core_Rulebook.pdf`).
 
+> **Verified against Core Rulebook v1.1 Final Master (2026-08-14).** Skills and adjacency, Role Proficient Skills, point buy, derived values, the Bubble System, Heat bands, combat (critical damage, Wound/Grit, Shock, Reactions, range), Debt uses, and the gear catalog were checked line by line and match. v1.1 wording changes folded in: **Critical Rank** (unrelated to NPC Tier), Shock as an immediate result rather than a lasting condition, and the explicit **Dropped** procedure. See `IMPLEMENTATION_STATUS.md` for what the app implements and where it still lags this document.
+
 **Contents**
 
 1. [Core Concepts](#1-core-concepts)
@@ -128,7 +130,9 @@ Changes **how** the pool is rolled, not how many dice. **Advantage:** roll the w
 **Zero is a real success with a real price** - never retract the declared outcome.
 
 ### Critical successes (noncombat)
-| Net Successes | Tier | Improvements |
+**Critical Rank** measures the strength of a critical result and is **unrelated to NPC Tier** (v1.1 wording).
+
+| Net Successes | Critical Rank | Improvements |
 |---|---|---|
 | +3 to +5 | 1 | 1 |
 | +6 to +8 | 2 | 2 |
@@ -511,7 +515,12 @@ Max Grit = (STR + WIL) ÷ 3 rounded down. When incoming Grit damage **≥ curren
 | Wound 3 | Mortal: out of combat and dying. |
 
 ### Shock
-On suffering a Wound, note the triggering attack's Net Successes. Roll the wounded character's **full WIL pool alone** (no Skill). If successes < the triggering Net Successes, the Shock Check **fails**: attacker chooses one Shocked result (prone, disarmed, forced reposition, or loss of remaining Reaction).
+On suffering a Wound, note the triggering attack's Net Successes. Roll the wounded character's **full WIL pool alone** (no Skill). If successes < the triggering Net Successes, the Shock Check **fails**: attacker chooses one Shock result (prone, disarmed, forced reposition, or loss of **all** remaining Reactions).
+
+A Shock result is **immediate and resolves at once**. It is not a lasting "Shocked" condition (v1.1 clarification).
+
+### Dropped & Disoriented
+Some abilities, nonlethal attacks, and consequences **Drop** a character. Roll **1d6**: they are out of the conflict for that many rounds, fall prone, and cannot move, act, spend Reactions, or contribute a defensive pool. They remain targetable and are opposed only by circumstance. At the start of their turn after the final round they return, prone, with Grit/Wounds/conditions unchanged. **Being Dropped does not make a character Mortal.**
 
 ### Death & stabilization
 Wound 3 = Mortal, dying. In the field an **Advanced Medkit** allows one stabilization attempt (opposed):
