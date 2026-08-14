@@ -160,7 +160,7 @@ function CustomLocationDetail({ loc }: { loc: CustomLocation }) {
 }
 
 export function DetailPanel() {
-  const { selected, heat, pressure, bumpHeat, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack, hiddenTracks, hideTrack, restoreTrack } = useRegionStore();
+  const { selected, heat, localPattern, pressure, bumpHeat, bumpLocalPattern, propagate, bumpPressure, morality, setMorality, customTracks, addCustomTrack, removeCustomTrack, hiddenTracks, hideTrack, restoreTrack } = useRegionStore();
   const customLocations = useCustomLocations((s) => s.locations);
 
   // Homebrew location selected → show its editable file.
@@ -185,6 +185,7 @@ export function DetailPanel() {
   const region = REGIONS_BY_ID[loc.region];
   const routes = connectedRoutes(selected);
   const v = locationHeat(heat, selected);
+  const pat = localPattern[selected] ?? 0;
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
@@ -212,15 +213,33 @@ export function DetailPanel() {
         </div>
       )}
 
-      <Divider />
+      <Divider label="Local Heat" />
       <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
         <HeatGauge value={v} region={loc.name} />
         <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
-          <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", marginRight: "2px" })}>Adjust</span>
-          <Button size="sm" variant="secondary" aria-label={`Lower Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, -5)}>−5</Button>
-          <Button size="sm" variant="secondary" aria-label={`Lower Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, -1)}>−1</Button>
-          <Button size="sm" variant="danger" aria-label={`Raise Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, +1)}>+1</Button>
-          <Button size="sm" variant="danger" aria-label={`Raise Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, +5)}>+5</Button>
+          <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", marginRight: "2px" })}>Action</span>
+          <Button size="sm" variant="secondary" aria-label={`Lower Local Action Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, -5)}>−5</Button>
+          <Button size="sm" variant="secondary" aria-label={`Lower Local Action Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, -1)}>−1</Button>
+          <Button size="sm" variant="danger" aria-label={`Raise Local Action Heat by 1 at ${loc.name}`} onClick={() => bumpHeat(selected, +1)}>+1</Button>
+          <Button size="sm" variant="danger" aria-label={`Raise Local Action Heat by 5 at ${loc.name}`} onClick={() => bumpHeat(selected, +5)}>+5</Button>
+        </div>
+        {/* Pattern Heat is recognition of a repeated method; it never cools naturally. */}
+        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+          <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", marginRight: "2px" })}>Pattern</span>
+          <Button size="sm" variant="secondary" aria-label={`Lower Local Pattern Heat at ${loc.name}`} onClick={() => bumpLocalPattern(selected, -1)}>−1</Button>
+          <span style={mono({ fontSize: "13px", color: pat > 0 ? "var(--heat-400)" : "var(--text-faint)", minWidth: 18, textAlign: "center" })}>{pat}</span>
+          <Button size="sm" variant="danger" aria-label={`Raise Local Pattern Heat at ${loc.name}`} onClick={() => bumpLocalPattern(selected, +1)}>+1</Button>
+          <span style={mono({ fontSize: "9px", color: "var(--text-faint)", marginLeft: "4px" })}>NEVER COOLS</span>
+        </div>
+        {/* Propagation: local points reach the region only once a connected response exists. */}
+        <div style={{ display: "flex", gap: "6px", alignItems: "center", flexWrap: "wrap" }}>
+          <Button size="sm" variant="secondary" disabled={v <= 0 && pat <= 0}
+            title="Another location, system, or authority is responding: carry one point of each axis to the region."
+            aria-label={`Propagate Heat from ${loc.name} to its region`}
+            onClick={() => propagate(selected, loc.region, { action: v > 0 ? 1 : 0, pattern: pat > 0 ? 1 : 0 })}>
+            Propagate → {REGIONS_BY_ID[loc.region]?.name ?? "region"}
+          </Button>
+          <span style={mono({ fontSize: "9px", color: "var(--text-faint)" })}>LOCAL POINTS STAY</span>
         </div>
       </div>
 
@@ -382,11 +401,11 @@ function MoralityEditor({ profile, onChange }: { profile?: MoralProfile; onChang
 
 /** Region ledger with derived regional Heat; click a region to open its file. */
 export function RegionLedger() {
-  const { heat, selectRegion, selectedRegion } = useRegionStore();
+  const { regional, selectRegion, selectedRegion } = useRegionStore();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
       {REGION_BANDS.map((r) => {
-        const rh = regionHeatFor(r.id, heat);
+        const rh = regionHeatFor(r.id, regional);
         const st = heatState(rh);
         const count = LOCATIONS.filter((l) => l.region === r.id).length;
         const active = selectedRegion === r.id;
@@ -407,13 +426,13 @@ export function RegionLedger() {
 
 /** Region dossier: derived Heat, cumulative Pressure, and a roster of its nodes. */
 export function RegionPanel() {
-  const { selectedRegion, heat, pressure, customTracks, hiddenTracks, select } = useRegionStore();
+  const { selectedRegion, heat, regional, bumpRegional, pressure, customTracks, hiddenTracks, select } = useRegionStore();
   const customLocations = useCustomLocations((s) => s.locations);
 
   if (!selectedRegion) return null;
   const region = REGIONS_BY_ID[selectedRegion];
   const locs = LOCATIONS.filter((l) => l.region === selectedRegion);
-  const rh = regionHeatFor(selectedRegion, heat);
+  const rh = regionHeatFor(selectedRegion, regional);
   const rp = regionPressureFor(selectedRegion, pressure, customTracks, hiddenTracks, customLocations);
   const full = rp >= PRESSURE_REGION_CAP;
 
@@ -427,6 +446,24 @@ export function RegionPanel() {
 
       <Divider />
       <HeatGauge value={rh} region={region.name} />
+      {/* Only Regional Action + Regional Pattern set the band (Chapter 7). */}
+      <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+        {([
+          { axis: "action" as const, label: "Action", color: "var(--signal-amber)", note: "" },
+          { axis: "pattern" as const, label: "Pattern", color: "var(--heat-400)", note: "NEVER COOLS" },
+        ]).map(({ axis, label, color, note }) => (
+          <div key={axis} style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <span style={mono({ fontSize: "10px", letterSpacing: "0.16em", color: "var(--text-muted)", textTransform: "uppercase", minWidth: 56 })}>{label}</span>
+            <Button size="sm" variant="secondary" aria-label={`Lower Regional ${label} Heat`} onClick={() => bumpRegional(selectedRegion, axis, -1)}>−1</Button>
+            <span style={mono({ fontSize: "13px", color, minWidth: 18, textAlign: "center" })}>{regional[selectedRegion]?.[axis] ?? 0}</span>
+            <Button size="sm" variant="danger" aria-label={`Raise Regional ${label} Heat`} onClick={() => bumpRegional(selectedRegion, axis, +1)}>+1</Button>
+            {note && <span style={mono({ fontSize: "9px", color: "var(--text-faint)" })}>{note}</span>}
+          </div>
+        ))}
+      </div>
+      <p style={mono({ fontSize: "10px", color: "var(--text-faint)", margin: 0 })}>
+        Regional Action + Pattern sets the band. Local Heat reaches here only by propagation, and Pattern never cools naturally.
+      </p>
 
       <Divider label="Cumulative Pressure" />
       <PressureTrack label="Regional Pressure" filled={rp} total={PRESSURE_REGION_CAP} variant={full ? "heat" : "pressure"} size="sm" />
@@ -453,10 +490,10 @@ export function RegionPanel() {
 
 /** Consensus telemetry readout for the selected region. */
 export function Telemetry() {
-  const { selected, heat } = useRegionStore();
+  const { selected, heat, regional } = useRegionStore();
   const sel = selected ? LOCATIONS_BY_ID[selected] : null;
   const region = sel ? REGIONS_BY_ID[sel.region] : null;
-  const rh = sel ? regionHeatFor(sel.region, heat) : 0;
+  const rh = sel ? regionHeatFor(sel.region, regional) : 0;
   const rst = heatState(rh);
   const hotspots = LOCATIONS.filter((l) => locationHeat(heat, l.id) >= 10).length;
   const peak = LOCATIONS.reduce((a, b) => (locationHeat(heat, b.id) > locationHeat(heat, a.id) ? b : a));
