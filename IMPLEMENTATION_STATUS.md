@@ -22,7 +22,7 @@ Keep this current: it is the fastest way to answer "does the VTT do X yet?"
 | 4. Bubble System | `game/progression.ts`, `game/loadout.ts` | **Mostly done.** Bands, slot tiers, allocation limits, Skill Point and career awards, `roleStates`. Not wired into an end-of-session flow (see gaps). |
 | 5. Signature Loadout | `content/data/perks.ts`, sheet Loadout tab | **Done.** All six Roles, both lines, mutations, bubble-gated slots. |
 | 6. Conflict and Harm | `game/combat.ts`, `gm-map/CombatTracker.tsx` | **Done.** Critical damage, armor, Grit/Wound ladder, Shock, Reactions. |
-| 7. Heat, Pressure, Consequence | `game/heat.ts`, `pressure.ts`, `region.ts`, `stores/regionStore.ts` | **Partial.** Bands and Pressure tracks are correct; the Action/Pattern x Local/Regional model is not (see gaps). |
+| 7. Heat, Pressure, Consequence | `game/heat.ts`, `pressure.ts`, `region.ts`, `stores/regionStore.ts` | **Mostly done.** Both axes across both scopes, propagation, rules-correct cooling, mitigation, band crossings. Pressure tracks correct. Remaining: auto-advancing Pressure on a band crossing, and Evidence/Identity states. |
 | 8. Gear and Commerce | `content/data/gear.ts`, `game/gear.ts` | **Done.** 85 items with rulebook prices, fire modes, ammo, armor durability, conditions. |
 | 9. Mounts, Vehicles, Pursuit | `content/data/vehicles.ts`, `game/pursuit.ts`, `PursuitTracker.tsx` | **Done.** |
 | 10. Travelling the Dry | `game/travel.ts`, `TravelTracker.tsx` | **Done.** Route types, legs, D66 challenges. |
@@ -80,14 +80,20 @@ Ordered roughly by value.
   roll) is not modeled.
 
 ### Heat
-- **The two axes.** v1.1 records Local/Regional x Action/Pattern separately,
-  and only Regional Action + Regional Pattern set the band. The app stores a
-  single number per location. This is the largest remaining rules gap.
-- **Propagation.** Local Heat should reach Regional only when another
-  location, system, or authority responds to the same incident.
-- **Cooling rules.** Natural cooling stops at Regional Total 5 and never
-  happens at Critical/Intervention; Pattern Heat never cools naturally. The
-  GM console's "End Session, Heat -1" ignores all of this.
+Done in commit `4969b18`: both axes across both scopes, propagation, the
+cooling rules (Action only, floor of 5, never at Critical/Intervention,
+Pattern never), mitigation, and `bandCrossedUpward`. Still open:
+
+- **Pressure advance on a band crossing.** `bandCrossedUpward` exists but
+  nothing calls it, so rising into Warm/Hot/Critical/Intervention does not
+  yet advance a Pressure Track automatically.
+- **Evidence and Identity states.** Trace / ordinary link / secured, and
+  Unattributed / Suspected / Confirmed, are not modeled at all.
+- **Heat reduction menu.** The named abilities (Clean Exit, Wrong Address,
+  Ledger Gap, Fence) have defined interactions with the reduction order;
+  `mitigateAction` covers the generic case only.
+- **Cloud sync** carries only the legacy per-location scalar. The Pattern
+  and regional records are local-only until `RegionRemote` is extended.
 
 ### Cross-cutting
 - **Shared event log.** Rolls, damage, Heat, and Pressure changes are not in
