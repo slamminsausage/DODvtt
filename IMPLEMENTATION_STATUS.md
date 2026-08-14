@@ -80,13 +80,12 @@ Ordered roughly by value.
   roll) is not modeled.
 
 ### Heat
-Done in commit `4969b18`: both axes across both scopes, propagation, the
-cooling rules (Action only, floor of 5, never at Critical/Intervention,
-Pattern never), mitigation, and `bandCrossedUpward`. Still open:
+Done in `4969b18` and `779a9a8`: both axes across both scopes, propagation,
+the cooling rules (Action only, floor of 5, never at Critical/Intervention,
+Pattern never), mitigation, and the Pressure advance owed when a region
+rises into a new band (fired once per band, tracked in `bandsFired`).
+Still open:
 
-- **Pressure advance on a band crossing.** `bandCrossedUpward` exists but
-  nothing calls it, so rising into Warm/Hot/Critical/Intervention does not
-  yet advance a Pressure Track automatically.
 - **Evidence and Identity states.** Trace / ordinary link / secured, and
   Unattributed / Suspected / Confirmed, are not modeled at all.
 - **Heat reduction menu.** The named abilities (Clean Exit, Wrong Address,
