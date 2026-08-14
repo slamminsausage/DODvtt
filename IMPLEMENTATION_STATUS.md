@@ -95,9 +95,13 @@ Still open:
   and regional records are local-only until `RegionRemote` is extended.
 
 ### Cross-cutting
-- **Shared event log.** Rolls, damage, Heat, and Pressure changes are not in
-  one persisted feed. This is the connective tissue several other features
-  would hang off.
+- **Shared event log.** Done in `3671a4d`. `stores/eventLog.ts` holds the
+  non-dice events; `gm-map/SessionLog.tsx` merges it with the roll log by
+  time behind the GM console's Log tab. Producers wired: the combat
+  exchange (damage, Wound, Shock), Heat propagation, and band crossings.
+  Not yet wired: gear spent, consumables used, Debt and Ledger spends,
+  travel legs. The event log is local-only; it has no cloud-sync seam of
+  its own the way the roll log does.
 - **Sheet to encounter integration.** Firing from a sheet does not target a
   combatant; net successes are re-entered by hand in the tracker.
 - **Export / import** of local characters and campaign state.
