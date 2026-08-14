@@ -2,7 +2,7 @@ import React from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Panel, Button, Tag, Stamp, StatBlock, DicePool, HeatGauge } from "@/ui";
 import { CHARACTERISTICS, diceFor, woundDicePenalty, type CharAbbr } from "@/game/characteristics";
-import { rollPool, scoreSuccesses, outcomeBand } from "@/game/dice";
+import { rollPool, scoreSuccesses, outcomeBand, criticalRank } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { applyConsumable } from "@/game/consumables";
 import {
@@ -11,7 +11,7 @@ import {
 } from "@/game/gear";
 import { effectFromConsumable, rollEffectBonus } from "@/game/effects";
 import {
-  skillDice, resistanceBand, totalBubbles, milestoneCount, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
+  skillDice, resistanceBand, totalBubbles, roleStates, ROLE_BUBBLE_CAP, POINTS_PER_DIE,
 } from "@/game/progression";
 import { SKILLS, ROLES, ROLE_PACKAGE_BY_NAME, LOADOUTS, makePerk, type PerkOption, GEAR_CATALOG, GEAR_SUBTYPES, gearFromCatalog, type GearCatalogItem } from "@/content/data";
 import { withGearCounters } from "@/game/gear";
@@ -36,19 +36,21 @@ const GEAR_GROUPS: { key: GearCategory; label: string }[] = [
 /** Trackable combat/status conditions (toggle on the sheet; effects are reference). */
 const CONDITIONS: { name: string; note: string }[] = [
   { name: "Exposed", note: "−1d6 defense vs ranged until your next turn." },
-  { name: "Shocked", note: "Prone, disarmed, forced reposition, or lost reaction." },
+  { name: "Disoriented", note: "Imposed by some effects; clears per the effect's text." },
   { name: "Prone", note: "Movement halved; −1d6 ranged defense." },
   { name: "Disarmed", note: "Primary weapon knocked away." },
   { name: "Suppressed", note: "Pinned; acting draws fire." },
-  { name: "Dropped", note: "Out of the fight until recovered (Shock fail by 3+)." },
+  { name: "Dropped", note: "Roll 1d6: out of the conflict that many rounds, prone, no actions or Reactions." },
 ];
 
 interface Roll { label: string; dice: number; baseDice: number; abbr: CharAbbr; values: number[]; sux: number; disadv: boolean; other?: number[] }
 
-/** Narrate an outcome from Net Successes (successes minus GM opposition). */
+/** Narrate an outcome from Net Successes (successes minus GM opposition).
+ * Critical success starts at +3; each further +3 is another Critical Rank and
+ * grants one more improvement (Core Rulebook, Chapter 2). */
 function outcomeText(net: number): string {
-  if (net >= 6) return "▲ CRITICAL, intent exceeded. Lasting advantage.";
-  if (net >= 3) return "▲ STRONG SUCCESS, intent achieved cleanly.";
+  const rank = criticalRank(net);
+  if (rank > 0) return `▲ CRITICAL RANK ${rank}, intent stands with ${rank} improvement${rank === 1 ? "" : "s"}.`;
   if (net >= 1) return "△ SUCCESS, intent achieved.";
   if (net === 0) return "◇ SUCCESS AT A COST, achieved but the situation exacts a price.";
   if (net >= -2) return "▽ FAILURE, the intent fails and a consequence lands.";
@@ -330,9 +332,10 @@ export function SheetPage() {
     patch({ bubbles: { ...pc.bubbles, [role]: next }, skillPointPool: Math.max(0, pool + (next - cur)) });
   };
 
-  const ranked = ROLES.map((r) => ({ role: r as string, n: pc.bubbles[r] ?? 0 })).sort((a, b) => b.n - a.n);
-  const primaryRole = ranked[0]?.n > 0 ? ranked[0].role : pc.role;
-  const secondaryRole = ranked[1] && ranked[1].n >= 5 ? ranked[1].role : undefined;
+  // Chapter 4: the held Primary keeps the seat unless a rival leads by 3+.
+  const states = roleStates(pc.bubbles, pc.role);
+  const primaryRole = states.primary ?? pc.role;
+  const secondaryRole = states.secondary;
 
   // Signature Loadout: choose one option per unlocked slot (label = slot key).
   const slotChoice = (label: string) => pc.perks.find((p) => p.label === label);
@@ -463,7 +466,7 @@ export function SheetPage() {
 
           {/* Roles & Bubbles */}
           <div className="dod-tab-panel" style={{ display: tab === "roles" ? undefined : "none" }}>
-          <Panel tone="dark" title="Roles & Bubbles" label={`${totalBubbles(pc.bubbles)} total · ${milestoneCount(pc.bubbles)} milestones`}>
+          <Panel tone="dark" title="Roles & Bubbles" label={`${totalBubbles(pc.bubbles)} total · Primary ${primaryRole ?? "-"}`}>
             <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
               {ROLES.map((r) => {
                 const n = pc.bubbles[r] ?? 0;
