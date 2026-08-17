@@ -11,12 +11,12 @@ export interface RolePackage {
 }
 
 export const ROLE_PACKAGES: RolePackage[] = [
-  { role: "Gunman", profile: "Controlled violence, high visibility, escalation-prone.", skills: ["Firearms", "Reflex", "Tactics", "Evasion", "Insight", "Intimidation"] },
-  { role: "Mechanic", profile: "System leverage, tolerated until destabilizing.", skills: ["Repair", "Engineering", "Modding", "Computers", "Scavenge", "Deduction"] },
-  { role: "Wanderer", profile: "Low institutional footprint, high adaptability.", skills: ["Survival", "Tracking", "Athletics", "Stealth", "Endurance", "Streetwise"] },
-  { role: "Speaker", profile: "Propagation risk, morale manipulation.", skills: ["Persuasion", "Leadership", "Insight", "Inspire", "Performance", "Deception"] },
-  { role: "Outlaw", profile: "Unpredictable, system-avoiding, heat-efficient early.", skills: ["Firearms", "Stealth", "Deception", "Streetwise", "Infiltration", "Drive"] },
-  { role: "Pugilist", profile: "Immediate resolution, extreme visibility, pressure magnet.", skills: ["Melee", "Endurance", "Athletics", "Intimidation", "Resist", "Evasion"] },
+  { role: "Gunman", profile: "Controlled violence, high visibility, escalation-prone.", skills: ["Firearms", "Reflex", "Tactics", "Discipline", "Investigation", "Insight"] },
+  { role: "Mechanic", profile: "System leverage, tolerated until destabilizing.", skills: ["Repair", "Engineering", "Computers", "Scavenge", "Modding", "Deduction"] },
+  { role: "Wanderer", profile: "Low institutional footprint, high adaptability.", skills: ["Survival", "Tracking", "Wrangle/Ride", "Medicine", "Academics", "Esoteric"] },
+  { role: "Speaker", profile: "Propagation risk, morale manipulation.", skills: ["Persuasion", "Charm", "Leadership", "Performance", "Inspire", "Faith"] },
+  { role: "Outlaw", profile: "Unpredictable, system-avoiding, heat-efficient early.", skills: ["Deception", "Streetwise", "Evasion", "Stealth", "Infiltration", "Drive"] },
+  { role: "Pugilist", profile: "Immediate resolution, extreme visibility, pressure magnet.", skills: ["Melee", "Athletics", "Endurance", "Intimidation", "Resist", "Acrobatics"] },
 ];
 
 export const ROLE_PACKAGE_BY_NAME: Record<string, RolePackage> = Object.fromEntries(

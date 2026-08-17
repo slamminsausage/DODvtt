@@ -4,6 +4,7 @@ import {
   scoreSuccesses,
   rollPool,
   outcomeBand,
+  criticalRank,
   heatState,
   clampHeat,
   HEAT_CAP,
@@ -47,6 +48,16 @@ describe("dice", () => {
     expect(outcomeBand(0).band).toBe("cost");
     expect(outcomeBand(2).band).toBe("success");
     expect(outcomeBand(3).band).toBe("critical");
+  });
+
+  it("reaches a new Critical Rank every three net successes", () => {
+    expect(criticalRank(2)).toBe(0);
+    expect(criticalRank(3)).toBe(1);
+    expect(criticalRank(5)).toBe(1);
+    expect(criticalRank(6)).toBe(2);
+    expect(criticalRank(8)).toBe(2);
+    expect(criticalRank(9)).toBe(3);
+    expect(criticalRank(-4)).toBe(0);
   });
 });
 

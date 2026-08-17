@@ -22,14 +22,13 @@ describe("region map data", () => {
     expect(c.y).toBeCloseTo(500, 5);
   });
 
-  it("derives regional Heat from current location Heat", () => {
-    // Empty heat map falls back to seeded values; result is within range.
-    const rh = regionHeatFor("cif", {});
-    expect(rh).toBeGreaterThanOrEqual(0);
-    expect(rh).toBeLessThanOrEqual(24);
-    // Spiking Kestrel raises Central Interior Flats.
-    const spiked = regionHeatFor("cif", { kestrel: 24 });
-    expect(spiked).toBeGreaterThan(rh);
+  it("reads regional Heat from the region's own subtotals, not its locations", () => {
+    // A region with no propagated Heat is Dormant however loud its places are.
+    expect(regionHeatFor("cif", {})).toBe(0);
+    // The band comes from Action plus Pattern.
+    expect(regionHeatFor("cif", { cif: { action: 6, pattern: 5 } })).toBe(11);
+    // Other regions are unaffected.
+    expect(regionHeatFor("nhd", { cif: { action: 6, pattern: 5 } })).toBe(0);
   });
 
   it("locationHeat falls back to the seeded value", () => {

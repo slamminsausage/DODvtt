@@ -1,6 +1,7 @@
 import React from "react";
 import { Panel, Button, Tag, Divider } from "@/ui";
 import { toast } from "@/lib/stores/toastStore";
+import { logEvent } from "@/lib/stores/eventLog";
 import { rollPool, scoreSuccesses } from "@/game/dice";
 import { hitsCapacity } from "@/game/pointbuy";
 import { diceFor } from "@/game/characteristics";
@@ -131,7 +132,21 @@ export function CombatTracker() {
     if (res.removed) parts.push(c.hull ? "Broken" : c.isPC ? "Mortal" : "removed");
     if (shock !== c.shock && shock?.net != null) parts.push(shock.sux >= shock.net ? `Shock held (${shock.sux}≥${shock.net})` : `Shock failed (${shock.sux}<${shock.net})`);
     if (res.counterMargin > 0) parts.push(`counter ${res.counterMargin} if Reaction spent`);
-    (res.wounded || res.removed ? toast.warn : toast.ok)(parts.join(" · "));
+    const summary = parts.join(" · ");
+    (res.wounded || res.removed ? toast.warn : toast.ok)(summary);
+
+    // Keep the session history: the exchange, then the Wound and Shock it caused.
+    logEvent("damage", c.name, `Net ${net >= 0 ? `+${net}` : net} · ${summary}`);
+    if (res.wounded) {
+      logEvent("wound", c.name, res.removed
+        ? (c.hull ? "Broken and out of the fight." : c.isPC ? "Wound 3, Mortal and dying." : "Removed from the fight.")
+        : `Takes Wound ${res.wounds}. Grit resets to ${res.grit}.`);
+    }
+    if (shock !== c.shock && shock?.net != null) {
+      logEvent("shock", c.name, shock.sux >= shock.net
+        ? `Shock Check held, ${shock.sux} vs ${shock.net}.`
+        : `Shock Check failed, ${shock.sux} vs ${shock.net}. Attacker chooses a result.`);
+    }
   };
 
   const setReactions = (id: string, fn: (r: number) => number) =>

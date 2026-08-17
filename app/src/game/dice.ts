@@ -67,6 +67,17 @@ const BAND_LABELS: Record<OutcomeBand, string> = {
  * mechanically raise Heat: Heat is a deliberate GM/story-and-character call
  * (visibility, violence, Resistance Bands), never auto-derived from a roll.
  */
+/**
+ * Critical Rank (Core Rulebook, Chapter 2). Critical success begins at +3 Net
+ * Successes, and each complete group of 3 reaches the next Rank: +3 to +5 is
+ * Rank 1, +6 to +8 is Rank 2, +9 to +11 is Rank 3. Each Rank grants one
+ * improvement (noncombat) and drives cumulative critical damage in combat.
+ * Returns 0 below +3. Critical Rank is unrelated to NPC Tier.
+ */
+export function criticalRank(net: number): number {
+  return net < 3 ? 0 : Math.floor(net / 3);
+}
+
 export function outcomeBand(net: number): Outcome {
   let band: OutcomeBand;
   if (net <= -3) band = "catastrophic";
