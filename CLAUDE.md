@@ -16,8 +16,10 @@ app/                      React 18 + TypeScript + Vite
   src/lib/characters/     Character repository (local + Supabase), hooks, schema.
   supabase/migrations/    SQL. Applied by hand to the project's database.
 assets/                   Rulebook PDF, the painted map, brand marks.
+packs/                    Campaign Packs: authored campaign content as JSON.
 VTT_REFERENCE.md          Rules source of truth for the app.
 IMPLEMENTATION_STATUS.md  What is built, what is not, known gaps.
+CONTENT_AUTHORING.md      Campaign Pack format. Read before authoring content.
 lore.md                   Narrative/setting copy.
 ```
 

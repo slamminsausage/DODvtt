@@ -67,6 +67,10 @@ export interface FactionProfile {
   limit: string;
   relationship: FactionRelationship;
   nextMove: string;
+  /** What the faction says it wants, and is willing to be quoted on. */
+  publicFace: string;
+  /** What it is actually pursuing. GM-only; never surfaced to players. */
+  hiddenAgenda: string;
   notes: string;
 }
 
@@ -91,6 +95,7 @@ export function newSettlement(id: string, seed: Partial<SettlementProfile> = {})
 export function newFaction(id: string, seed: Partial<FactionProfile> = {}): FactionProfile {
   return {
     id, name: "New Faction", scale: "local", goal: "", objective: "", resources: "",
-    methods: "", limit: "", relationship: "transactional", nextMove: "", notes: "", ...seed,
+    methods: "", limit: "", relationship: "transactional", nextMove: "",
+    publicFace: "", hiddenAgenda: "", notes: "", ...seed,
   };
 }

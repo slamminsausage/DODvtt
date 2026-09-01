@@ -47,6 +47,8 @@ const SEED_FACTIONS: FactionProfile[] = [
     limit: "Cannot rule by force; loses legitimacy if it lets people die visibly.",
     relationship: "transactional",
     nextMove: "Enforce martial access to a failing system if pushed.",
+    publicFace: "Stewards of the terraform core, acting on technical necessity alone.",
+    hiddenAgenda: "Wants the water fault left unrepaired long enough that rationing authority becomes permanent.",
     notes: "Can collapse Kestrel by overreaching.",
   }),
   newFaction("seed-compact", {
@@ -59,6 +61,8 @@ const SEED_FACTIONS: FactionProfile[] = [
     limit: "Depends on Conclave water and Sheriff order to operate.",
     relationship: "transactional",
     nextMove: "Suspend outbound routes if water rationing hits 60%.",
+    publicFace: "Neutral carriers who keep the region fed and take no side.",
+    hiddenAgenda: "Quietly buying up route rights so a future embargo cannot be routed around.",
     notes: "Can collapse Kestrel by overreaching.",
   }),
   newFaction("seed-sheriff", {
@@ -71,6 +75,8 @@ const SEED_FACTIONS: FactionProfile[] = [
     limit: "Not elected, only tolerated; if the Sheriff dies, Kestrel enters crisis within days.",
     relationship: "cooperative",
     nextMove: "Leave, or draw a hard line that forces the Posse to choose a side.",
+    publicFace: "The city's peace, held by one person's presence.",
+    hiddenAgenda: "Looking for a successor, and testing the Posse for it without saying so.",
     notes: "A Gunslinger who stayed.",
   }),
 ];
@@ -98,6 +104,18 @@ export const useCampaignStateStore = create<CampaignState>()(
       removeFaction: (id) => set((s) => ({ factions: s.factions.filter((x) => x.id !== id) })),
       reset: () => set({ settlements: SEED_SETTLEMENTS, factions: SEED_FACTIONS }),
     }),
-    { name: "dod-campaign-state-v1" },
+    {
+      name: "dod-campaign-state-v1",
+      version: 1,
+      migrate: (persisted: unknown, version: number) => {
+        const s = (persisted ?? {}) as { factions?: Partial<FactionProfile>[] };
+        // v1 split a faction's stated position from what it is actually doing.
+        // Older records have neither field; blank them so the editor stays controlled.
+        if (version < 1 && Array.isArray(s.factions)) {
+          s.factions = s.factions.map((f) => ({ ...f, publicFace: f.publicFace ?? "", hiddenAgenda: f.hiddenAgenda ?? "" }));
+        }
+        return s as unknown as CampaignState;
+      },
+    },
   ),
 );

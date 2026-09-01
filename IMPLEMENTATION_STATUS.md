@@ -102,9 +102,23 @@ Still open:
   Not yet wired: gear spent, consumables used, Debt and Ledger spends,
   travel legs. The event log is local-only; it has no cloud-sync seam of
   its own the way the roll log does.
+- **Campaign Packs (authored content).** Done. `content/schema/dossier.ts`
+  defines the pack shape (worlds, sites, files, agendas, research);
+  `game/dossier.ts` parses, merges by id, and reports dangling references;
+  `stores/dossierStore.ts` holds it; `gm-map/DossierPanel.tsx` is the editor
+  and the JSON import/export console, behind the GM console's Dossier tab.
+  The authoring spec is `CONTENT_AUTHORING.md` and the worked example is
+  `packs/tech-world.json`, validated on every test run by
+  `game/packs.test.ts`. Faction records gained `publicFace` and
+  `hiddenAgenda` (campaignStateStore persist version 1).
+  Not yet done: packs are local-only (`dod-dossier-v1`), dossier sites are
+  not placed on the painted map, and an agenda links to a tracked faction by
+  name rather than by id.
 - **Sheet to encounter integration.** Firing from a sheet does not target a
   combatant; net successes are re-entered by hand in the tracker.
-- **Export / import** of local characters and campaign state.
+- **Export / import** of local characters and campaign state. The Dossier's
+  authored content already round-trips as a pack; characters and Chapter 19
+  settlement/faction records do not.
 
 ---
 

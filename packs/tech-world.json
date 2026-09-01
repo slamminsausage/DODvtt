@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "id": "tech-world-cartels",
+    "name": "Tech-World: The Ge-De-Co Question",
+    "author": "Table",
+    "version": "1",
+    "summary": "Tech-World, the Ge-De-Co and Black Talon cartel arrangement running under it, the political push to remove Ge-De-Co from the world entirely, and the Builder Tech research all three are actually fighting over."
+  },
+  "worlds": [
+    {
+      "id": "tech-world",
+      "name": "Tech-World",
+      "kind": "planet",
+      "summary": "A fabrication world that never stopped running. Six continent-scale industrial belts, a sky permanently the colour of flux, and a population that measures citizenship in production quota. Nothing is grown here that is not grown on purpose.",
+      "control": "Nominally the Tech-World Production Assembly. In practice, whoever holds the fabrication licences, which for eleven years has meant Ge-De-Co.",
+      "gm": "The Assembly is not trying to make Tech-World independent. It is trying to swap one licence holder for another and keep the arrangement. Every faction on this world says it wants the cartels out; none of them wants the fabricators idle.",
+      "notes": "Heat here is Pattern-heavy. Nobody notices a single act. Everybody notices a habit."
+    }
+  ],
+  "sites": [
+    {
+      "id": "tw-fab-nine",
+      "name": "Fabrication Belt Nine",
+      "worldId": "tech-world",
+      "kind": "facility",
+      "summary": "Four hundred kilometres of continuous line. Belt Nine makes the tooling the other eight belts use, which makes it the only belt that cannot be replaced by another belt.",
+      "holder": "Ge-De-Co, under Assembly licence 9-A",
+      "gm": "Belt Nine is where the Builder Tech material is actually being run, mixed into ordinary tooling batches so the yields never appear on a research ledger.",
+      "notes": "A Posse with legitimate business here can walk in. Getting to the sub-line is another matter."
+    },
+    {
+      "id": "tw-assembly-hall",
+      "name": "The Production Assembly",
+      "worldId": "tech-world",
+      "kind": "settlement",
+      "summary": "Tech-World's government, such as it is: nine hundred delegates seated by output share, in a hall built to be seen from orbit.",
+      "holder": "The Tech-World Production Assembly",
+      "gm": "Roughly a third of the delegates are on a Black Talon retainer. They are the loudest voices for removing Ge-De-Co.",
+      "notes": "Delegates cannot be bribed. Their output share can."
+    },
+    {
+      "id": "tw-terminal-9c",
+      "name": "Sub-line 9C Maintenance Terminal",
+      "worldId": "tech-world",
+      "kind": "terminal",
+      "summary": "A wall-mounted diagnostic console on the sub-line floor, three levels under Belt Nine. It logs tooling batches, and it has never once been cleared.",
+      "holder": "Ge-De-Co maintenance, nominally",
+      "gm": "This is the evidence. It does not name the conspiracy; it names the batch numbers, and the batch numbers do not add up.",
+      "notes": "Reaching it is a Sealed problem. Reading it is not."
+    }
+  ],
+  "documents": [
+    {
+      "id": "tw-file-9c-log",
+      "title": "Sub-line 9C Batch Reconciliation",
+      "kind": "terminal",
+      "worldId": "tech-world",
+      "siteId": "tw-terminal-9c",
+      "access": "sealed",
+      "voice": "engine",
+      "author": "GDC-MAINT-AUTO, unattended",
+      "filed": "Continuous, last entry 41 hours ago",
+      "body": "BATCH RECONCILIATION, SUB-LINE 9C\nSTATUS: NOMINAL\nOPERATOR: NONE ASSIGNED\n\nQ3 TOOLING RUNS LOGGED: 1,204\nQ3 TOOLING RUNS RECONCILED: 1,181\nVARIANCE: 23 RUNS\nVARIANCE CLASS: WITHIN TOLERANCE\n\nNOTE: VARIANCE HAS BEEN WITHIN TOLERANCE FOR ELEVEN CONSECUTIVE QUARTERS.\nNOTE: VARIANCE HAS NOT BEEN ZERO FOR ELEVEN CONSECUTIVE QUARTERS.\n\nUNRECONCILED RUN 9C-0447\n  INPUT MASS: 2,140 KG\n  OUTPUT MASS: 2,140 KG\n  OUTPUT DENSITY: [FLAG] DOES NOT MATCH INPUT ALLOY\n  DISPOSITION: SHIPPED, MANIFEST 9A-TRANSIT-77\n  RECEIVING PARTY: [REDACTED AT SOURCE]\n\nUNRECONCILED RUN 9C-0448\n  SEE ABOVE. IDENTICAL FLAG.\n  DISPOSITION: SHIPPED, MANIFEST 9A-TRANSIT-77\n\n[21 FURTHER ENTRIES, IDENTICAL PATTERN]\n\nMAINTENANCE ADVISORY: OUTPUT DENSITY FLAG HAS BEEN RAISED 23 TIMES.\nMAINTENANCE ADVISORY: NO TICKET HAS BEEN OPENED.\nMAINTENANCE ADVISORY: THIS CONSOLE HAS NOT BEEN SERVICED SINCE LICENCE ISSUE.",
+      "redactions": [
+        "The receiving party on manifest 9A-TRANSIT-77. Held at source, not on this console. Getting it means reaching Ge-De-Co transit records or a Black Talon courier.",
+        "What the output alloy actually is. The console can only say it is not what went in."
+      ],
+      "reveals": [
+        "Ge-De-Co has been running something through Belt Nine that is not tooling, on a schedule, for eleven quarters.",
+        "The output is denser than the input. Something is being added, not removed.",
+        "Nobody has opened a ticket in eleven quarters, which means the silence is maintained, not accidental.",
+        "Manifest 9A-TRANSIT-77 is a single repeated route. Whoever is receiving it has taken delivery twenty-three times."
+      ],
+      "agendaIds": ["tw-agenda-cartel", "tw-agenda-assembly"]
+    },
+    {
+      "id": "tw-file-talon-retainer",
+      "title": "Retainer Schedule, Assembly Session 41",
+      "kind": "ledger",
+      "worldId": "tech-world",
+      "siteId": "tw-assembly-hall",
+      "access": "black",
+      "voice": "cia",
+      "author": "Black Talon, Accounts (external)",
+      "filed": "Session 41, revised twice",
+      "body": "RETAINER SCHEDULE, SESSION 41\nCLASSIFICATION: COMMERCIAL, DENIABLE\n\nDELEGATES UNDER RETAINER: 291 OF 900\nRETAINER INSTRUMENT: OUTPUT SHARE, NOT CURRENCY\n\nPOSITION REQUIRED THIS SESSION:\n  VOTE FOR LICENCE REVIEW OF GE-DE-CO 9-A.\n  VOTE AGAINST ANY MOTION TO AUDIT SUB-LINE OPERATIONS.\n\nNOTE FOR ACCOUNTS: THESE TWO POSITIONS ARE NOT IN TENSION.\nA LICENCE REVIEW REMOVES THE HOLDER.\nAN AUDIT REMOVES THE ARRANGEMENT.\nWE WANT THE FIRST AND NOT THE SECOND.\n\nCONTINGENCY: IF AUDIT MOTION REACHES FLOOR, RETAINED DELEGATES\nARE TO SUPPORT IT LOUDLY AND ENSURE IT IS SCOPED TO BELT NINE\nSURFACE OPERATIONS ONLY.",
+      "redactions": [
+        "The 291 names. The schedule references an appendix that is not on this copy."
+      ],
+      "reveals": [
+        "Black Talon is funding the political push to remove Ge-De-Co from Tech-World.",
+        "Black Talon does not want the arrangement ended. It wants to inherit it.",
+        "A loud audit that goes nowhere is a Black Talon tactic, not an accident."
+      ],
+      "agendaIds": ["tw-agenda-assembly", "tw-agenda-cartel"]
+    },
+    {
+      "id": "tw-file-builder-note",
+      "title": "Working Note, Recovered Substrate",
+      "kind": "research",
+      "worldId": "tech-world",
+      "siteId": "tw-fab-nine",
+      "access": "restricted",
+      "voice": "field",
+      "author": "Unsigned. Handwriting matches a Belt Nine metallurgist who no longer appears on the roster.",
+      "filed": "Undated",
+      "body": "Third attempt at the same question and I am going to write it down this time even though I have been told not to.\n\nThe substrate does not alloy. You cannot alloy it. It accepts the tooling process and comes out the other side unchanged in composition and changed in every other way. Harder. Denser. It holds an edge that should not be possible at that grain.\n\nI ran the density figures against the pre-Collapse Builder samples in the reference set. They match to four places. Not close to. Match.\n\nWe are not manufacturing this. We are laundering it. Something is coming into Belt Nine already finished and going out the far side inside a tooling batch so it never appears as a recovery.\n\nI asked who signs for 9A-TRANSIT-77 and was told that was a transit question and not a metallurgy question.\n\nIf you are reading this and you are not me, be careful about which of those two questions you ask out loud.",
+      "redactions": [],
+      "reveals": [
+        "The material moving through Belt Nine is Builder Tech, not a Ge-De-Co product.",
+        "Ge-De-Co is not researching it. It is moving it for someone and disguising the movement as manufacture.",
+        "At least one person on Belt Nine worked this out and is no longer on the roster."
+      ],
+      "agendaIds": ["tw-agenda-cartel"]
+    }
+  ],
+  "agendas": [
+    {
+      "id": "tw-agenda-cartel",
+      "title": "The Arrangement",
+      "factionName": "Ge-De-Co and Black Talon, jointly",
+      "worldId": "tech-world",
+      "publicGoal": "Two rival cartels competing for Tech-World fabrication licences, as they have for a decade. Ge-De-Co holds 9-A. Black Talon wants it. Everyone can see this and everyone finds it boring.",
+      "hiddenGoal": "They are not rivals here. Ge-De-Co launders recovered Builder Tech through Belt Nine tooling batches; Black Talon receives it on manifest 9A-TRANSIT-77 and moves it off-world. The public rivalry is the cover: two enemies are not suspected of sharing a supply chain. The licence fight is theatre that keeps the Assembly looking at ownership instead of at output density.",
+      "actors": "Ge-De-Co Belt Nine operations. Black Talon Accounts, working through 291 retained delegates. One courier who has signed for the manifest twenty-three times.",
+      "obstacles": "The sub-line console nobody serviced. A metallurgist who wrote it down. The fact that eleven quarters of non-zero variance is a pattern, and patterns are what get noticed on this world.",
+      "clock": {
+        "name": "Handover complete",
+        "total": 6,
+        "filled": 2,
+        "caption": "When it fills, the Builder Tech is off-world and Belt Nine is clean."
+      },
+      "tells": [
+        "1. Belt Nine runs a night shift it does not need.",
+        "2. A maintenance ticket for sub-line 9C is opened and closed the same hour.",
+        "3. The Belt Nine roster is short two names and nobody is hiring.",
+        "4. A Black Talon courier is seen in a Ge-De-Co transit bay and neither party reacts.",
+        "5. Manifest 9A-TRANSIT-77 stops appearing. The route is still running.",
+        "6. Ge-De-Co concedes licence 9-A without a fight, and the sub-line is already stripped."
+      ],
+      "notes": "If the Posse exposes the rivalry as fake, both cartels lose more than either would lose to the other. That is the leverage."
+    },
+    {
+      "id": "tw-agenda-assembly",
+      "title": "Remove Ge-De-Co",
+      "factionName": "Tech-World Production Assembly (Reform bloc)",
+      "worldId": "tech-world",
+      "publicGoal": "End eleven years of a single off-world holder on licence 9-A. Return fabrication oversight to Tech-World. Framed as sovereignty, argued as sovereignty, believed as sovereignty by most of the delegates carrying it.",
+      "hiddenGoal": "The bloc's momentum is bought. 291 of its votes are on Black Talon retainer, instructed to demand licence review and to make sure any audit is scoped to surface operations only. The Assembly is not removing a cartel. It is completing a handover it does not know it is executing.",
+      "actors": "Delegate Aurin Vesk, who genuinely believes this and is genuinely being used. The retained bloc behind them. Black Talon Accounts, several removes away.",
+      "obstacles": "An audit with real scope would end both the licence fight and the arrangement. Getting one onto the floor requires either evidence from Belt Nine or a delegate willing to be ruined.",
+      "clock": {
+        "name": "Licence review carried",
+        "total": 6,
+        "filled": 3,
+        "caption": "When it fills, 9-A is stripped from Ge-De-Co and offered to the next bidder."
+      },
+      "tells": [
+        "1. Reform speeches start using identical phrasing across unrelated delegates.",
+        "2. An audit motion is proposed, praised, and narrowed in the same session.",
+        "3. Vesk is offered a committee chair they did not ask for.",
+        "4. A delegate who asked about sub-line operations loses their output share.",
+        "5. The review vote is scheduled early, with no audit attached.",
+        "6. Licence 9-A changes hands. Nothing else on Tech-World changes at all."
+      ],
+      "notes": "Vesk is the pressure point. Showing them the retainer schedule turns the bloc's own momentum into the thing that stops it."
+    }
+  ],
+  "research": [
+    {
+      "id": "tw-research-builder",
+      "name": "Recovered Builder Substrate, Belt Nine",
+      "subject": "Builder Tech",
+      "status": "suppressed",
+      "worldId": "tech-world",
+      "siteId": "tw-fab-nine",
+      "sponsor": "Nobody, officially. Ge-De-Co pays for it not to exist.",
+      "findings": "The substrate cannot be alloyed and does not need to be. It survives the tooling process chemically unchanged and comes out harder and denser than any input should allow. Density figures match pre-Collapse Builder reference samples to four decimal places. It is not being manufactured on Tech-World. It is being recovered somewhere else and passed through Belt Nine so its movement reads as production.",
+      "risk": "The metallurgist who established this is off the roster. The work exists as one unsigned handwritten note and twenty-three flagged batch entries on a console nobody has serviced. Anyone who asks a transit question instead of a metallurgy question is next.",
+      "requirements": "A sample from an unreconciled run, the receiving party on manifest 9A-TRANSIT-77, and somewhere to do the analysis that Ge-De-Co does not own. Any two of the three is enough to make the third findable.",
+      "unlocks": "Proof that Builder Tech is in active circulation and that two cartels built a fake rivalry to move it. That is worth more to the Assembly, the IEM, and the Engine than the licence ever was, and all three will want it for different reasons.",
+      "clock": {
+        "name": "Established beyond deniability",
+        "total": 6,
+        "filled": 1,
+        "caption": "The note alone is one segment. It is not enough and its author knew that."
+      },
+      "notes": "Treat this as the thing the campaign is actually about. The licence fight is what the table will be looking at."
+    }
+  ]
+}
